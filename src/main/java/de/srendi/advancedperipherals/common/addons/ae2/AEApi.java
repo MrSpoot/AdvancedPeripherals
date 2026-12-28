@@ -391,6 +391,11 @@ public class AEApi {
             }
             ItemStack cellStack = cellInv.apply(slot);
             driveCells.put(slot + 1, cellToLua(cell, cellStack));
+            ICellWrapper wrapper = ICellWrapper.of(cell, cellStack);
+            if (wrapper != null) {
+                totalBytes += wrapper.maxBytes();
+                usedBytes += wrapper.usedBytes();
+            }
         }
 
         Map<Object, Object> properties = new HashMap<>();

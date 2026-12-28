@@ -17,6 +17,13 @@ First release of the unofficial port, based on Advanced Peripherals 0.8.3a.
 ### Removed
 - Temporarily disabled the Minecolonies, Mekanism, Create, DimStorage and Curios integrations, including the Colony Integrator and the Gas Detector
 
+### Fixed
+- ME and RS Bridge throwing an error instead of reporting "not connected" when a computer used them before they joined a network
+- RS Bridge staying part of the Refined Storage network after it was broken
+- RS Bridge `getCraftingTasks` throwing an error while a job was still being calculated
+- ME Bridge `getDrives` reporting wrong byte totals
+- Chunks of chunky turtles staying loaded forever when their forced chunk record was lost
+
 ## [1.21.1-0.8.3a] - 2026-12-27
 - Update compatibility to CC: Tweaked 1.122.0.
 - Allow ME/RS bridges to check progress and cancel all crafting jobs.

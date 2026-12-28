@@ -36,7 +36,7 @@ public class RSBridgeEntity extends PeripheralBlockEntity<RSBridgePeripheral> im
     private final NetworkNode node;
     private final InWorldNetworkNodeContainer networkNodeContainer;
     private final Map<Integer, RSCraftJob> jobs = new ConcurrentHashMap<>();
-    private boolean addedListener = false;
+    private AutocraftingNetworkComponent listenedComponent;
 
     public RSBridgeEntity(BlockPos pos, BlockState state) {
         super(APBlockEntityTypes.RS_BRIDGE.get(), pos, state);
@@ -59,9 +59,13 @@ public class RSBridgeEntity extends PeripheralBlockEntity<RSBridgePeripheral> im
         }
         if (getNode().getNetwork() != null) {
             AutocraftingNetworkComponent manager = getNode().getNetwork().getComponent(AutocraftingNetworkComponent.class);
-            if (!this.addedListener) {
+            // The bridge gets a new network when cables change
+            if (this.listenedComponent != manager) {
+                if (this.listenedComponent != null) {
+                    this.listenedComponent.removeListener(this);
+                }
                 manager.addListener(this);
-                this.addedListener = true;
+                this.listenedComponent = manager;
             }
         }
 
@@ -93,6 +97,12 @@ public class RSBridgeEntity extends PeripheralBlockEntity<RSBridgePeripheral> im
     public void clearRemoved() {
         super.clearRemoved();
         initialize(this.level, null);
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        remove(this.level);
     }
 
     @Override

@@ -2,6 +2,7 @@ package de.srendi.advancedperipherals.common.util;
 
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
+import net.neoforged.neoforge.common.world.chunk.TicketHelper;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
@@ -35,7 +36,7 @@ public class ChunkManager extends SavedData {
         ChunkManager::new,
         CompoundTag.CODEC.xmap(ChunkManager::load, ChunkManager::save)
     );
-    private static final TicketController CONTROLLER = new TicketController(AdvancedPeripherals.getRL("chunkcontroller"), null);
+    private static final TicketController CONTROLLER = new TicketController(AdvancedPeripherals.getRL("chunkcontroller"), ChunkManager::validateTickets);
 
     private static long tickCounter = 0;
 
@@ -63,6 +64,24 @@ public class ChunkManager extends SavedData {
 
     public static int getMaxLoadRadius() {
         return APConfig.PERIPHERALS_CONFIG.chunkyTurtleRadius.get();
+    }
+
+    /**
+     * NeoForge restores our chunk tickets itself when a level loads. A ticket whose owner has no record here would never
+     * be removed by {@link #cleanup()}, so its chunks would stay loaded forever. That happens for example in a world from
+     * 1.21.1, whose records are in a file this version no longer reads.
+     */
+    private static void validateTickets(ServerLevel level, TicketHelper tickets) {
+        if (level.getServer().overworld() == null) {
+            return;
+        }
+        ChunkManager manager = get(level.getServer());
+        for (UUID owner : tickets.getEntityTickets().keySet()) {
+            if (!manager.forcedChunks.containsKey(owner)) {
+                AdvancedPeripherals.LOGGER.info("Removing chunk loading tickets of {} which has no forced chunk record", owner);
+                tickets.removeAllTickets(owner);
+            }
+        }
     }
 
     // Registered using the mod bus in the main class

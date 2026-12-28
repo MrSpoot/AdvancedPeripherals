@@ -455,7 +455,7 @@ public class RSApi {
         OUTERLOOP:
         for (TaskStatus status : autocrafting.getStatuses()) {
             for (RSCraftJob task : entity.getJobs()) {
-                if (status.info().id().equals(task.getCraftingTask().info().id())) {
+                if (status.info().id().id().equals(task.getUUID())) {
                     tasks.add(parseCraftingTask(task, status, autocrafting));
                     continue OUTERLOOP;
                 }

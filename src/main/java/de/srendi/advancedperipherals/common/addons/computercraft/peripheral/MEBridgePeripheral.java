@@ -190,7 +190,8 @@ public class MEBridgePeripheral extends AbstractStorageSystemPeripheral<StorageS
 
     @Override
     public boolean isAvailable() {
-        return node.hasGridBooted();
+        // The node is created on the first tick of the bridge, a computer can see the bridge before that
+        return node != null && node.hasGridBooted();
     }
 
     @Override

@@ -77,7 +77,8 @@ public class RSBridgePeripheral extends AbstractStorageSystemPeripheral<StorageS
 
     @Override
     public boolean isAvailable() {
-        return true;
+        // The bridge only has a network once Refined Storage initialized its node, a computer can see it before that
+        return getNetwork() != null;
     }
 
     @Override

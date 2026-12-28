@@ -1,6 +1,17 @@
 package de.srendi.advancedperipherals.gametest;
 
+import de.srendi.advancedperipherals.gametest.ae2.MEBridgeTests;
+import de.srendi.advancedperipherals.gametest.peripheral.BlockPeripheralTests;
+import de.srendi.advancedperipherals.gametest.peripheral.EnergyDetectorTests;
+import de.srendi.advancedperipherals.gametest.peripheral.IntegrationTests;
+import de.srendi.advancedperipherals.gametest.powah.PowahTests;
+import de.srendi.advancedperipherals.gametest.rs.RSBridgeTests;
+import de.srendi.advancedperipherals.gametest.turtle.PocketUpgradeTests;
+import de.srendi.advancedperipherals.gametest.turtle.TurtleUpgradeTests;
+import de.srendi.advancedperipherals.gametest.peripheral.PlayerPeripheralTests;
+import de.srendi.advancedperipherals.gametest.peripheral.SmartRailTests;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 
 /**
@@ -16,7 +27,28 @@ public final class APGameTests {
     public static final String MOD_ID = "aptest";
 
     public APGameTests(IEventBus modBus) {
+        ModList mods = ModList.get();
+
         CoreTests.register();
+        ChunkManagerTests.register();
+        BlockPeripheralTests.register();
+        PlayerPeripheralTests.register();
+        SmartRailTests.register();
+        TradeTests.register();
+        IntegrationTests.register();
+        TurtleUpgradeTests.register();
+        PocketUpgradeTests.register();
+        if (mods.isLoaded("powah")) {
+            EnergyDetectorTests.register();
+            PowahTests.register();
+        }
+        if (mods.isLoaded("ae2")) {
+            MEBridgeTests.register();
+        }
+
+        if (mods.isLoaded("refinedstorage"))
+            RSBridgeTests.register();
+
         TestRegistry.register(modBus);
     }
 }
