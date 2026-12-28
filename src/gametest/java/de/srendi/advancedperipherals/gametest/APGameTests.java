@@ -1,6 +1,9 @@
 package de.srendi.advancedperipherals.gametest;
 
 import de.srendi.advancedperipherals.gametest.ae2.MEBridgeTests;
+import de.srendi.advancedperipherals.gametest.oritech.OritechLogisticsTests;
+import de.srendi.advancedperipherals.gametest.oritech.OritechMachineTests;
+import de.srendi.advancedperipherals.gametest.oritech.OritechReactorTests;
 import de.srendi.advancedperipherals.gametest.peripheral.BlockPeripheralTests;
 import de.srendi.advancedperipherals.gametest.peripheral.EnergyDetectorTests;
 import de.srendi.advancedperipherals.gametest.peripheral.IntegrationTests;
@@ -10,6 +13,8 @@ import de.srendi.advancedperipherals.gametest.turtle.PocketUpgradeTests;
 import de.srendi.advancedperipherals.gametest.turtle.TurtleUpgradeTests;
 import de.srendi.advancedperipherals.gametest.peripheral.PlayerPeripheralTests;
 import de.srendi.advancedperipherals.gametest.peripheral.SmartRailTests;
+import de.srendi.advancedperipherals.gametest.ae2.MEBridgeAdvancedAETests;
+import de.srendi.advancedperipherals.gametest.ae2.MEBridgeExtendedAETests;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
@@ -44,10 +49,19 @@ public final class APGameTests {
         }
         if (mods.isLoaded("ae2")) {
             MEBridgeTests.register();
+            if (mods.isLoaded("extendedae"))
+                MEBridgeExtendedAETests.register();
+            if (mods.isLoaded("advanced_ae"))
+                MEBridgeAdvancedAETests.register();
         }
 
         if (mods.isLoaded("refinedstorage"))
             RSBridgeTests.register();
+        if (mods.isLoaded("oritech")) {
+            OritechReactorTests.register();
+            OritechMachineTests.register();
+            OritechLogisticsTests.register();
+        }
 
         TestRegistry.register(modBus);
     }

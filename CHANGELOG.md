@@ -10,6 +10,14 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 First release of the unofficial port, based on Advanced Peripherals 0.8.3a.
 
+### Added
+- ME Bridge support for the AdvancedAE Quantum Computer: crafting tasks on it are tracked, and `craftItem`/`craftFluid` with its name submit the job to it
+- ME Bridge support for ExtendedAE: the ME Extended Drive shows up in `getDrives`, infinity and void cells show up in `getCells` and `getDrives` (new `cellType` field), and the precise, mod and tag storage buses count towards the external storage functions
+- Oritech nuclear reactor integration: the reactor controller is an `oritech_reactor` peripheral with `isFormed`, `getHeat`, `getMaxHeat`, `getWarningThreshold`/`setWarningThreshold`, `getActiveRods`, `getSafeModeCooldown`, `getEnergy`, `getEnergyCapacity` and `getComponents` (heat, pulses and fuel of every component)
+- Oritech machine integration: processing machines and fuel generators are `oritech_machine` peripherals with `isWorking`, `isEnabled`/`setEnabled` (turn a machine off without a redstone addon), `isFormed`, `getProgress`, `getRecipe` (inputs, outputs, fluids and time with the current upgrades), `getEnergyUsage` and `getUpgrades`
+- Oritech drone port integration: drone ports are `oritech_drone_port` peripherals with `isFormed`, `getTarget`/`setTarget` (choose the destination without a target designator), `getStatus`, `isSending`, `getIncoming` (the delivery on its way), `getFlightEnergy` and `isEnabled`/`setEnabled`
+- Oritech particle accelerator integration: the accelerator is an `oritech_particle_accelerator` peripheral with `isRunning`, `getParticle` (speed, item, position and next gate of the particle in the ring) and `getLastExitedParticle`
+
 ### Changed
 - Ported to Minecraft 26.1.2 and NeoForge 26.1.2.130
 - Villager trades are now data-driven (`villager_trade` / `trade_set`) and still follow the config
@@ -18,11 +26,13 @@ First release of the unofficial port, based on Advanced Peripherals 0.8.3a.
 - Temporarily disabled the Minecolonies, Mekanism, Create, DimStorage and Curios integrations, including the Colony Integrator and the Gas Detector
 
 ### Fixed
+- A mod integration failing to load because the mod is installed in an unsupported version crashing the game; only that integration is now skipped
 - ME and RS Bridge throwing an error instead of reporting "not connected" when a computer used them before they joined a network
 - RS Bridge staying part of the Refined Storage network after it was broken
 - RS Bridge `getCraftingTasks` throwing an error while a job was still being calculated
 - ME Bridge `getDrives` reporting wrong byte totals
 - Chunks of chunky turtles staying loaded forever when their forced chunk record was lost
+- Environment detector following the config option of another peripheral
 
 ## [1.21.1-0.8.3a] - 2026-12-27
 - Update compatibility to CC: Tweaked 1.122.0.

@@ -33,10 +33,14 @@ import appeng.core.definitions.AEItems;
 import appeng.crafting.pattern.EncodedPatternItem;
 import appeng.helpers.IPriorityHost;
 import appeng.helpers.patternprovider.PatternContainer;
+import appeng.parts.AEBasePart;
 import appeng.parts.storagebus.StorageBusPart;
 import dan200.computercraft.api.filesystem.Mount;
 import dan200.computercraft.api.network.wired.WiredElementCapability;
 import dan200.computercraft.shared.util.NonNegativeId;
+import de.srendi.advancedperipherals.common.addons.APAddon;
+import de.srendi.advancedperipherals.common.addons.advancedae.AdvancedAEApi;
+import de.srendi.advancedperipherals.common.addons.extendedae.ExtendedAEApi;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.common.addons.ae2.disk.AEDiskCellItem;
 import de.srendi.advancedperipherals.common.setup.APBlockEntityTypes;
@@ -313,9 +317,11 @@ public class AEApi {
             .filter(Objects::nonNull);
     }
 
-    private static Stream<@NotNull StorageBusPart> streamExternalStorage(IGrid grid) {
-        return StreamSupport.stream(grid.getMachineNodes(StorageBusPart.class).spliterator(), false)
-            .map((node) -> Objects.requireNonNull((StorageBusPart) node.getService(IStorageProvider.class)));
+    private static Stream<@NotNull AEBasePart> streamExternalStorage(IGrid grid) {
+        return StreamSupport.stream(grid.getMachineClasses().spliterator(), false)
+            .filter((clazz) -> StorageBusPart.class.isAssignableFrom(clazz) || (APAddon.EXTENDED_AE.isLoaded() && ExtendedAEApi.isStorageBus(clazz)))
+            .flatMap((clazz) -> StreamSupport.stream(grid.getMachineNodes(clazz).spliterator(), false))
+            .map((node) -> (AEBasePart) Objects.requireNonNull(node.getService(IStorageProvider.class)));
     }
 
     private static Stream<@NotNull IItemHandler> streamExternalItemStorage(IGrid grid) {
@@ -455,6 +461,9 @@ public class AEApi {
             properties.put("maxTypes", wrapper.maxTypes());
             properties.put("usedBytes", wrapper.usedBytes());
         }
+        if (APAddon.EXTENDED_AE.isLoaded()) {
+            ExtendedAEApi.addCellProperties(cell, properties);
+        }
         return properties;
     }
 
@@ -517,6 +526,7 @@ public class AEApi {
         }
         properties.put("name", cpu.getName() != null ? cpu.getName().getString() : "Unnamed");
         properties.put("selectionMode", cpu.getSelectionMode().toString());
+        properties.put("isQuantum", isQuantumCpu(cpu));
 
         return properties;
     }
@@ -543,6 +553,10 @@ public class AEApi {
         return properties;
     }
 
+    public static boolean isQuantumCpu(@Nullable ICraftingCPU cpu) {
+        return APAddon.ADVANCED_AE.isLoaded() && AdvancedAEApi.isQuantumCpu(cpu);
+    }
+
     public static MEStorage getMonitor(IGridNode node) {
         return node.getGrid().getService(IStorageService.class).getInventory();
     }
@@ -563,6 +577,13 @@ public class AEApi {
                     if (filter.testAE(jobStatus.crafting()))
                         return true;
                 }
+            }
+        } else if (isQuantumCpu(craftingCPU)) {
+            // A quantum computer runs every job on its own cpu
+            for (ICraftingCPU cpu : AdvancedAEApi.getActiveCpus(craftingCPU)) {
+                CraftingJobStatus jobStatus = cpu.getJobStatus();
+                if (jobStatus != null && filter.testAE(jobStatus.crafting()))
+                    return true;
             }
         } else {
             if (craftingCPU.isBusy()) {

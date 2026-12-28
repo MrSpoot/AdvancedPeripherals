@@ -24,7 +24,12 @@ public class IntegrationPeripheralProvider {
                 continue;
             }
             AdvancedPeripherals.LOGGER.info("Loading integration for {}", modid);
-            integration.run();
+            try {
+                integration.run();
+            } catch (LinkageError e) {
+                // The mod is installed in a version this integration was not compiled against
+                AdvancedPeripherals.LOGGER.error("Failed to load integration for {}, the installed version is not supported", modid, e);
+            }
         }
     }
 

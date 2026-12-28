@@ -94,7 +94,7 @@ public class EnvironmentDetectorPeripheral extends BasePeripheral<IPeripheralOwn
 
     @Override
     public boolean isEnabled() {
-        return APConfig.PERIPHERALS_CONFIG.enableEnergyDetector.get();
+        return APConfig.PERIPHERALS_CONFIG.enableEnvironmentDetector.get();
     }
 
     @LuaFunction(mainThread = true)

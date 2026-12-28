@@ -20,6 +20,7 @@ import dan200.computercraft.api.peripheral.IComputerAccess;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.common.blocks.blockentities.MEBridgeEntity;
 import de.srendi.advancedperipherals.common.util.ServerWorker;
+import de.srendi.advancedperipherals.common.addons.advancedae.AdvancedAEApi;
 import de.srendi.advancedperipherals.common.util.StatusConstants;
 import de.srendi.advancedperipherals.common.util.inventory.BasicCraftJob;
 import net.minecraft.world.level.Level;
@@ -256,7 +257,13 @@ public class AECraftJob extends BasicCraftJob {
         IGrid grid = node.getGrid();
 
         ICraftingService craftingService = grid.getService(ICraftingService.class);
-        ICraftingSubmitResult submitResult = craftingService.submitJob(job, requester, this.targetCpu, false, this.source);
+        ICraftingSubmitResult submitResult = null;
+        if (AEApi.isQuantumCpu(this.targetCpu)) {
+            submitResult = AdvancedAEApi.submitJob(grid, this.targetCpu, job, this.source, requester);
+        }
+        if (submitResult == null) {
+            submitResult = craftingService.submitJob(job, requester, this.targetCpu, false, this.source);
+        }
         if (!submitResult.successful()) {
             calculationNotSuccessful = true;
             fireEvent(true, submitResult.errorCode().toString());

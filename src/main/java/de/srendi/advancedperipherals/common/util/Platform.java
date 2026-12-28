@@ -17,7 +17,7 @@ public class Platform {
         } catch (ClassNotFoundException e) {
             AdvancedPeripherals.debug("Did not find integration entry point at {}", classPath);
             return null;
-        } catch (InstantiationException | InvocationTargetException | RuntimeException e) {
+        } catch (InstantiationException | InvocationTargetException | RuntimeException | LinkageError e) {
             AdvancedPeripherals.exception("Failed to initialize integration class " + classPath, e);
             return null;
         }
