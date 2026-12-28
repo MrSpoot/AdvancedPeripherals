@@ -38,6 +38,7 @@ First release of the unofficial port, based on Advanced Peripherals 0.8.3a.
 - Environment detector following the config option of another peripheral
 - Smart Glasses replacing an installed module when an item was inserted into its slot
 - Smart Glasses overlay `getGuiSize` returning 0 when the module was installed while wearing the glasses
+- Items on the Smart Glasses overlay being darker than normal
 - Smart Glasses overlay showing the inside of blocks and drawing them upside down on the GUI
 - Smart Chestplate `smartHandSuckItem` only picking up a single item with an empty hand
 - Guide book links to the wiki, and pages of bridges showing up without their storage mod
