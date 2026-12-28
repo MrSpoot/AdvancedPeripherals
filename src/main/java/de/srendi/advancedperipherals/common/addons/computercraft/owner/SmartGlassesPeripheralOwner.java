@@ -16,6 +16,7 @@ public class SmartGlassesPeripheralOwner extends PocketPeripheralOwner {
         this.access = access;
     }
 
+    @Override
     public SmartGlassesComputer getComputer() {
         return this.access.getComputer();
     }

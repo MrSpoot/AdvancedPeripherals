@@ -9,6 +9,7 @@ import dan200.computercraft.api.pocket.IPocketAccess;
 import dan200.computercraft.core.computer.ComputerSide;
 import dan200.computercraft.shared.computer.core.ServerComputer;
 import de.srendi.advancedperipherals.common.configuration.APConfig;
+import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesSideAccess;
 import de.srendi.advancedperipherals.common.util.fakeplayer.APFakePlayer;
 import de.srendi.advancedperipherals.lib.peripherals.AbstractDataStorage;
 import de.srendi.advancedperipherals.lib.peripherals.IBasePeripheral;
@@ -49,6 +50,9 @@ public class PocketPeripheralOwner extends BasePeripheralOwner {
     }
 
     public static PocketPeripheralOwner of(IPocketAccess pocket) {
+        if (pocket instanceof SmartGlassesSideAccess access) {
+            return new SmartGlassesPeripheralOwner(access);
+        }
         return new PocketPeripheralOwner(pocket);
     }
 
@@ -148,18 +152,27 @@ public class PocketPeripheralOwner extends BasePeripheralOwner {
     @Override
     @Nullable
     public <T extends IPeripheral> T getConnectedPeripheral(Class<T> type) {
+        ServerComputer computer = this.getComputer();
+        if (computer == null) {
+            return null;
+        }
+        for (ComputerSide side : ComputerSide.values()) {
+            IPeripheral peripheral = computer.getPeripheral(side);
+            if (type.isInstance(peripheral) && (!(peripheral instanceof IBasePeripheral<?> base) || base.isEnabled())) {
+                return type.cast(peripheral);
+            }
+        }
+        return null;
+    }
+
+    @Nullable
+    protected ServerComputer getComputer() {
         if (!(this.getLevel() instanceof ServerLevel level)) {
             return null;
         }
         for (ServerComputer computer : ServerContext.get(level.getServer()).registry().getComputers()) {
-            if (!(computer instanceof PocketServerComputer) || !this.isOwnComputer(computer)) {
-                continue;
-            }
-            for (ComputerSide side : ComputerSide.values()) {
-                IPeripheral peripheral = computer.getPeripheral(side);
-                if (type.isInstance(peripheral) && (!(peripheral instanceof IBasePeripheral<?> base) || base.isEnabled())) {
-                    return type.cast(peripheral);
-                }
+            if (computer instanceof PocketServerComputer && this.isOwnComputer(computer)) {
+                return computer;
             }
         }
         return null;

@@ -1,8 +1,10 @@
 package de.srendi.advancedperipherals.gametest.glasses;
 
 import dan200.computercraft.api.lua.LuaException;
+import dan200.computercraft.api.lua.ObjectArguments;
 import dan200.computercraft.core.computer.ComputerSide;
 import dan200.computercraft.shared.ModRegistry;
+import de.srendi.advancedperipherals.common.addons.computercraft.peripheral.GeoScannerPeripheral;
 import de.srendi.advancedperipherals.common.container.KeyboardContainer;
 import de.srendi.advancedperipherals.common.container.SmartGlassesContainer;
 import de.srendi.advancedperipherals.common.items.SmartGlassesItem;
@@ -16,6 +18,7 @@ import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesSlot;
 import de.srendi.advancedperipherals.common.smartglasses.modules.ModulePeripheral;
 import de.srendi.advancedperipherals.common.smartglasses.modules.keyboard.KeyboardModule;
 import de.srendi.advancedperipherals.common.smartglasses.modules.nightvision.NightVisionModule;
+import de.srendi.advancedperipherals.gametest.LuaResults;
 import de.srendi.advancedperipherals.gametest.TestComputer;
 import de.srendi.advancedperipherals.gametest.TestPlayers;
 import de.srendi.advancedperipherals.gametest.TestRegistry;
@@ -28,11 +31,15 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
+
+import java.util.Map;
 
 /**
  * Tests for the smart glasses, their modules except the overlay module, and the keyboard
@@ -47,6 +54,7 @@ public final class SmartGlassesTests {
 
     public static void register() {
         TestRegistry.addWithPlayers("glasses_equip_and_peripherals", 100, SmartGlassesTests::peripherals);
+        TestRegistry.addWithPlayers("glasses_scan_from_eyes", 100, SmartGlassesTests::scanFromEyes);
         TestRegistry.addWithPlayers("glasses_slots", 100, SmartGlassesTests::slots);
         TestRegistry.addWithPlayers("glasses_item_capability", 100, SmartGlassesTests::itemCapability);
         TestRegistry.addWithPlayers("glasses_menu", 100, SmartGlassesTests::menu);
@@ -69,6 +77,25 @@ public final class SmartGlassesTests {
 
         glasses.player().setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
         helper.assertFalse(glasses.api().isEquipped(), "isEquipped() after taking the glasses off");
+        helper.succeed();
+    }
+
+    private static void scanFromEyes(GameTestHelper helper) throws LuaException {
+        Glasses glasses = Glasses.wear(helper, POS, APBlocks.GEO_SCANNER.get());
+        BlockPos orePos = POS.offset(1, 0, 1);
+        helper.setBlock(orePos, Blocks.DIAMOND_ORE);
+        GeoScannerPeripheral scanner = (GeoScannerPeripheral) glasses.computer().getPeripheral(ComputerSide.TOP);
+
+        Map<Object, Object> ore = LuaResults.list(helper, "scanBlocks", scanner.scanBlocks(new ObjectArguments(3))).stream()
+            .map(block -> LuaResults.table(helper, "scanBlocks", block))
+            .filter(block -> "minecraft:diamond_ore".equals(block.get("name")))
+            .findFirst()
+            .orElseThrow(() -> helper.assertionException("the scan should find the diamond ore"));
+        Vec3 expected = helper.absolutePos(orePos).getCenter().subtract(glasses.player().getEyePosition());
+        Vec3 found = new Vec3((double) ore.get("x"), (double) ore.get("y"), (double) ore.get("z"));
+        helper.assertTrue(found.distanceTo(expected) < 0.01, "the ore should be at " + expected + " relative to the eyes, but is at " + found);
+
+        helper.assertTrue(scanner.getPeripheralOwner().getConnectedPeripheral(GeoScannerPeripheral.class) == scanner, "peripherals should find others on the same glasses");
         helper.succeed();
     }
 
