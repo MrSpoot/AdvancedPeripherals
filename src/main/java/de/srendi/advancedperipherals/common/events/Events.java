@@ -1,11 +1,15 @@
 package de.srendi.advancedperipherals.common.events;
 
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
+import net.neoforged.neoforge.event.ServerChatEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.CommandEvent;
 import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.common.addons.APAddon;
 import de.srendi.advancedperipherals.common.configuration.APConfig;
-import de.srendi.advancedperipherals.common.items.SmartGlassesItem;
 import de.srendi.advancedperipherals.common.setup.CCEvents;
 import de.srendi.advancedperipherals.common.util.fakeplayer.APFakePlayer;
 import de.srendi.advancedperipherals.lib.misc.DataPublisher;
@@ -13,11 +17,9 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.MessageArgument;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -25,12 +27,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.CommandEvent;
-import net.neoforged.neoforge.event.ServerChatEvent;
-import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.jetbrains.annotations.Nullable;
 import vazkii.patchouli.api.PatchouliAPI;
 
@@ -59,22 +55,22 @@ public class Events {
             }
         }
 
-        putPlayerMessage(new PlayerDimensionEvent(CCEvents.PLAYER_JOIN, player.getUUID(), player.getGameProfile().getName(), player.level().dimension().location().toString(), null));
+        putPlayerMessage(new PlayerDimensionEvent(CCEvents.PLAYER_JOIN, player.getUUID(), player.getGameProfile().name(), player.level().dimension().identifier().toString(), null));
     }
 
     @SubscribeEvent
     public static void onWorldLeave(PlayerEvent.PlayerLoggedOutEvent event) {
         Player player = event.getEntity();
-        putPlayerMessage(new PlayerDimensionEvent(CCEvents.PLAYER_LEAVE, player.getUUID(), player.getGameProfile().getName(), player.level().dimension().location().toString(), null));
+        putPlayerMessage(new PlayerDimensionEvent(CCEvents.PLAYER_LEAVE, player.getUUID(), player.getGameProfile().name(), player.level().dimension().identifier().toString(), null));
     }
 
     @SubscribeEvent
     public static void onPlayerChangeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         Player player = event.getEntity();
-        String fromDim = event.getFrom().location().toString();
-        String toDim = event.getTo().location().toString();
+        String fromDim = event.getFrom().identifier().toString();
+        String toDim = event.getTo().identifier().toString();
 
-        putPlayerMessage(new PlayerDimensionEvent(CCEvents.PLAYER_CHANGED_DIMENSION, player.getUUID(), player.getGameProfile().getName(), fromDim, toDim));
+        putPlayerMessage(new PlayerDimensionEvent(CCEvents.PLAYER_CHANGED_DIMENSION, player.getUUID(), player.getGameProfile().name(), fromDim, toDim));
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -82,7 +78,7 @@ public class Events {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        putPlayerMessage(new PlayerDeathEvent(player.getUUID(), player.getGameProfile().getName(), event.getSource()));
+        putPlayerMessage(new PlayerDeathEvent(player.getUUID(), player.getGameProfile().name(), event.getSource()));
     }
 
     @SubscribeEvent
@@ -103,7 +99,7 @@ public class Events {
         if (sourceEntity != null) {
             uuid = sourceEntity.getUUID();
             username = sourceEntity instanceof Player player
-                ? player.getGameProfile().getName()
+                ? player.getGameProfile().name()
                 : sourceEntity.getName().getString();
         }
         if (message.startsWith("$")) {
@@ -137,25 +133,8 @@ public class Events {
             event.setCanceled(true);
         }
         putChatMessage(
-            new ChatMessageRecord(player.getUUID(), event.getUsername(), message, isHidden, player.serverLevel().dimension(), player.position())
+            new ChatMessageRecord(player.getUUID(), event.getUsername(), message, isHidden, player.level().dimension(), player.position())
         );
-    }
-
-    @SubscribeEvent
-    public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
-        if (event.getSlot() != EquipmentSlot.HEAD) {
-            return;
-        }
-        ItemStack stack = event.getFrom();
-        ItemStack newStack = event.getTo();
-        if (stack.getItem() instanceof SmartGlassesItem glassesItem) {
-            if (newStack.getItem() == glassesItem && SmartGlassesItem.getComputerID(stack) == SmartGlassesItem.getComputerID(newStack)) {
-                return;
-            }
-            if (event.getEntity().level() instanceof ServerLevel serverLevel) {
-                glassesItem.onUnequip(stack, serverLevel, event.getEntity());
-            }
-        }
     }
 
     @SubscribeEvent
@@ -193,8 +172,8 @@ public class Events {
     }
 
     private static boolean getAndSetPlayedBefore(Player player) {
-        CompoundTag tag = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
-        if (tag.getBoolean(PLAYED_BEFORE_TAG)) {
+        CompoundTag tag = player.getPersistentData().getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
+        if (tag.getBooleanOr(PLAYED_BEFORE_TAG, false)) {
             return false;
         }
         tag.putBoolean(PLAYED_BEFORE_TAG, true);

@@ -1,11 +1,11 @@
 package de.srendi.advancedperipherals.common.network.toclient;
 
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.client.NarratorUtil;
 import de.srendi.advancedperipherals.common.network.IAPPacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
 public class NarrateToClientPacket implements IAPPacket {

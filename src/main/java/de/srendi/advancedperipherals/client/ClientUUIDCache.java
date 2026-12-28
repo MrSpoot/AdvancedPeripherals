@@ -1,12 +1,12 @@
 package de.srendi.advancedperipherals.client;
 
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.common.network.toserver.RetrieveUsernamePacket;
 import de.srendi.advancedperipherals.common.util.LRUCache;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -47,7 +47,7 @@ public class ClientUUIDCache {
             if (timeout != null && timeout >= now) {
                 return timeout;
             }
-            PacketDistributor.sendToServer(new RetrieveUsernamePacket(uuid2));
+            ClientPacketDistributor.sendToServer(new RetrieveUsernamePacket(uuid2));
             return now + 10 * 1000;
         });
         return null;

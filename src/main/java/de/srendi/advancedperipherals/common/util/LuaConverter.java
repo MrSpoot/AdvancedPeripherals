@@ -1,15 +1,13 @@
 package de.srendi.advancedperipherals.common.util;
 
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.common.IShearable;
 import dan200.computercraft.api.lua.LuaException;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.common.addons.computercraft.peripheral.InventoryManagerPeripheral;
-import de.srendi.advancedperipherals.common.util.inventory.ChemicalUtil;
 import de.srendi.advancedperipherals.common.util.inventory.FluidUtil;
 import de.srendi.advancedperipherals.common.util.inventory.ItemUtil;
-import mekanism.api.MekanismAPI;
-import mekanism.api.MekanismAPITags;
-import mekanism.api.chemical.Chemical;
-import mekanism.api.chemical.ChemicalStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -34,8 +32,6 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Team;
-import net.neoforged.neoforge.common.IShearable;
-import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
@@ -151,7 +147,7 @@ public class LuaConverter {
             data.put("uuid", entity.getStringUUID());
             EntityType<?> type = entity.getType();
             data.put("displayName", type.getDescription().getString());
-            data.put("name", type.builtInRegistryHolder().key().location().toString());
+            data.put("name", type.builtInRegistryHolder().key().identifier().toString());
             if (entity.hasCustomName()) {
                 data.put("customName", entity.getCustomName().getString());
             }
@@ -164,8 +160,8 @@ public class LuaConverter {
                 data.put("dy", delta.y);
                 data.put("dz", delta.z);
                 // TODO: df, du, dr?
-                data.put("dimension", entity.level().dimension().location().toString());
-                data.put("tags", entity.getTags());
+                data.put("dimension", entity.level().dimension().identifier().toString());
+                data.put("tags", entity.entityTags());
                 data.put("category", type.getCategory().getName());
                 data.put("canBurn", entity.fireImmune());
                 data.put("canFreeze", entity.canFreeze());
@@ -206,7 +202,7 @@ public class LuaConverter {
             data.put("score", entity.getScore());
             data.put("luck", entity.getLuck());
             Inventory inv = entity.getInventory();
-            data.put("handSlot", inv.selected + 1);
+            data.put("handSlot", inv.getSelectedSlot() + 1);
             if (ctx.detailed()) {
                 Map<Integer, Object> invMap = new HashMap<>();
                 for (int slot = 0; slot < inv.getContainerSize(); slot++) {
@@ -217,9 +213,10 @@ public class LuaConverter {
                 }
                 data.put("inventory", invMap);
 
-                data.put("respawnPosition", LuaConverter.posToLua(entity.getRespawnPosition()));
-                data.put("respawnDimension", entity.getRespawnDimension().location().toString());
-                data.put("respawnAngle", entity.getRespawnAngle());
+                ServerPlayer.RespawnConfig respawn = entity.getRespawnConfig();
+                data.put("respawnPosition", respawn == null ? null : LuaConverter.posToLua(respawn.respawnData().pos()));
+                data.put("respawnDimension", (respawn == null ? Level.OVERWORLD : respawn.respawnData().dimension()).identifier().toString());
+                data.put("respawnAngle", respawn == null ? 0 : respawn.respawnData().yaw());
             }
         });
     }
@@ -245,9 +242,7 @@ public class LuaConverter {
     public static Map<String, Object> blockStateValuesToLua(BlockState state) {
         return Map.ofEntries(
             state.getValues()
-                .entrySet()
-                .stream()
-                .map((entry) -> Map.entry(entry.getKey().getName(), stateToLua(entry.getKey(), entry.getValue())))
+                .map(entry -> Map.entry(entry.property().getName(), stateToLua(entry.property(), entry.value())))
                 .toArray(Map.Entry[]::new)
         );
     }
@@ -304,17 +299,6 @@ public class LuaConverter {
         return properties;
     }
 
-    public static Map<String, Object> chemicalToLua(@NotNull Object /*Chemical*/ chemical0) {
-        Chemical chemical = (Chemical) chemical0;
-        Holder<Chemical> chemicalHolder = MekanismAPI.CHEMICAL_REGISTRY.wrapAsHolder(chemical);
-        Map<String, Object> properties = new HashMap<>();
-        properties.put("name", ChemicalUtil.getRegistryKey(chemical).toString());
-        properties.put("tags", getHolderTags(chemicalHolder));
-        properties.put("isGaseous", chemicalHolder.is(MekanismAPITags.Chemicals.GASEOUS));
-        properties.put("radioactivity", chemical.isRadioactive());
-        return properties;
-    }
-
     public static Map<String, Object> itemStackToLuaNoCount(@NotNull ItemStack stack) {
         if (stack.isEmpty()) {
             return null;
@@ -357,17 +341,6 @@ public class LuaConverter {
         return properties;
     }
 
-    public static Map<String, Object> chemicalStackToLua(@NotNull Object /*ChemicalStack*/ stack0) {
-        ChemicalStack stack = (ChemicalStack) stack0;
-        if (stack.isEmpty()) {
-            return null;
-        }
-        Map<String, Object> properties = chemicalToLua(stack.getChemical());
-        properties.put("count", stack.getAmount());
-        properties.put("displayName", stack.getTextComponent().getString());
-        return properties;
-    }
-
     public static Map<String, Object> fluidTypeToLua(@NotNull FluidType type) {
         Map<String, Object> properties = new HashMap<>();
         properties.put("viscosity", type.getViscosity());
@@ -397,16 +370,6 @@ public class LuaConverter {
             return null;
         }
         Map<String, Object> properties = fluidStackToLua(fluidStack);
-        properties.put("count", count);
-        return properties;
-    }
-
-    public static Map<String, Object> chemicalStackToLua(@NotNull Object /*ChemicalStack*/ chemicalStack0, long count) {
-        ChemicalStack chemicalStack = (ChemicalStack) chemicalStack0;
-        if (chemicalStack.isEmpty()) {
-            return null;
-        }
-        Map<String, Object> properties = chemicalStackToLua(chemicalStack);
         properties.put("count", count);
         return properties;
     }
@@ -458,7 +421,7 @@ public class LuaConverter {
 
     private static String registryToSlashString(final ResourceKey<? extends Registry<?>> key) {
         synchronized (REGISTRY2SLASH_STRING_CACHE) {
-            return REGISTRY2SLASH_STRING_CACHE.computeIfAbsent(key, (k) -> k.location().toString() + "/");
+            return REGISTRY2SLASH_STRING_CACHE.computeIfAbsent(key, (k) -> k.identifier().toString() + "/");
         }
     }
 

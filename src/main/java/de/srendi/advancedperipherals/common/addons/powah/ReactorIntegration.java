@@ -1,10 +1,10 @@
 package de.srendi.advancedperipherals.common.addons.powah;
 
+import owmii.powah.block.reactor.ReactorBlockEntity;
+import owmii.powah.block.reactor.ReactorPartBlockEntity;
 import dan200.computercraft.api.lua.LuaFunction;
 import de.srendi.advancedperipherals.common.util.LuaConverter;
 import de.srendi.advancedperipherals.lib.peripherals.APGenericPeripheral;
-import owmii.powah.block.reactor.ReactorPartTile;
-import owmii.powah.block.reactor.ReactorTile;
 import owmii.powah.lib.logistics.energy.Energy;
 
 public class ReactorIntegration implements APGenericPeripheral {
@@ -19,41 +19,41 @@ public class ReactorIntegration implements APGenericPeripheral {
 
     // Note core method will invoke getBlockEntity, which is not thread safe
     @LuaFunction(mainThread = true)
-    public final boolean isRunning(ReactorPartTile blockEntity) {
-        return blockEntity.core().map(ReactorTile::isRunning).orElse(false);
+    public final boolean isRunning(ReactorPartBlockEntity blockEntity) {
+        return blockEntity.core().map(ReactorBlockEntity::isRunning).orElse(false);
     }
 
     @LuaFunction(mainThread = true)
-    public final double getFuel(ReactorPartTile blockEntity) {
+    public final double getFuel(ReactorPartBlockEntity blockEntity) {
         return blockEntity.core().map(t -> t.fuel.perCent()).orElse(0D);
     }
 
     @LuaFunction(mainThread = true)
-    public final double getCarbon(ReactorPartTile blockEntity) {
+    public final double getCarbon(ReactorPartBlockEntity blockEntity) {
         return blockEntity.core().map(t -> t.carbon.perCent()).orElse(0D);
     }
 
     @LuaFunction(mainThread = true)
-    public final double getRedstone(ReactorPartTile blockEntity) {
+    public final double getRedstone(ReactorPartBlockEntity blockEntity) {
         return blockEntity.core().map(t -> t.redstone.perCent()).orElse(0D);
     }
 
     @LuaFunction(mainThread = true)
-    public final double getStoredEnergy(ReactorPartTile blockEntity) {
-        return blockEntity.core().map(ReactorTile::getEnergy).map(Energy::getEnergyStored).orElse(0L);
+    public final double getStoredEnergy(ReactorPartBlockEntity blockEntity) {
+        return blockEntity.core().map(ReactorBlockEntity::getEnergy).map(Energy::getEnergyStored).orElse(0L);
     }
 
     @LuaFunction(mainThread = true)
-    public final double getMaxEnergy(ReactorPartTile blockEntity) {
-        return blockEntity.core().map(ReactorTile::getEnergy).map(Energy::getMaxEnergyStored).orElse(0L);
+    public final double getMaxEnergy(ReactorPartBlockEntity blockEntity) {
+        return blockEntity.core().map(ReactorBlockEntity::getEnergy).map(Energy::getMaxEnergyStored).orElse(0L);
     }
 
     @LuaFunction(mainThread = true)
-    public final double getTemperature(ReactorPartTile blockEntity) {
+    public final double getTemperature(ReactorPartBlockEntity blockEntity) {
         return blockEntity.core().map(t -> t.temp.perCent()).orElse(0D);
     }
 
-    private static Object getInventoryAt(ReactorPartTile blockEntity, int slot) {
+    private static Object getInventoryAt(ReactorPartBlockEntity blockEntity, int slot) {
         return blockEntity.core()
             .map(t -> t.getStack(slot))
             .map(LuaConverter::itemStackToLua)
@@ -61,17 +61,17 @@ public class ReactorIntegration implements APGenericPeripheral {
     }
 
     @LuaFunction(mainThread = true)
-    public final Object getUraniniteSlot(ReactorPartTile blockEntity) {
+    public final Object getUraniniteSlot(ReactorPartBlockEntity blockEntity) {
         return getInventoryAt(blockEntity, URANINITE_SLOT);
     }
 
     @LuaFunction(mainThread = true)
-    public final Object getRedstoneSlot(ReactorPartTile blockEntity) {
+    public final Object getRedstoneSlot(ReactorPartBlockEntity blockEntity) {
         return getInventoryAt(blockEntity, REDSTONE_SLOT);
     }
 
     @LuaFunction(mainThread = true)
-    public final Object getCarbonSlot(ReactorPartTile blockEntity) {
+    public final Object getCarbonSlot(ReactorPartBlockEntity blockEntity) {
         return getInventoryAt(blockEntity, CARBON_SLOT);
     }
 }

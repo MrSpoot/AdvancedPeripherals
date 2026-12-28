@@ -1,8 +1,8 @@
 package de.srendi.advancedperipherals.common.util.inventory;
 
+import net.neoforged.neoforge.items.IItemHandler;
 import de.srendi.advancedperipherals.common.util.LuaConverter;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
 
 import java.util.HashMap;
 import java.util.Map;

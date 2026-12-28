@@ -1,5 +1,7 @@
 package de.srendi.advancedperipherals.lib.pocket;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.api.pocket.AbstractPocketUpgrade;
 import dan200.computercraft.api.pocket.IPocketAccess;
@@ -10,13 +12,12 @@ import de.srendi.advancedperipherals.lib.peripherals.DisabledPeripheral;
 import de.srendi.advancedperipherals.lib.peripherals.IBasePeripheral;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class BasePocketUpgrade<T extends IBasePeripheral<?>> extends AbstractPocketUpgrade {
-    protected BasePocketUpgrade(ResourceLocation id, ItemStack stack) {
+    protected BasePocketUpgrade(Identifier id, ItemStackTemplate stack) {
         super(TranslationUtil.pocket(id), stack);
     }
 
@@ -24,12 +25,12 @@ public abstract class BasePocketUpgrade<T extends IBasePeripheral<?>> extends Ab
     protected abstract T buildPeripheral(@NotNull IPocketAccess access);
 
     @Override
-    public ItemStack getUpgradeItem(DataComponentPatch upgradeData) {
+    public ItemStackTemplate getUpgradeItem(DataComponentPatch upgradeData) {
         return DataComponentUtil.patchStoredDataToItem(this.getCraftingItem(), upgradeData);
     }
 
     @Override
-    public DataComponentPatch getUpgradeData(ItemStack stack) {
+    public DataComponentPatch getUpgradeData(ItemStackTemplate stack) {
         return DataComponentUtil.getStoredDataFromItem(stack);
     }
 

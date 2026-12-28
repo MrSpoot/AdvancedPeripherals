@@ -1,5 +1,9 @@
 package de.srendi.advancedperipherals.common.addons.computercraft.peripheral.plugins;
 
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.energy.IEnergyStorage;
 import dan200.computercraft.api.lua.IArguments;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
@@ -10,8 +14,6 @@ import de.srendi.advancedperipherals.common.addons.computercraft.owner.TurtlePer
 import de.srendi.advancedperipherals.common.configuration.APConfig;
 import de.srendi.advancedperipherals.lib.peripherals.AutomataCorePeripheral;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -34,10 +36,11 @@ public class AutomataChargingPlugin extends AutomataCorePlugin {
         ItemStack stack = owner.getToolInMainHand();
         int fuel = arguments.optInt(0, -1);
 
-        IEnergyStorage energyStorage = stack.getCapability(Capabilities.EnergyStorage.ITEM);
-        if (energyStorage == null) {
+        EnergyHandler energyHandler = stack.isEmpty() ? null : stack.getCapability(Capabilities.Energy.ITEM, ItemAccess.forStack(stack));
+        if (energyHandler == null) {
             return MethodResult.of(false);
         }
+        IEnergyStorage energyStorage = IEnergyStorage.of(energyHandler);
         int availableFuelSpace = fuelAbility.getFuelMaxCount() - fuelAbility.getFuelCount();
         int requestedRF;
         if (fuel != -1) {

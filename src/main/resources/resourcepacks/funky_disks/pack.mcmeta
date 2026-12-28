@@ -1,6 +1,13 @@
 {
   "pack": {
     "description": "Community Made Textures for AP Disks by @Manaphoenix",
-    "pack_format": 34
+    "min_format": [
+      84,
+      0
+    ],
+    "max_format": [
+      84,
+      0
+    ]
   }
 }

@@ -1,0 +1,5 @@
+{
+  "type": "computercraft:sided",
+  "left": "advancedperipherals:block/turtle_block_reader_left",
+  "right": "advancedperipherals:block/turtle_block_reader_right"
+}

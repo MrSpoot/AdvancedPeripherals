@@ -1,8 +1,8 @@
 package de.srendi.advancedperipherals.common.addons.powah;
 
+import owmii.powah.block.energycell.EnergyCellBlockEntity;
 import dan200.computercraft.api.lua.LuaFunction;
 import de.srendi.advancedperipherals.lib.peripherals.APGenericPeripheral;
-import owmii.powah.block.energycell.EnergyCellTile;
 
 public class EnergyCellIntegration implements APGenericPeripheral {
 
@@ -12,12 +12,12 @@ public class EnergyCellIntegration implements APGenericPeripheral {
     }
 
     @LuaFunction(mainThread = true)
-    public final double getStoredEnergy(EnergyCellTile blockEntity) {
+    public final double getStoredEnergy(EnergyCellBlockEntity blockEntity) {
         return blockEntity.getEnergy().getEnergyStored();
     }
 
     @LuaFunction(mainThread = true)
-    public final double getMaxEnergy(EnergyCellTile blockEntity) {
+    public final double getMaxEnergy(EnergyCellBlockEntity blockEntity) {
         return blockEntity.getEnergy().getMaxEnergyStored();
     }
 }

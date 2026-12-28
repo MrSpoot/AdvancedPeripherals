@@ -1,12 +1,12 @@
 package de.srendi.advancedperipherals.common.blocks.blockentities;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import de.srendi.advancedperipherals.common.addons.computercraft.peripheral.DistanceDetectorPeripheral;
 import de.srendi.advancedperipherals.common.blocks.base.PeripheralBlockEntity;
 import de.srendi.advancedperipherals.common.configuration.APConfig;
 import de.srendi.advancedperipherals.common.setup.APBlockEntityTypes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
@@ -64,21 +64,20 @@ public class DistanceDetectorEntity extends PeripheralBlockEntity<DistanceDetect
     }
 
     @Override
-    public void loadAdditional(@NotNull CompoundTag compound, @NotNull HolderLookup.Provider provider) {
-        this.setMaxRange(compound.getFloat("maxRange"));
-        this.currentDistance = compound.getFloat("currentDistance");
+    protected void loadAdditional(@NotNull ValueInput input) {
+        this.setMaxRange(input.getFloatOr("maxRange", this.maxRange));
+        this.currentDistance = input.getFloatOr("currentDistance", -1);
         this.lerpSteps = 2;
-        this.showLaser = compound.getBoolean("showLaser");
-        super.loadAdditional(compound, provider);
+        this.showLaser = input.getBooleanOr("showLaser", true);
+        super.loadAdditional(input);
     }
 
     @Override
-    public CompoundTag getUpdateTag(@NotNull HolderLookup.Provider provider) {
-        CompoundTag compound = super.getUpdateTag(provider);
-        compound.putFloat("maxRange", this.maxRange);
-        compound.putFloat("currentDistance", this.currentDistance);
-        compound.putBoolean("showLaser", this.showLaser);
-        return compound;
+    protected void saveShared(@NotNull ValueOutput output) {
+        super.saveShared(output);
+        output.putFloat("maxRange", this.maxRange);
+        output.putFloat("currentDistance", this.currentDistance);
+        output.putBoolean("showLaser", this.showLaser);
     }
 
     @Override

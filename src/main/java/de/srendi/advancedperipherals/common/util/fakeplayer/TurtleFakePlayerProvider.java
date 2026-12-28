@@ -41,10 +41,10 @@ public final class TurtleFakePlayerProvider {
         player.setLevel(turtle.getLevel());
         // Player position
         BlockPos position = turtle.getPosition();
-        player.moveTo(position.getX() + 0.5, position.getY() + 0.5, position.getZ() + 0.5, direction.toYRot(), 0);
+        player.snapTo(position.getX() + 0.5, position.getY() + 0.5, position.getZ() + 0.5, direction.toYRot(), 0);
         // Player inventory
         Inventory playerInventory = player.getInventory();
-        playerInventory.selected = 0;
+        playerInventory.setSelectedSlot(0);
         playerInventory.clearContent();
 
         // Copy primary items into player inventory and empty the rest

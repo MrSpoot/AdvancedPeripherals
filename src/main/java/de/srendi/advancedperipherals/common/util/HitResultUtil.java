@@ -218,11 +218,13 @@ public class HitResultUtil {
     private static class AdvancedClipContext extends ClipContext {
 
         private final ShapeGetter blockShapeGetter;
+        private final CollisionContext context;
         private final BlockPos source;
 
         protected AdvancedClipContext(Vec3 from, Vec3 to, ShapeGetter blockShapeGetter, Fluid fluidShapeGetter, @Nullable Entity entity, BlockPos source) {
             super(from, to, Block.COLLIDER, fluidShapeGetter, entity == null ? CollisionContext.empty() : CollisionContext.of(entity));
             this.blockShapeGetter = blockShapeGetter;
+            this.context = entity == null ? CollisionContext.empty() : CollisionContext.of(entity);
             this.source = source;
         }
 
@@ -232,7 +234,7 @@ public class HitResultUtil {
             if (this.source != null && this.source.equals(pPos)) {
                 return Shapes.empty();
             }
-            return blockShapeGetter.get(pBlockState, pLevel, pPos, this.collisionContext);
+            return blockShapeGetter.get(pBlockState, pLevel, pPos, this.context);
         }
     }
 }

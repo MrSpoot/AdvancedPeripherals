@@ -1,5 +1,6 @@
 package de.srendi.advancedperipherals;
 
+import net.neoforged.neoforge.registries.DeferredHolder;
 import dan200.computercraft.api.pocket.IPocketUpgrade;
 import dan200.computercraft.api.turtle.ITurtleUpgrade;
 import dan200.computercraft.api.upgrades.UpgradeBase;
@@ -16,7 +17,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.Objects;
 import java.util.stream.Stream;
@@ -39,7 +39,7 @@ public class APCreativeTab {
 
     // Friendly stolen from CC:Tweaked ModRegistry.class
     private static boolean isOurUpgrade(Holder.Reference<? extends UpgradeBase> upgrade) {
-        String namespace = upgrade.key().location().getNamespace();
+        String namespace = upgrade.key().identifier().getNamespace();
         return namespace.equals(AdvancedPeripherals.MOD_ID);
     }
 
@@ -52,7 +52,7 @@ public class APCreativeTab {
 
     private static void addPocket(CreativeModeTab.Output out, PocketComputerItem pocket, HolderLookup.Provider registries) {
         out.accept(new ItemStack(pocket));
-        Stream<ItemStack> filteredItemStacks = registries.lookupOrThrow(IPocketUpgrade.REGISTRY).listElements().filter(APCreativeTab::isOurUpgrade).map((x) -> DataComponentUtil.createStack(pocket, ModRegistry.DataComponents.POCKET_UPGRADE.get(), UpgradeData.ofDefault(x)));
+        Stream<ItemStack> filteredItemStacks = registries.lookupOrThrow(IPocketUpgrade.REGISTRY).listElements().filter(APCreativeTab::isOurUpgrade).map((x) -> DataComponentUtil.createStack(pocket, ModRegistry.DataComponents.BACK_POCKET_UPGRADE.get(), UpgradeData.ofDefault(x)));
         Objects.requireNonNull(out);
         filteredItemStacks.forEach(out::accept);
     }

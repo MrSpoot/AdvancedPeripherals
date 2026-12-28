@@ -1,5 +1,10 @@
 package de.srendi.advancedperipherals.common.addons.computercraft.peripheral;
 
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.network.chat.ComponentSerialization;
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
+import net.neoforged.neoforge.network.PacketDistributor;
 import com.google.gson.JsonParseException;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
@@ -39,7 +44,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -157,33 +161,31 @@ public class ChatBoxPeripheral extends BasePeripheral<IPeripheralOwner> {
     protected Style filterComponentStyle(@NotNull Style style) {
         ClickEvent click = style.getClickEvent();
         if (click != null) {
-            if (isChatBoxPreventingRunCommand() && click.getAction() == ClickEvent.Action.RUN_COMMAND) {
+            if (isChatBoxPreventingRunCommand() && click instanceof ClickEvent.RunCommand) {
                 style = style
                     .withClickEvent(null)
-                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, createFormattedError("'run_command' action is banned")));
-            } else if (click.getAction() == ClickEvent.Action.RUN_COMMAND || click.getAction() == ClickEvent.Action.SUGGEST_COMMAND) {
-                String command = click.getValue();
+                    .withHoverEvent(new HoverEvent.ShowText(createFormattedError("'run_command' action is banned")));
+            } else if (click instanceof ClickEvent.RunCommand || click instanceof ClickEvent.SuggestCommand) {
+                String command = click instanceof ClickEvent.RunCommand run ? run.command() : ((ClickEvent.SuggestCommand) click).command();
                 if (command.startsWith("/")) {
                     command = command.substring(1);
                 }
                 if (isCommandBanned(command)) {
                     style = style
                         .withClickEvent(null)
-                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, createFormattedError("Command `" + command + "` is banned")));
+                        .withHoverEvent(new HoverEvent.ShowText(createFormattedError("Command `" + command + "` is banned")));
                 } else if (shouldWrapCommand(command)) {
-                    style = style.withClickEvent(new ClickEvent(click.getAction(), "/" + ROOT_SAFE_EXEC_LITERAL + " " + command));
+                    command = "/" + ROOT_SAFE_EXEC_LITERAL + " " + command;
+                    style = style.withClickEvent(click instanceof ClickEvent.RunCommand ? new ClickEvent.RunCommand(command) : new ClickEvent.SuggestCommand(command));
                 }
             }
         }
         HoverEvent hover = style.getHoverEvent();
-        if (hover != null) {
-            HoverEvent.ItemStackInfo itemInfo = hover.getValue(HoverEvent.Action.SHOW_ITEM);
-            if (itemInfo != null) {
-                try {
-                    itemInfo.getItemStack().getTooltipLines(Item.TooltipContext.of(this.owner.getLevel()), null, TooltipFlag.Default.ADVANCED);
-                } catch (RuntimeException e) {
-                    style = style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, createFormattedError("Invalid item")));
-                }
+        if (hover instanceof HoverEvent.ShowItem(ItemStackTemplate item)) {
+            try {
+                item.create().getTooltipLines(Item.TooltipContext.of(this.owner.getLevel()), null, TooltipFlag.Default.ADVANCED);
+            } catch (RuntimeException e) {
+                style = style.withHoverEvent(new HoverEvent.ShowText(createFormattedError("Invalid item")));
             }
         }
         return style;
@@ -220,7 +222,9 @@ public class ChatBoxPeripheral extends BasePeripheral<IPeripheralOwner> {
     protected MutableComponent parseFormattedMessage(@NotNull String message) {
         Component parsed;
         try {
-            parsed = Component.Serializer.fromJson(message, this.owner.getLevel().registryAccess());
+            parsed = ComponentSerialization.CODEC
+                .parse(this.owner.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE), JsonParser.parseString(message))
+                .getOrThrow(JsonParseException::new);
         } catch (JsonParseException e) {
             parsed = Component.literal(message);
         }

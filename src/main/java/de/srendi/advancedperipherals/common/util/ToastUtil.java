@@ -19,7 +19,7 @@ public class ToastUtil {
     public static void displayToast(Component title, Component message) {
         Minecraft minecraft = Minecraft.getInstance();
 
-        minecraft.getToasts().addToast(SystemToast.multiline(minecraft,
+        minecraft.getToastManager().addToast(SystemToast.multiline(minecraft,
                 SystemToast.SystemToastId.PERIODIC_NOTIFICATION, title, message));
     }
 

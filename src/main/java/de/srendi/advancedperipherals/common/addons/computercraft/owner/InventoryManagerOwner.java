@@ -1,11 +1,11 @@
 package de.srendi.advancedperipherals.common.addons.computercraft.owner;
 
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.wrapper.PlayerInvWrapper;
 import de.srendi.advancedperipherals.common.blocks.blockentities.InventoryManagerEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.wrapper.PlayerInvWrapper;
 import org.jetbrains.annotations.Nullable;
 
 public class InventoryManagerOwner extends BlockEntityPeripheralOwner<InventoryManagerEntity> implements IItemHandler {

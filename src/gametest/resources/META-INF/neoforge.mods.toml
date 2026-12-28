@@ -1,0 +1,18 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version}"
+license = "All rights reserved"
+
+[[mods]]
+modId = "aptest"
+version = "1.0.0"
+displayName = "Advanced Peripherals Game Tests"
+description = '''
+In-game tests for Advanced Peripherals and its integrations. Only loaded in the development runs, never released.
+'''
+
+[[dependencies.aptest]]
+modId = "advancedperipherals"
+type = "required"
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"

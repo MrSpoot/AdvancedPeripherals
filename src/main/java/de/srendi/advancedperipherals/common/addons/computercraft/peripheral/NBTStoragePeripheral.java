@@ -53,7 +53,7 @@ public class NBTStoragePeripheral extends BasePeripheral<BlockEntityPeripheralOw
         CompoundTag parsedData;
         if (data instanceof String snbt) {
             try {
-                parsedData = TagParser.parseTag(snbt);
+                parsedData = TagParser.parseCompoundFully(snbt);
             } catch (CommandSyntaxException ex) {
                 return MethodResult.of(false, String.format("Cannot parse SNBT: %s", ex.getMessage()));
             }

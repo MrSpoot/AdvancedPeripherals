@@ -1,14 +1,14 @@
 package de.srendi.advancedperipherals.common.network.toserver;
 
-import com.mojang.authlib.GameProfile;
+import net.minecraft.server.players.NameAndId;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.common.network.IAPPacket;
 import de.srendi.advancedperipherals.common.network.toclient.UsernameToCachePacket;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
@@ -32,11 +32,11 @@ public class RetrieveUsernamePacket implements IAPPacket {
         if (!(context.player() instanceof ServerPlayer player)) {
             return;
         }
-        GameProfile gameProfile = player.serverLevel().getServer().getProfileCache().get(uuid).orElse(null);
-        if (gameProfile == null) {
+        NameAndId profile = player.level().getServer().services().nameToIdCache().get(uuid).orElse(null);
+        if (profile == null) {
             return;
         }
-        PacketDistributor.sendToPlayer(player, new UsernameToCachePacket(gameProfile.getId(), gameProfile.getName()));
+        PacketDistributor.sendToPlayer(player, new UsernameToCachePacket(profile.id(), profile.name()));
     }
 
     @Override

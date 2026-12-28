@@ -1,11 +1,12 @@
 package de.srendi.advancedperipherals.common.data;
 
+import net.neoforged.neoforge.common.data.LanguageProvider;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.client.KeyBindings;
 import de.srendi.advancedperipherals.common.setup.APBlocks;
 import de.srendi.advancedperipherals.common.setup.APItems;
 import de.srendi.advancedperipherals.common.setup.APTranslations;
-import de.srendi.advancedperipherals.common.setup.APVillagers;
 import de.srendi.advancedperipherals.common.setup.CCRegistration;
 import de.srendi.advancedperipherals.common.util.TranslationUtil;
 import de.srendi.advancedperipherals.lib.annotation.DefaultTooltip;
@@ -13,11 +14,9 @@ import de.srendi.advancedperipherals.lib.annotation.DefaultTranslation;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.data.LanguageProvider;
-import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.annotation.Annotation;
@@ -39,10 +38,9 @@ public class EnUsLanguageProvider extends LanguageProvider {
         addAdvancements();
         addTooltips();
         addKeybinds();
-        addVillager(APVillagers.COMPUTER_SCIENTIST.get().name(), "Computer Scientist");
+        add("entity.minecraft.villager.advancedperipherals.computer_scientist", "Computer Scientist");
         forEachField(APTranslations.class, String.class, DefaultTranslation.class, (key, tr) -> add(key, tr.value()));
 
-        add("curios.identifier.glasses", "Glasses");
     }
 
     private void addBlocks() {
@@ -54,11 +52,11 @@ public class EnUsLanguageProvider extends LanguageProvider {
     }
 
     private void addTurtles() {
-        forEachField(CCRegistration.ID.Turtle.class, ResourceLocation.class, DefaultTranslation.class, (id, tr) -> addTurtle(id, tr.value()));
+        forEachField(CCRegistration.ID.Turtle.class, Identifier.class, DefaultTranslation.class, (id, tr) -> addTurtle(id, tr.value()));
     }
 
     private void addPockets() {
-        forEachField(CCRegistration.ID.Pocket.class, ResourceLocation.class, DefaultTranslation.class, (id, tr) -> addPocket(id, tr.value()));
+        forEachField(CCRegistration.ID.Pocket.class, Identifier.class, DefaultTranslation.class, (id, tr) -> addPocket(id, tr.value()));
     }
 
     private void addAdvancements() {
@@ -80,7 +78,7 @@ public class EnUsLanguageProvider extends LanguageProvider {
     }
 
     private void addKeybinds() {
-        add("keybind.advancedperipherals.category", AdvancedPeripherals.NAME);
+        add("key.category.advancedperipherals.general", AdvancedPeripherals.NAME);
         forEachField(KeyBindings.class, KeyMapping.class, DefaultTranslation.class, (key, tr) -> addKeybind(key, tr.value()));
     }
 
@@ -89,15 +87,11 @@ public class EnUsLanguageProvider extends LanguageProvider {
         add("advancements." + AdvancedPeripherals.MOD_ID + "." + advancement + ".description", description);
     }
 
-    private void addVillager(@NotNull String key, @NotNull String value) {
-        add(ResourceLocation.parse(key).toLanguageKey("entity.minecraft.villager"), value);
-    }
-
-    private void addTurtle(@NotNull ResourceLocation key, @NotNull String value) {
+    private void addTurtle(@NotNull Identifier key, @NotNull String value) {
         add(TranslationUtil.turtle(key), value);
     }
 
-    private void addPocket(@NotNull ResourceLocation key, @NotNull String value) {
+    private void addPocket(@NotNull Identifier key, @NotNull String value) {
         add(TranslationUtil.pocket(key), value);
     }
 
@@ -109,7 +103,7 @@ public class EnUsLanguageProvider extends LanguageProvider {
         addTooltip("block.", BuiltInRegistries.BLOCK.getKey(block), value);
     }
 
-    private void addTooltip(String prefix, ResourceLocation key, String value) {
+    private void addTooltip(String prefix, Identifier key, String value) {
         add(TranslationUtil.tooltip(prefix + key.getNamespace() + "." + key.getPath()), value);
     }
 

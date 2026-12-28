@@ -1,5 +1,7 @@
 package de.srendi.advancedperipherals.common.addons.refinedstorage;
 
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import com.refinedmods.refinedstorage.api.autocrafting.Ingredient;
 import com.refinedmods.refinedstorage.api.autocrafting.Pattern;
 import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatus;
@@ -25,17 +27,12 @@ import com.refinedmods.refinedstorage.common.api.support.resource.PlatformResour
 import com.refinedmods.refinedstorage.common.storage.StorageTypes;
 import com.refinedmods.refinedstorage.common.support.resource.FluidResource;
 import com.refinedmods.refinedstorage.common.support.resource.ItemResource;
-import com.refinedmods.refinedstorage.mekanism.ChemicalResource;
-import com.refinedmods.refinedstorage.mekanism.ChemicalResourceType;
 import com.refinedmods.refinedstorage.neoforge.api.RefinedStorageNeoForgeApi;
-import com.refinedmods.refinedstorage.neoforge.support.resource.VariantUtil;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
-import de.srendi.advancedperipherals.common.addons.APAddon;
 import de.srendi.advancedperipherals.common.blocks.blockentities.RSBridgeEntity;
 import de.srendi.advancedperipherals.common.setup.APBlockEntityTypes;
 import de.srendi.advancedperipherals.common.util.LuaConverter;
 import de.srendi.advancedperipherals.common.util.Pair;
-import de.srendi.advancedperipherals.common.util.inventory.ChemicalUtil;
 import de.srendi.advancedperipherals.common.util.inventory.FluidFilter;
 import de.srendi.advancedperipherals.common.util.inventory.FluidUtil;
 import de.srendi.advancedperipherals.common.util.inventory.GenericFilter;
@@ -43,8 +40,6 @@ import de.srendi.advancedperipherals.common.util.inventory.ItemFilter;
 import de.srendi.advancedperipherals.common.util.inventory.ItemUtil;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.fluids.FluidStack;
 import org.apache.logging.log4j.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -108,7 +103,7 @@ public class RSApi {
     public static FluidResource getFluid(Network network, FluidFilter filter) {
         StorageNetworkComponent storage = network.getComponent(StorageNetworkComponent.class);
         for (ResourceAmount resourceAmount : storage.getAll()) {
-            if (resourceAmount.resource() instanceof FluidResource fluidResource && filter.test(VariantUtil.toFluidStack(fluidResource, resourceAmount.amount()))) {
+            if (resourceAmount.resource() instanceof FluidResource fluidResource && filter.test(RSFluidUtil.toFluidStack(fluidResource, resourceAmount.amount()))) {
                 return fluidResource;
             }
         }
@@ -119,7 +114,7 @@ public class RSApi {
         List<FluidResource> fluids = new ArrayList<>();
         StorageNetworkComponent storage = network.getComponent(StorageNetworkComponent.class);
         for (ResourceAmount resourceAmount : storage.getAll()) {
-            if (resourceAmount.resource() instanceof FluidResource fluidResource && filter.test(VariantUtil.toFluidStack(fluidResource, resourceAmount.amount()))) {
+            if (resourceAmount.resource() instanceof FluidResource fluidResource && filter.test(RSFluidUtil.toFluidStack(fluidResource, resourceAmount.amount()))) {
                 fluids.add(fluidResource);
             }
         }
@@ -159,7 +154,7 @@ public class RSApi {
         AutocraftingNetworkComponent autocrafting = network.getComponent(AutocraftingNetworkComponent.class);
 
         for (ResourceAmount resourceAmount : storage.getAll()) {
-            if (resourceAmount.resource() instanceof FluidResource fluidResource && filter.test(VariantUtil.toFluidStack(fluidResource, resourceAmount.amount()))) {
+            if (resourceAmount.resource() instanceof FluidResource fluidResource && filter.test(RSFluidUtil.toFluidStack(fluidResource, resourceAmount.amount()))) {
                 return getObjectFromItemResource(resourceAmount, autocrafting);
             }
         }
@@ -201,7 +196,7 @@ public class RSApi {
         AutocraftingNetworkComponent autocrafting = network.getComponent(AutocraftingNetworkComponent.class);
 
         for (ResourceAmount resourceAmount : storage.getAll()) {
-            if (resourceAmount.resource() instanceof FluidResource fluidResource && filter.test(VariantUtil.toFluidStack(fluidResource, resourceAmount.amount()))) {
+            if (resourceAmount.resource() instanceof FluidResource fluidResource && filter.test(RSFluidUtil.toFluidStack(fluidResource, resourceAmount.amount()))) {
                 items.add(getObjectFromFluidResource(resourceAmount, autocrafting));
             }
         }
@@ -243,7 +238,7 @@ public class RSApi {
         StorageNetworkComponent storage = network.getComponent(StorageNetworkComponent.class);
         for (ResourceKey key : autocrafting.getOutputs()) {
             long amount = storage.get(key);
-            if (key instanceof FluidResource fluidResource && filter.test(VariantUtil.toFluidStack(fluidResource, amount))) {
+            if (key instanceof FluidResource fluidResource && filter.test(RSFluidUtil.toFluidStack(fluidResource, amount))) {
                 items.add(getObjectFromResourceKey(key, amount, autocrafting));
             }
         }
@@ -511,12 +506,6 @@ public class RSApi {
             }
             return getObjectFromFluidResource(new ResourceAmount(resource, count), autocraftingComponent);
         }
-        if (APAddon.REFINEDSTORAGE_MEKANISM.isLoaded() && resource instanceof ChemicalResource) {
-            if (countZeroOrLower) {
-                return RSMekanismApi.getObjectFromChemicalResource(new ResourceAmount(resource, 1), count, autocraftingComponent);
-            }
-            return RSMekanismApi.getObjectFromChemicalResource(new ResourceAmount(resource, count), autocraftingComponent);
-        }
         AdvancedPeripherals.debug(Level.WARN, "Could not create table from unknown resource {} - Report this to the maintainer of ap", resource.getClass());
         return Collections.emptyMap();
     }
@@ -533,9 +522,6 @@ public class RSApi {
         }
         if (resourceAmount.resource() instanceof FluidResource) {
             return getObjectFromFluidResource(resourceAmount, autocraftingComponent);
-        }
-        if (APAddon.REFINEDSTORAGE_MEKANISM.isLoaded() && resourceAmount.resource() instanceof ChemicalResource) {
-            return RSMekanismApi.getObjectFromChemicalResource(resourceAmount, autocraftingComponent);
         }
         AdvancedPeripherals.debug(Level.WARN, "Could not create table from unknown resourceAmount {} - Report this to the maintainer of ap", resourceAmount.getClass());
         return Collections.emptyMap();
@@ -564,12 +550,6 @@ public class RSApi {
 
         if (resource instanceof FluidResource fluidResource && toCompare instanceof FluidResource toCompareFluidResource) {
             return FluidUtil.getRegistryKey(fluidResource.fluid()).equals(FluidUtil.getRegistryKey(toCompareFluidResource.fluid()));
-        }
-
-        if (APAddon.REFINEDSTORAGE_MEKANISM.isLoaded()) {
-            if (resource instanceof ChemicalResource chemicalResource && toCompare instanceof ChemicalResource toCompareChemicalResource) {
-                return ChemicalUtil.getRegistryKey(chemicalResource.chemical()).equals(ChemicalUtil.getRegistryKey(toCompareChemicalResource.chemical()));
-            }
         }
 
         return false;
@@ -612,8 +592,6 @@ public class RSApi {
                 type = "item";
             } else if (serializableStorage.getType() == StorageTypes.FLUID) {
                 type = "fluid";
-            } else if (APAddon.REFINEDSTORAGE_MEKANISM.isLoaded() && serializableStorage.getType() == ChemicalResourceType.STORAGE_TYPE) {
-                type = "chemical";
             } else {
                 type = "unknown";
             }
@@ -700,7 +678,7 @@ public class RSApi {
     public static Map<String, Object> getObjectFromFluidResource(ResourceAmount trackedResourceAmount, @Nullable AutocraftingNetworkComponent autocraftingComponent) {
         FluidResource resource = (FluidResource) trackedResourceAmount.resource();
         long count = trackedResourceAmount.amount();
-        FluidStack stack = VariantUtil.toFluidStack(resource, count);
+        FluidStack stack = RSFluidUtil.toFluidStack(resource, count);
         Map<String, Object> properties = LuaConverter.fluidStackToLua(stack, count);
         properties.put("isCraftable", autocraftingComponent != null && !autocraftingComponent.getPatternsByOutput(trackedResourceAmount.resource()).isEmpty());
         return properties;

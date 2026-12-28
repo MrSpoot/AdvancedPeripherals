@@ -1,0 +1,16 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 2
+  },
+  "gives": {
+    "id": "computercraft:turtle_advanced"
+  },
+  "max_uses": 8,
+  "xp": 2,
+  "reputation_discount": 0.05,
+  "merchant_predicate": {
+    "condition": "advancedperipherals:trades_enabled",
+    "merchant": "wandering_trader"
+  }
+}

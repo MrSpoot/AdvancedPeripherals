@@ -1,0 +1,16 @@
+{
+  "wants": {
+    "id": "advancedperipherals:memory_card"
+  },
+  "gives": {
+    "id": "minecraft:emerald",
+    "count": 2
+  },
+  "max_uses": 10,
+  "xp": 4,
+  "reputation_discount": 0.05,
+  "merchant_predicate": {
+    "condition": "advancedperipherals:trades_enabled",
+    "merchant": "computer_scientist"
+  }
+}

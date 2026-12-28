@@ -1,5 +1,9 @@
 package de.srendi.advancedperipherals.common.addons.computercraft.peripheral;
 
+import net.minecraft.world.entity.EquipmentSlot;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.wrapper.PlayerInvWrapper;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.lua.MethodResult;
@@ -22,9 +26,6 @@ import de.srendi.advancedperipherals.lib.peripherals.IPeripheralPlugin;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.wrapper.PlayerInvWrapper;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -113,7 +114,7 @@ public class InventoryManagerPeripheral extends BasePeripheral<IPeripheralOwner>
         if (player == null) {
             return MethodResult.of();
         }
-        return MethodResult.of(player.getUUID().toString(), player.getGameProfile().getName());
+        return MethodResult.of(player.getUUID().toString(), player.getGameProfile().name());
     }
 
     @LuaFunction(mainThread = true)
@@ -162,14 +163,14 @@ public class InventoryManagerPeripheral extends BasePeripheral<IPeripheralOwner>
     @LuaFunction(mainThread = true)
     public final boolean isWearing(int index) throws LuaException {
         index--;
-        List<ItemStack> armor = this.getOwnerPlayerOrError().getInventory().armor;
-        return 0 <= index && index < armor.size() && !armor.get(index).isEmpty();
+        EquipmentSlot[] slots = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
+        return 0 <= index && index < slots.length && !this.getOwnerPlayerOrError().getItemBySlot(slots[index]).isEmpty();
     }
 
     @LuaFunction(mainThread = true)
     public final int getEmptySlots() throws LuaException {
         int count = 0;
-        for (ItemStack stack : this.getOwnerPlayerOrError().getInventory().items) {
+        for (ItemStack stack : this.getOwnerPlayerOrError().getInventory().getNonEquipmentItems()) {
             if (stack.isEmpty()) {
                 count++;
             }
@@ -184,13 +185,13 @@ public class InventoryManagerPeripheral extends BasePeripheral<IPeripheralOwner>
 
     @LuaFunction(mainThread = true)
     public final int getHandSlot() throws LuaException {
-        return this.getOwnerPlayerOrError().getInventory().selected + 1;
+        return this.getOwnerPlayerOrError().getInventory().getSelectedSlot() + 1;
     }
 
     @LuaFunction(mainThread = true)
     public final Map<String, Object> getItemInHand() throws LuaException {
         Player player = this.getOwnerPlayerOrError();
-        return LuaConverter.itemStackToLuaWithSlot(player.getMainHandItem(), player.getInventory().selected);
+        return LuaConverter.itemStackToLuaWithSlot(player.getMainHandItem(), player.getInventory().getSelectedSlot());
     }
 
     @LuaFunction(mainThread = true)

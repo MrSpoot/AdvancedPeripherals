@@ -1,28 +1,42 @@
 package de.srendi.advancedperipherals.client.renderer;
 
-import appeng.api.client.AEKeyRenderHandler;
+import appeng.client.api.AEKeyRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.srendi.advancedperipherals.common.addons.ae2.disk.AEDiskKey;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Unit;
 import net.minecraft.world.level.Level;
 
-public class AEDiskKeyRenderer implements AEKeyRenderHandler<AEDiskKey> {
+import java.util.List;
+
+/**
+ * Disk keys never show up as an item, only their name is needed
+ */
+public class AEDiskKeyRenderer implements AEKeyRenderer<AEDiskKey, Unit> {
+    @Override
+    public void drawInGui(Minecraft minecraft, GuiGraphicsExtractor graphics, int x, int y, AEDiskKey key) {}
 
     @Override
-    public void drawInGui(Minecraft minecraft, GuiGraphics guiGraphics, int x, int y, AEDiskKey stack) {
-        //
+    public Class<Unit> stateClass() {
+        return Unit.class;
     }
 
     @Override
-    public void drawOnBlockFace(PoseStack poseStack, MultiBufferSource buffers, AEDiskKey what, float scale, int combinedLight, Level level) {
-        //
+    public Unit createState() {
+        return Unit.INSTANCE;
     }
 
     @Override
-    public Component getDisplayName(AEDiskKey stack) {
-        return stack.getDisplayName();
+    public void extract(Unit state, AEDiskKey key, Level level, int seed) {}
+
+    @Override
+    public void submit(PoseStack poseStack, Unit state, SubmitNodeCollector collector, int light) {}
+
+    @Override
+    public List<Component> getTooltip(AEDiskKey key) {
+        return List.of(key.getDisplayName());
     }
 }

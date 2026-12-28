@@ -1,13 +1,14 @@
 package de.srendi.advancedperipherals.common.addons.computercraft.owner;
 
+import dan200.computercraft.shared.pocket.core.PocketServerComputer;
+import dan200.computercraft.shared.computer.core.ServerContext;
+import net.minecraft.server.level.ServerLevel;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.api.pocket.IPocketAccess;
 import dan200.computercraft.core.computer.ComputerSide;
 import dan200.computercraft.shared.computer.core.ServerComputer;
-import dan200.computercraft.shared.pocket.core.PocketBrain;
 import de.srendi.advancedperipherals.common.configuration.APConfig;
-import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesSideAccess;
 import de.srendi.advancedperipherals.common.util.fakeplayer.APFakePlayer;
 import de.srendi.advancedperipherals.lib.peripherals.AbstractDataStorage;
 import de.srendi.advancedperipherals.lib.peripherals.IBasePeripheral;
@@ -48,9 +49,6 @@ public class PocketPeripheralOwner extends BasePeripheralOwner {
     }
 
     public static PocketPeripheralOwner of(IPocketAccess pocket) {
-        if (pocket instanceof SmartGlassesSideAccess access) {
-            return new SmartGlassesPeripheralOwner(access);
-        }
         return new PocketPeripheralOwner(pocket);
     }
 
@@ -84,7 +82,7 @@ public class PocketPeripheralOwner extends BasePeripheralOwner {
     @Override
     @NotNull
     public Direction getFacing() {
-        return Direction.getNearest(this.getDirection());
+        return Direction.getApproximateNearest(this.getDirection());
     }
 
     @Override
@@ -94,7 +92,7 @@ public class PocketPeripheralOwner extends BasePeripheralOwner {
         if (owner == null) {
             return FrontAndTop.NORTH_UP;
         }
-        return FrontAndTop.fromFrontAndTop(getFacing(), Direction.getNearest(owner.getUpVector(1.0f)));
+        return FrontAndTop.fromFrontAndTop(getFacing(), Direction.getApproximateNearest(owner.getUpVector(1.0f)));
     }
 
     @Override
@@ -150,24 +148,29 @@ public class PocketPeripheralOwner extends BasePeripheralOwner {
     @Override
     @Nullable
     public <T extends IPeripheral> T getConnectedPeripheral(Class<T> type) {
-        ServerComputer computer = null;
-        if (pocket instanceof PocketBrain pocketBrain) {
-            computer = pocketBrain.computer();
-        } else if (pocket instanceof SmartGlassesSideAccess sideAccess) {
-            computer = sideAccess.getComputer();
+        if (!(this.getLevel() instanceof ServerLevel level)) {
+            return null;
         }
-        if (computer != null) {
+        for (ServerComputer computer : ServerContext.get(level.getServer()).registry().getComputers()) {
+            if (!(computer instanceof PocketServerComputer) || !this.isOwnComputer(computer)) {
+                continue;
+            }
             for (ComputerSide side : ComputerSide.values()) {
                 IPeripheral peripheral = computer.getPeripheral(side);
-                if (peripheral == null || !type.isInstance(peripheral)) {
-                    continue;
+                if (type.isInstance(peripheral) && (!(peripheral instanceof IBasePeripheral<?> base) || base.isEnabled())) {
+                    return type.cast(peripheral);
                 }
-                if (peripheral instanceof IBasePeripheral basePeripheral && !basePeripheral.isEnabled()) {
-                    continue;
-                }
-                return (T) peripheral;
             }
         }
         return null;
+    }
+
+    private boolean isOwnComputer(ServerComputer computer) {
+        for (ComputerSide side : ComputerSide.values()) {
+            if (computer.getPeripheral(side) instanceof IBasePeripheral<?> base && base.getPeripheralOwner() == this) {
+                return true;
+            }
+        }
+        return false;
     }
 }

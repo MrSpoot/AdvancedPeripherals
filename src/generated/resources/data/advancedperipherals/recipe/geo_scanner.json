@@ -2,21 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "C": {
-      "item": "advancedperipherals:peripheral_casing"
-    },
-    "D": {
-      "tag": "c:gems/diamond"
-    },
-    "M": {
-      "item": "computercraft:wired_modem_full"
-    },
-    "O": {
-      "item": "minecraft:observer"
-    },
-    "R": {
-      "tag": "c:storage_blocks/redstone"
-    }
+    "C": "advancedperipherals:peripheral_casing",
+    "D": "#c:gems/diamond",
+    "M": "computercraft:wired_modem_full",
+    "O": "minecraft:observer",
+    "R": "#c:storage_blocks/redstone"
   },
   "pattern": [
     "DMD",
@@ -24,7 +14,6 @@
     "ROR"
   ],
   "result": {
-    "count": 1,
     "id": "advancedperipherals:geo_scanner"
   }
 }

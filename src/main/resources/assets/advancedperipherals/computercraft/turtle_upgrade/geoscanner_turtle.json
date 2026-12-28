@@ -1,0 +1,5 @@
+{
+  "type": "computercraft:sided",
+  "left": "advancedperipherals:block/turtle_geoscanner_left",
+  "right": "advancedperipherals:block/turtle_geoscanner_right"
+}

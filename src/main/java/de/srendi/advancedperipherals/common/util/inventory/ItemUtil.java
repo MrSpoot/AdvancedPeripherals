@@ -1,22 +1,22 @@
 package de.srendi.advancedperipherals.common.util.inventory;
 
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import dan200.computercraft.api.peripheral.IPeripheral;
-import dan200.computercraft.api.peripheral.block.BlockPeripheralTarget;
-import dan200.computercraft.api.peripheral.block.PeripheralTargets;
 import de.srendi.advancedperipherals.common.addons.computercraft.owner.BlockEntityPeripheralOwner;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -35,18 +35,7 @@ public class ItemUtil {
         if (peripheral == null) {
             return null;
         }
-        Object target = peripheral.getTarget();
-        if (target instanceof IItemHandler handler) {
-            return handler;
-        }
-        if (target instanceof Container container) {
-            return new InvWrapper(container);
-        }
-        BlockPeripheralTarget blockTarget = PeripheralTargets.getBlockTarget(peripheral);
-        if (blockTarget != null) {
-            return blockTarget.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, blockTarget.getPos(), blockTarget.getSide());
-        }
-        return null;
+        return extractHandler(peripheral.getTarget(), null, null, null);
     }
 
     @Nullable
@@ -62,7 +51,8 @@ public class ItemUtil {
             level = blockEntity.getLevel();
         }
         if (level != null && pos != null) {
-            return level.getCapability(Capabilities.ItemHandler.BLOCK, pos, direction);
+            ResourceHandler<ItemResource> handler = level.getCapability(Capabilities.Item.BLOCK, pos, direction);
+            return handler == null ? null : IItemHandler.of(handler);
         }
         return null;
     }
@@ -162,11 +152,11 @@ public class ItemUtil {
         return items;
     }
 
-    public static ResourceLocation getRegistryKey(Item item) {
+    public static Identifier getRegistryKey(Item item) {
         return BuiltInRegistries.ITEM.getKey(item);
     }
 
-    public static ResourceLocation getRegistryKey(ItemStack item) {
+    public static Identifier getRegistryKey(ItemStack item) {
         return getRegistryKey(item.getItem());
     }
 }

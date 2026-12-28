@@ -1,5 +1,6 @@
 package de.srendi.advancedperipherals.common.util;
 
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import dan200.computercraft.api.lua.LuaException;
 import de.srendi.advancedperipherals.common.setup.APDataComponents;
 
@@ -13,7 +14,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.minecraft.world.item.ItemStackTemplate;
 
 import java.util.Map;
 import java.util.Optional;
@@ -76,7 +77,7 @@ public class DataComponentUtil {
             .getOrThrow(LuaException::new);
     }
 
-    public static DataComponentPatch getStoredDataFromItem(ItemStack stack) {
+    public static DataComponentPatch getStoredDataFromItem(ItemStackTemplate stack) {
         DataComponentPatch data = stack.getOrDefault(APDataComponents.STORED_DATA, DataComponentPatch.EMPTY);
         Component name = stack.get(DataComponents.CUSTOM_NAME);
         if (name != null) {
@@ -94,17 +95,17 @@ public class DataComponentUtil {
         return data;
     }
 
-    public static ItemStack patchStoredDataToItem(ItemStack stack, DataComponentPatch data) {
+    public static ItemStackTemplate patchStoredDataToItem(ItemStackTemplate item, DataComponentPatch data) {
         if (data.isEmpty()) {
-            return stack;
+            return item;
         }
-        stack = stack.copy();
-        Optional<? extends Component> name = data.get(DataComponents.CUSTOM_NAME);
+        ItemStack stack = item.create();
+        Optional<? extends Component> name = data.getPatch(DataComponents.CUSTOM_NAME);
         if (name != null && name.isPresent()) {
             data = data.forget((key) -> key == DataComponents.CUSTOM_NAME);
             stack.set(DataComponents.CUSTOM_NAME, name.get());
         }
         stack.set(APDataComponents.STORED_DATA, data);
-        return stack;
+        return ItemStackTemplate.fromNonEmptyStack(stack);
     }
 }

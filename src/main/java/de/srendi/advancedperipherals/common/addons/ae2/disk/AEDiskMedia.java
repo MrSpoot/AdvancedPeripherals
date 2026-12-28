@@ -37,7 +37,7 @@ public class AEDiskMedia implements IMedia {
     @Override
     @Nullable
     public Mount createDataMount(ItemStack stack, ServerLevel level) {
-        int id = NonNegativeId.getOrCreate(level.getServer(), stack, APDataComponents.DISK_ID.get(), "disk");
+        int id = NonNegativeId.getOrCreate(level.getServer(), stack, APDataComponents.DISK_ID.get(), NonNegativeId.Disk::new, "disk");
         return ComputerCraftAPI.createSaveDirMount(level.getServer(), "disk/" + id, this.capacity);
     }
 }

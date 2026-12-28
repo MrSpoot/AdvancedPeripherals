@@ -8,18 +8,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "D": {
-      "item": "advancedperipherals:ae_disk_cell_64m"
-    },
-    "G": {
-      "item": "ae2:quartz_glass"
-    },
-    "P": {
-      "item": "ae2:calculation_processor"
-    },
-    "R": {
-      "item": "ae2:sky_dust"
-    }
+    "D": "advancedperipherals:ae_disk_cell_64m",
+    "G": "ae2:quartz_glass",
+    "P": "ae2:calculation_processor",
+    "R": "ae2:sky_dust"
   },
   "pattern": [
     "RPR",
@@ -27,7 +19,6 @@
     "RDR"
   ],
   "result": {
-    "count": 1,
     "id": "advancedperipherals:ae_disk_cell_256m"
   }
 }

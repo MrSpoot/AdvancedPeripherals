@@ -1,5 +1,6 @@
 package de.srendi.advancedperipherals.common.addons.computercraft.peripheral;
 
+import de.srendi.advancedperipherals.common.addons.refinedstorage.RSFluidUtil;
 import com.refinedmods.refinedstorage.api.autocrafting.Pattern;
 import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatus;
 import com.refinedmods.refinedstorage.api.network.Network;
@@ -9,8 +10,6 @@ import com.refinedmods.refinedstorage.api.network.energy.EnergyNetworkComponent;
 import com.refinedmods.refinedstorage.api.network.impl.node.AbstractNetworkNode;
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
 import com.refinedmods.refinedstorage.common.support.resource.ItemResource;
-import com.refinedmods.refinedstorage.mekanism.ChemicalResource;
-import com.refinedmods.refinedstorage.neoforge.support.resource.VariantUtil;
 import dan200.computercraft.api.lua.IArguments;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
@@ -19,17 +18,14 @@ import dan200.computercraft.api.peripheral.IComputerAccess;
 import de.srendi.advancedperipherals.common.addons.APAddon;
 import de.srendi.advancedperipherals.common.addons.computercraft.owner.StorageSystemBlockEntityPeripheralOwner;
 import de.srendi.advancedperipherals.common.addons.refinedstorage.RSApi;
-import de.srendi.advancedperipherals.common.addons.refinedstorage.RSChemicalHandler;
 import de.srendi.advancedperipherals.common.addons.refinedstorage.RSCraftJob;
 import de.srendi.advancedperipherals.common.addons.refinedstorage.RSFluidHandler;
 import de.srendi.advancedperipherals.common.addons.refinedstorage.RSItemHandler;
-import de.srendi.advancedperipherals.common.addons.refinedstorage.RSMekanismApi;
 import de.srendi.advancedperipherals.common.addons.refinedstorage.RSStorageTypes;
 import de.srendi.advancedperipherals.common.blocks.blockentities.RSBridgeEntity;
 import de.srendi.advancedperipherals.common.configuration.APConfig;
 import de.srendi.advancedperipherals.common.util.Pair;
 import de.srendi.advancedperipherals.common.util.StatusConstants;
-import de.srendi.advancedperipherals.common.util.inventory.ChemicalFilter;
 import de.srendi.advancedperipherals.common.util.inventory.FluidFilter;
 import de.srendi.advancedperipherals.common.util.inventory.GenericFilter;
 import de.srendi.advancedperipherals.common.util.inventory.IStorageSystemFluidHandler;
@@ -80,12 +76,6 @@ public class RSBridgePeripheral extends AbstractStorageSystemPeripheral<StorageS
     }
 
     @Override
-    @NotNull
-    public Object /*IChemicalHandler*/ getStorageSystemChemicalHandler() {
-        return new RSChemicalHandler(getNetwork());
-    }
-
-    @Override
     public boolean isAvailable() {
         return true;
     }
@@ -114,15 +104,6 @@ public class RSBridgePeripheral extends AbstractStorageSystemPeripheral<StorageS
     }
 
     @Override
-    public MethodResult getChemicalImpl(Object /*ChemicalFilter*/ filter) throws LuaException {
-        Map<?, ?> resourceProperties = RSMekanismApi.getParsedChemical(getNetwork(), (ChemicalFilter) filter);
-        if (resourceProperties == null) {
-            return MethodResult.of(null, "NOT_FOUND");
-        }
-        return MethodResult.of(resourceProperties);
-    }
-
-    @Override
     public MethodResult getItemsImpl(ItemFilter filter) throws LuaException {
         return MethodResult.of(RSApi.getParsedItems(getNetwork(), filter));
     }
@@ -133,11 +114,6 @@ public class RSBridgePeripheral extends AbstractStorageSystemPeripheral<StorageS
     }
 
     @Override
-    public MethodResult getChemicalsImpl(Object /*ChemicalFilter*/ filter) throws LuaException {
-        return MethodResult.of(RSMekanismApi.getParsedChemicals(getNetwork(), (ChemicalFilter) filter));
-    }
-
-    @Override
     public MethodResult getCraftableItemsImpl(ItemFilter filter) throws LuaException {
         return MethodResult.of(RSApi.getCraftableItems(getNetwork(), filter));
     }
@@ -145,11 +121,6 @@ public class RSBridgePeripheral extends AbstractStorageSystemPeripheral<StorageS
     @Override
     public MethodResult getCraftableFluidsImpl(FluidFilter filter) throws LuaException {
         return MethodResult.of(RSApi.getCraftableFluids(getNetwork(), filter));
-    }
-
-    @Override
-    public MethodResult getCraftableChemicalsImpl(Object /*ChemicalFilter*/ filter) throws LuaException {
-        return MethodResult.of(RSMekanismApi.getCraftableChemicals(getNetwork(), (ChemicalFilter) filter));
     }
 
     @Override
@@ -273,16 +244,7 @@ public class RSBridgePeripheral extends AbstractStorageSystemPeripheral<StorageS
 
     @Override
     public MethodResult craftFluidImpl(IComputerAccess computer, IArguments arguments, FluidFilter filter) throws LuaException {
-        RSCraftJob job = new RSCraftJob(getLevel(), computer, VariantUtil.ofFluidStack(filter.toFluidStack()), filter.getAmount(), getNetwork().getComponent(AutocraftingNetworkComponent.class));
-        bridge.addJob(job);
-        return MethodResult.of(job);
-    }
-
-    @Override
-    public MethodResult craftChemicalImpl(IComputerAccess computer, IArguments arguments, Object /*ChemicalFilter*/ filter0) throws LuaException {
-        ChemicalFilter filter = (ChemicalFilter) filter0;
-
-        RSCraftJob job = new RSCraftJob(getLevel(), computer, ChemicalResource.ofChemicalStack(filter.toChemicalStack()), filter.getAmount(), getNetwork().getComponent(AutocraftingNetworkComponent.class));
+        RSCraftJob job = new RSCraftJob(getLevel(), computer, RSFluidUtil.ofFluidStack(filter.toFluidStack()), filter.getAmount(), getNetwork().getComponent(AutocraftingNetworkComponent.class));
         bridge.addJob(job);
         return MethodResult.of(job);
     }

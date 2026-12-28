@@ -1,12 +1,15 @@
 package de.srendi.advancedperipherals.common.blocks;
 
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.server.level.ServerLevel;
 import com.mojang.serialization.MapCodec;
 import de.srendi.advancedperipherals.common.blocks.base.IHarvestableBlock;
 import de.srendi.advancedperipherals.common.blocks.blockentities.SmartRailBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.Block;
@@ -26,16 +29,14 @@ import org.jetbrains.annotations.Nullable;
 public class SmartRailBlock extends BaseRailBlock implements EntityBlock, IHarvestableBlock {
     public static final MapCodec<SmartRailBlock> CODEC = simpleCodec(SmartRailBlock::new);
 
-    public SmartRailBlock() {
-        this(
-            Properties.of()
-                .strength(0.7f)
-                .sound(SoundType.METAL)
-                .noCollission()
-        );
+    public static Properties defaultProperties() {
+        return Properties.of()
+            .strength(0.7f)
+            .sound(SoundType.METAL)
+            .noCollision();
     }
 
-    protected SmartRailBlock(Properties properties) {
+    public SmartRailBlock(Properties properties) {
         super(true, properties);
         this.registerDefaultState(
             this.getStateDefinition()
@@ -86,7 +87,10 @@ public class SmartRailBlock extends BaseRailBlock implements EntityBlock, IHarve
     }
 
     @Override
-    public void onMinecartPass(BlockState blockState, Level level, BlockPos blockPos, AbstractMinecart cart) {
+    protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
+        if (!(level instanceof ServerLevel serverLevel) || !(entity instanceof AbstractMinecart cart) || !cart.getCurrentBlockPosOrRailBelow().equals(blockPos)) {
+            return;
+        }
         if (!(level.getBlockEntity(blockPos) instanceof SmartRailBlockEntity be)) {
             return;
         }
@@ -139,7 +143,7 @@ public class SmartRailBlock extends BaseRailBlock implements EntityBlock, IHarve
             }
         }
 
-        cart.activateMinecart(blockPos.getX(), blockPos.getY(), blockPos.getZ(), be.isActivating());
+        cart.activateMinecart(serverLevel, blockPos.getX(), blockPos.getY(), blockPos.getZ(), be.isActivating());
     }
 
     public enum RailPoweredState {

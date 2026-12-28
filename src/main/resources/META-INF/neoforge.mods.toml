@@ -1,18 +1,21 @@
 modLoader = "javafml"
-loaderVersion = "[${loader_version},)"
+loaderVersion="${loader_version}"
 license = "Apache-2.0"
-issueTrackerURL = "https://github.com/IntelligenceModding/AdvancedPeripherals/issues"
+issueTrackerURL = "https://github.com/An0mz/AdvancedPeripherals/issues"
 logoFile = "pack.png"
 
 [[mods]]
 modId = "${mod_id}"
 version = "${version}"
-displayName = "Advanced Peripherals"
-displayURL = "https://docs.intelligence-modding.de/"
-authors = "Srendi"
+displayName = "Advanced Peripherals (Unofficial Port)"
+displayURL = "https://github.com/An0mz/AdvancedPeripherals"
+authors = "An0mz (port)"
+credits = "Srendi, SirEdvin, zyxkad and the other contributors of the original Advanced Peripherals"
 description = '''
 Advanced Peripherals provides multiple extensions for ComputerCraft in form of Peripherals, Pocket Upgrades, Turtles or new gear.
 It also integrates with multiple third party mods.
+
+This is an unofficial port and not supported by the original authors. Please report problems to the port.
 '''
 
 [[accessTransformers]]
@@ -34,7 +37,7 @@ side = "BOTH"
 modId = "computercraft"
 type = "required"
 versionRange = "[${cc_version},)"
-ordering = "AFTER"
+ordering = "NONE"
 side = "BOTH"
 [[dependencies.${mod_id}]]
 modId = "ae2"
@@ -42,21 +45,41 @@ type = "optional"
 versionRange = "[${appliedenergistics_version},)"
 ordering = "NONE"
 side = "BOTH"
-[[dependencies.${ mod_id }]]
-modId = "minecolonies"
+[[dependencies.${mod_id}]]
+modId = "extendedae"
 type = "optional"
-versionRange = "[${minecolonies_version},)"
+versionRange = "[${extendedae_version},)"
 ordering = "NONE"
 side = "BOTH"
+[[dependencies.${mod_id}]]
+modId = "advanced_ae"
+type = "optional"
+versionRange = "[${advancedae_version},)"
+ordering = "NONE"
+side = "BOTH"
+[[dependencies.${mod_id}]]
+modId = "oritech"
+type = "optional"
+versionRange = "[${oritech_version},)"
+ordering = "NONE"
+side = "BOTH"
+# TODO(26.1): re-enable once minecolonies has a 26.1 release
+#[[dependencies.${ mod_id }]]
+#modId = "minecolonies"
+#type = "optional"
+#versionRange = "[\${minecolonies_version},)" # remove the backslash when re-enabling
+#ordering = "NONE"
+#side = "BOTH"
 [[dependencies.${ mod_id }]]
 modId = "patchouli"
 type = "optional"
 versionRange = "[${patchouli_version},)"
 ordering = "NONE"
 side = "BOTH"
-[[dependencies.${ mod_id }]]
-modId = "mekanism"
-type = "optional"
-versionRange = "[${mekanism_version},)"
-ordering = "NONE"
-side = "BOTH"
+# TODO(26.1): re-enable once mekanism has a 26.1 release
+#[[dependencies.${ mod_id }]]
+#modId = "mekanism"
+#type = "optional"
+#versionRange = "[\${mekanism_version},)" # remove the backslash when re-enabling
+#ordering = "NONE"
+#side = "BOTH"

@@ -1,0 +1,16 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 3
+  },
+  "gives": {
+    "id": "computercraft:computer_advanced"
+  },
+  "max_uses": 10,
+  "xp": 4,
+  "reputation_discount": 0.05,
+  "merchant_predicate": {
+    "condition": "advancedperipherals:trades_enabled",
+    "merchant": "computer_scientist"
+  }
+}

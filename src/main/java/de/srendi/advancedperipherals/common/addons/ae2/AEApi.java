@@ -1,5 +1,9 @@
 package de.srendi.advancedperipherals.common.addons.ae2;
 
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 import appeng.api.AECapabilities;
 import appeng.api.config.FuzzyMode;
 import appeng.api.crafting.IPatternDetails;
@@ -34,32 +38,23 @@ import dan200.computercraft.api.filesystem.Mount;
 import dan200.computercraft.api.network.wired.WiredElementCapability;
 import dan200.computercraft.shared.util.NonNegativeId;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
-import de.srendi.advancedperipherals.common.addons.APAddon;
 import de.srendi.advancedperipherals.common.addons.ae2.disk.AEDiskCellItem;
 import de.srendi.advancedperipherals.common.setup.APBlockEntityTypes;
 import de.srendi.advancedperipherals.common.setup.APDataComponents;
 import de.srendi.advancedperipherals.common.util.LuaConverter;
 import de.srendi.advancedperipherals.common.util.Pair;
 import de.srendi.advancedperipherals.common.util.StatusConstants;
-import de.srendi.advancedperipherals.common.util.inventory.ChemicalUtil;
 import de.srendi.advancedperipherals.common.util.inventory.FluidFilter;
 import de.srendi.advancedperipherals.common.util.inventory.FluidUtil;
 import de.srendi.advancedperipherals.common.util.inventory.GenericFilter;
 import de.srendi.advancedperipherals.common.util.inventory.ItemUtil;
 import de.srendi.advancedperipherals.common.util.inventory.ItemFilter;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
-import me.ramidzkh.mekae2.ae2.MekanismKey;
-import me.ramidzkh.mekae2.ae2.MekanismKeyType;
-import mekanism.api.chemical.IChemicalHandler;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -335,12 +330,6 @@ public class AEApi {
             .filter(Objects::nonNull);
     }
 
-    private static Stream<@NotNull IChemicalHandler> streamExternalChemicalStorage(IGrid grid) {
-        return streamExternalStorage(grid)
-            .map((bus) -> ChemicalUtil.extractHandler(null, bus.getLevel(), bus.getHost().getBlockEntity().getBlockPos().relative(bus.getSide()), bus.getSide().getOpposite()))
-            .filter(Objects::nonNull);
-    }
-
     public static Map<NonNegativeId, Mount> getDiskMounts(IGrid grid) {
         return streamCell(grid)
             .filter(pair -> pair.left() instanceof AEDiskCellItem)
@@ -366,8 +355,6 @@ public class AEApi {
             return parseItemStack(Pair.of(stack.left(), itemKey), service);
         if (stack.right() instanceof AEFluidKey fluidKey)
             return parseFluidStack(Pair.of(stack.left(), fluidKey), service);
-        if (APAddon.APP_MEKANISTICS.isLoaded() && (stack.right() instanceof MekanismKey gasKey))
-            return AEMekanismApi.parseChemStack(Pair.of(stack.left(), gasKey), service);
 
         AdvancedPeripherals.debug(org.apache.logging.log4j.Level.WARN, "Could not create table from unknown stack {} - Report this to the maintainer of ap", stack.right().getClass());
         return null;
@@ -628,19 +615,7 @@ public class AEApi {
     }
 
     public static long getMaxExternalChemicalStorage(IGrid grid) {
-        if (!APAddon.APP_MEKANISTICS.isLoaded()) {
-            return 0;
-        }
-
-        return streamExternalChemicalStorage(grid)
-            .mapToLong((handler) -> {
-                long total = 0;
-                for (int i = 0; i < handler.getChemicalTanks(); i++) {
-                    total += handler.getChemicalTankCapacity(i);
-                }
-                return total;
-            })
-            .sum();
+        return 0;
     }
 
     /// Used
@@ -684,19 +659,7 @@ public class AEApi {
     }
 
     public static long getUsedExternalChemicalStorage(IGrid grid) {
-        if (!APAddon.APP_MEKANISTICS.isLoaded()) {
-            return 0;
-        }
-
-        return streamExternalChemicalStorage(grid)
-            .mapToLong((handler) -> {
-                long total = 0;
-                for (int i = 0; i < handler.getChemicalTanks(); i++) {
-                    total += handler.getChemicalInTank(i).getAmount();
-                }
-                return total;
-            })
-            .sum();
+        return 0;
     }
 
     /**
@@ -746,13 +709,7 @@ public class AEApi {
     }
 
     public static long getMaxChemicalStorage(IGrid grid) {
-        if (!APAddon.APP_MEKANISTICS.isLoaded()) {
-            return 0;
-        }
-        return streamWrappedCell(grid)
-            .filter((cell) -> cell.keyType() == MekanismKeyType.TYPE)
-            .mapToLong(ICellWrapper::maxBytes)
-            .sum();
+        return 0;
     }
 
     /// Used
@@ -771,13 +728,7 @@ public class AEApi {
     }
 
     public static long getUsedChemicalStorage(IGrid grid) {
-        if (!APAddon.APP_MEKANISTICS.isLoaded()) {
-            return 0;
-        }
-        return streamWrappedCell(grid)
-            .filter((cell) -> cell.keyType() == MekanismKeyType.TYPE)
-            .mapToLong(ICellWrapper::usedBytes)
-            .sum();
+        return 0;
     }
 
     /// Available Storage
@@ -810,13 +761,7 @@ public class AEApi {
     }
 
     public static long getAvailableChemicalStorage(IGrid grid) {
-        if (!APAddon.APP_MEKANISTICS.isLoaded()) {
-            return 0;
-        }
-        return streamWrappedCell(grid)
-            .filter((cell) -> cell.keyType() == MekanismKeyType.TYPE)
-            .mapToLong(ICellWrapper::freeBytes)
-            .sum();
+        return 0;
     }
 
     public static ICraftingCPU getCraftingCPU(IGridNode node, String cpuName) {

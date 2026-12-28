@@ -1,0 +1,10 @@
+Advanced Peripherals (Unofficial Port)
+
+This is a modified version of Advanced Peripherals by Srendi and contributors
+(https://github.com/IntelligenceModding/AdvancedPeripherals), licensed under the Apache License 2.0.
+
+The files were changed by An0mz in 2026 to port the mod to Minecraft 26.1.2, add integrations and fix bugs.
+CHANGELOG.md summarizes the changes, the history of https://github.com/An0mz/AdvancedPeripherals lists every changed
+file.
+
+This port is not made, endorsed or supported by the authors of the original mod.

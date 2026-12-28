@@ -1,11 +1,9 @@
 package de.srendi.advancedperipherals.common.configuration;
 
-import de.srendi.advancedperipherals.common.addons.computercraft.operations.AutomataCoreTier;
-import net.minecraft.FieldsAreNonnullByDefault;
-import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import de.srendi.advancedperipherals.common.addons.computercraft.operations.AutomataCoreTier;
+import net.neoforged.fml.config.ModConfig;
 
-@FieldsAreNonnullByDefault
 public class MetaphysicsConfig implements IAPConfig {
 
     public final ModConfigSpec.IntValue energyToFuelRate;

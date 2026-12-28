@@ -8,15 +8,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "A": {
-      "item": "advancedperipherals:peripheral_casing"
-    },
-    "F": {
-      "item": "ae2:fluix_block"
-    },
-    "I": {
-      "item": "ae2:interface"
-    }
+    "A": "advancedperipherals:peripheral_casing",
+    "F": "ae2:fluix_block",
+    "I": "ae2:interface"
   },
   "pattern": [
     "FIF",
@@ -24,7 +18,6 @@
     "FIF"
   ],
   "result": {
-    "count": 1,
     "id": "advancedperipherals:me_bridge"
   }
 }

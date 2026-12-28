@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "patchouli"
+    }
+  ],
+  "category": "misc",
+  "pattern": [
+    "BM"
+  ],
+  "key": {
+    "B": "minecraft:book",
+    "M": "#computercraft:wired_modem"
+  },
+  "result": {
+    "id": "patchouli:guide_book",
+    "components": {
+      "patchouli:book": "advancedperipherals:manual"
+    }
+  }
+}

@@ -1,5 +1,8 @@
 package de.srendi.advancedperipherals.common.blocks.blockentities;
 
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import de.srendi.advancedperipherals.common.addons.computercraft.peripheral.InventoryManagerPeripheral;
 import de.srendi.advancedperipherals.common.blocks.base.IInventoryMenuBlock;
 import de.srendi.advancedperipherals.common.blocks.base.PeripheralBlockEntity;
@@ -8,8 +11,6 @@ import de.srendi.advancedperipherals.common.items.MemoryCardItem;
 import de.srendi.advancedperipherals.common.setup.APBlockEntityTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -81,20 +82,20 @@ public class InventoryManagerEntity extends PeripheralBlockEntity<InventoryManag
     }
 
     @Override
-    protected void loadAdditional(@NotNull CompoundTag data, @NotNull HolderLookup.Provider provider) {
-        this.owner = data.contains("ownerId") ? data.getUUID("ownerId") : null;
-        super.loadAdditional(data, provider);
+    protected void loadAdditional(@NotNull ValueInput input) {
+        this.owner = input.read("ownerId", UUIDUtil.CODEC).orElse(null);
+        super.loadAdditional(input);
     }
 
     @Override
-    protected void saveShared(@NotNull CompoundTag data, @NotNull HolderLookup.Provider provider) {
-        super.saveShared(data, provider);
+    protected void saveShared(@NotNull ValueOutput output) {
+        super.saveShared(output);
         if (this.owner != null) {
-            data.putUUID("ownerId", this.owner);
+            output.store("ownerId", UUIDUtil.CODEC, this.owner);
         } else {
             // This magic field is required for loadAdditional to run by an update packet,
             // since loadAdditional won't execute when the update tag is empty.
-            data.putBoolean("_noOwnerId", true);
+            output.putBoolean("_noOwnerId", true);
         }
     }
 

@@ -1,15 +1,15 @@
 package de.srendi.advancedperipherals.common.addons.refinedstorage;
 
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import com.refinedmods.refinedstorage.api.core.Action;
 import com.refinedmods.refinedstorage.api.network.Network;
 import com.refinedmods.refinedstorage.api.network.storage.StorageNetworkComponent;
 import com.refinedmods.refinedstorage.api.storage.Actor;
 import com.refinedmods.refinedstorage.common.support.resource.FluidResource;
-import com.refinedmods.refinedstorage.neoforge.support.resource.VariantUtil;
 import de.srendi.advancedperipherals.common.util.inventory.FluidFilter;
 import de.srendi.advancedperipherals.common.util.inventory.IStorageSystemFluidHandler;
 import de.srendi.advancedperipherals.common.util.inventory.StorageProcessor;
-import net.neoforged.neoforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -31,7 +31,7 @@ public class RSFluidHandler implements IStorageSystemFluidHandler {
             return 0;
         }
         // should never overflow
-        return (int) component.insert(VariantUtil.ofFluidStack(resource), resource.getAmount(), action.simulate() ? Action.SIMULATE : Action.EXECUTE, Actor.EMPTY);
+        return (int) component.insert(RSFluidUtil.ofFluidStack(resource), resource.getAmount(), action.simulate() ? Action.SIMULATE : Action.EXECUTE, Actor.EMPTY);
     }
 
     @Override
@@ -46,7 +46,7 @@ public class RSFluidHandler implements IStorageSystemFluidHandler {
             if (amount == 0) {
                 continue;
             }
-            int extracted = processor.process(VariantUtil.toFluidStack(fluid, amount));
+            int extracted = processor.process(RSFluidUtil.toFluidStack(fluid, amount));
             if (extracted == 0) {
                 continue;
             }

@@ -1,24 +1,24 @@
 package de.srendi.advancedperipherals.common.util;
 
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.common.world.chunk.TicketController;
+import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.common.configuration.APConfig;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
-import net.neoforged.neoforge.common.world.chunk.TicketController;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
@@ -29,9 +29,12 @@ import java.util.UUID;
 @EventBusSubscriber
 public class ChunkManager extends SavedData {
 
-    private static final String DATA_NAME = AdvancedPeripherals.MOD_ID + "_ForcedChunks";
     private static final String FORCED_CHUNKS_TAG = "forcedChunks";
-    private static final SavedData.Factory<ChunkManager> FACTORY = new SavedData.Factory<>(ChunkManager::new, ChunkManager::load, null);
+    private static final SavedDataType<ChunkManager> TYPE = new SavedDataType<>(
+        AdvancedPeripherals.getRL("forced_chunks"),
+        ChunkManager::new,
+        CompoundTag.CODEC.xmap(ChunkManager::load, ChunkManager::save)
+    );
     private static final TicketController CONTROLLER = new TicketController(AdvancedPeripherals.getRL("chunkcontroller"), null);
 
     private static long tickCounter = 0;
@@ -45,15 +48,15 @@ public class ChunkManager extends SavedData {
     }
 
     public static @NotNull ChunkManager get(@NotNull MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(FACTORY, DATA_NAME);
+        return server.overworld().getDataStorage().computeIfAbsent(TYPE);
     }
 
-    public static ChunkManager load(@NotNull CompoundTag data, HolderLookup.Provider provider) {
+    private static ChunkManager load(@NotNull CompoundTag data) {
         ChunkManager manager = new ChunkManager();
-        CompoundTag forcedData = data.getCompound(FORCED_CHUNKS_TAG);
+        CompoundTag forcedData = data.getCompoundOrEmpty(FORCED_CHUNKS_TAG);
         AdvancedPeripherals.debug("Loading chunk manager from NBT {}", data);
-        for (String key : forcedData.getAllKeys()) {
-            manager.forcedChunks.put(UUID.fromString(key), LoadChunkRecord.deserialize(forcedData.getCompound(key)));
+        for (String key : forcedData.keySet()) {
+            manager.forcedChunks.put(UUID.fromString(key), LoadChunkRecord.deserialize(forcedData.getCompoundOrEmpty(key)));
         }
         return manager;
     }
@@ -85,12 +88,12 @@ public class ChunkManager extends SavedData {
 
     private static boolean forceChunk(UUID owner, ServerLevel level, ChunkPos pos) {
         AdvancedPeripherals.debug("Forcing chunk {}", pos);
-        return CONTROLLER.forceChunk(level, owner, pos.x, pos.z, true, true);
+        return CONTROLLER.forceChunk(level, owner, pos.x(), pos.z(), true, true);
     }
 
     private static boolean unforceChunk(UUID owner, ServerLevel level, ChunkPos pos) {
         AdvancedPeripherals.debug("Unforcing chunk {}", pos);
-        return CONTROLLER.forceChunk(level, owner, pos.x, pos.z, false, true);
+        return CONTROLLER.forceChunk(level, owner, pos.x(), pos.z(), false, true);
     }
 
     public int getForcedChunksCount() {
@@ -113,7 +116,7 @@ public class ChunkManager extends SavedData {
         boolean result = true;
         for (int x = -chunkRadius; x <= chunkRadius; x++) {
             for (int z = -chunkRadius; z <= chunkRadius; z++) {
-                result &= forceChunk(owner, level, new ChunkPos(pos.x + x, pos.z + z));
+                result &= forceChunk(owner, level, new ChunkPos(pos.x() + x, pos.z() + z));
             }
         }
         return result;
@@ -150,7 +153,7 @@ public class ChunkManager extends SavedData {
         AdvancedPeripherals.debug(org.apache.logging.log4j.Level.WARN, "Trying to unload forced chunk cluster {} at {} with radius {}", owner, pos, chunkRadius);
         for (int x = -chunkRadius; x <= chunkRadius; x++) {
             for (int z = -chunkRadius; z <= chunkRadius; z++) {
-                result &= unforceChunk(owner, level, new ChunkPos(pos.x + x, pos.z + z));
+                result &= unforceChunk(owner, level, new ChunkPos(pos.x() + x, pos.z() + z));
             }
         }
         return result;
@@ -182,7 +185,7 @@ public class ChunkManager extends SavedData {
                 for (int x = -loadedRadius; x <= loadedRadius; x++) {
                     for (int z = -loadedRadius; z <= loadedRadius; z++) {
                         if (Math.abs(x) > chunkRadius || Math.abs(z) > chunkRadius) {
-                            unforceChunk(uuid, level, new ChunkPos(pos.x + x, pos.z + z));
+                            unforceChunk(uuid, level, new ChunkPos(pos.x() + x, pos.z() + z));
                         }
                     }
                 }
@@ -191,7 +194,7 @@ public class ChunkManager extends SavedData {
                 for (int x = -chunkRadius; x <= chunkRadius; x++) {
                     for (int z = -chunkRadius; z <= chunkRadius; z++) {
                         if (Math.abs(x) > loadedRadius || Math.abs(z) > loadedRadius) {
-                            forceChunk(uuid, level, new ChunkPos(pos.x + x, pos.z + z));
+                            forceChunk(uuid, level, new ChunkPos(pos.x() + x, pos.z() + z));
                         }
                     }
                 }
@@ -223,9 +226,9 @@ public class ChunkManager extends SavedData {
         }
     }
 
-    @Override
     @NotNull
-    public CompoundTag save(@NotNull CompoundTag data, @NotNull HolderLookup.Provider registries) {
+    private CompoundTag save() {
+        CompoundTag data = new CompoundTag();
         AdvancedPeripherals.debug(org.apache.logging.log4j.Level.WARN, "Schedule chunk manager save, forcedChunks = {}", this.forcedChunks.size());
         CompoundTag forcedChunksTag = new CompoundTag();
         this.forcedChunks.forEach((key, value) -> forcedChunksTag.put(key.toString(), value.serialize()));
@@ -257,9 +260,9 @@ public class ChunkManager extends SavedData {
 
         public static LoadChunkRecord deserialize(@NotNull CompoundTag tag) {
             return new LoadChunkRecord(
-                ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(tag.getString(DIMENSION_NAME_TAG))),
-                NBTUtil.chunkPosFromNBT(tag.getCompound(POS_TAG)),
-                tag.getInt(RADIUS_TAG)
+                ResourceKey.create(Registries.DIMENSION, Identifier.parse(tag.getStringOr(DIMENSION_NAME_TAG, ""))),
+                NBTUtil.chunkPosFromNBT(tag.getCompoundOrEmpty(POS_TAG)),
+                tag.getIntOr(RADIUS_TAG, -1)
             );
         }
 
@@ -292,7 +295,7 @@ public class ChunkManager extends SavedData {
         @NotNull
         public CompoundTag serialize() {
             CompoundTag tag = new CompoundTag();
-            tag.putString(DIMENSION_NAME_TAG, this.dimension.location().toString());
+            tag.putString(DIMENSION_NAME_TAG, this.dimension.identifier().toString());
             tag.put(POS_TAG, NBTUtil.toNBT(this.pos));
             tag.putInt(RADIUS_TAG, this.radius);
             return tag;

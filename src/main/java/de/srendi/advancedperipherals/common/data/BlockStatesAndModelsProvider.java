@@ -1,143 +1,167 @@
 package de.srendi.advancedperipherals.common.data;
 
+import de.srendi.advancedperipherals.common.setup.APDataComponents;
+import de.srendi.advancedperipherals.common.setup.APRegistration;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.core.Holder;
+import java.util.stream.Stream;
+import com.mojang.math.Quadrant;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.common.blocks.base.BaseBlock;
 import de.srendi.advancedperipherals.common.setup.APBlocks;
+import de.srendi.advancedperipherals.common.setup.APItems;
+import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.ItemModelGenerators;
+import net.minecraft.client.data.models.ModelProvider;
+import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
+import net.minecraft.client.data.models.blockstates.PropertyDispatch;
+import net.minecraft.client.data.models.model.ItemModelUtils;
+import net.minecraft.client.data.models.model.ModelTemplates;
+import net.minecraft.client.data.models.model.TextureMapping;
+import net.minecraft.client.data.models.model.TextureSlot;
+import net.minecraft.client.renderer.block.dispatch.VariantMutator;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.core.FrontAndTop;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
-import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
-import net.neoforged.neoforge.client.model.generators.ModelProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
-import java.util.Arrays;
 
-public class BlockStatesAndModelsProvider extends BlockStateProvider {
+public class BlockStatesAndModelsProvider extends ModelProvider {
+    private static final Material BOTTOM = material("bottom");
 
-    public BlockStatesAndModelsProvider(PackOutput packOutput, ExistingFileHelper exFileHelper) {
-        super(packOutput, AdvancedPeripherals.MOD_ID, exFileHelper);
+    public BlockStatesAndModelsProvider(PackOutput output) {
+        super(output, AdvancedPeripherals.MOD_ID);
     }
 
     @Override
-    protected void registerStatesAndModels() {
-        // Define blocks with specific sides and orientations
-        peripheralBlock(APBlocks.ENVIRONMENT_DETECTOR.get(), "front", "top");
-        peripheralBlock(APBlocks.CHAT_BOX.get(), "front", "top");
-        peripheralBlock(APBlocks.ME_BRIDGE.get(), "front", "top");
-        peripheralBlock(APBlocks.RS_BRIDGE.get(), "front", "top");
-        peripheralBlock(APBlocks.ENERGY_DETECTOR.get(), "front", "back", "top", "east");
-        peripheralBlock(APBlocks.FLUID_DETECTOR.get(), "front", "back", "top", "east");
-        peripheralBlock(APBlocks.GAS_DETECTOR.get(), "front", "back", "top", "east");
-        peripheralBlock(APBlocks.INVENTORY_MANAGER.get(), "front", "top");
-        peripheralBlock(APBlocks.GEO_SCANNER.get(), "front", "top");
-        peripheralBlock(APBlocks.COLONY_INTEGRATOR.get(), "front", "top");
-        peripheralBlock(APBlocks.NBT_STORAGE.get(), "front", "top");
+    protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
+        peripheralBlock(blockModels, APBlocks.ENVIRONMENT_DETECTOR.get());
+        peripheralBlock(blockModels, APBlocks.CHAT_BOX.get());
+        peripheralBlock(blockModels, APBlocks.ME_BRIDGE.get());
+        peripheralBlock(blockModels, APBlocks.INVENTORY_MANAGER.get());
+        peripheralBlock(blockModels, APBlocks.GEO_SCANNER.get());
+        peripheralBlock(blockModels, APBlocks.RS_BRIDGE.get());
+        peripheralBlock(blockModels, APBlocks.NBT_STORAGE.get());
+        peripheralBlock(blockModels, APBlocks.ENERGY_DETECTOR.get(), baseMapping(APBlocks.ENERGY_DETECTOR.get())
+                .put(TextureSlot.SOUTH, texture(APBlocks.ENERGY_DETECTOR.get(), "back"))
+                .put(TextureSlot.EAST, texture(APBlocks.ENERGY_DETECTOR.get(), "east")));
 
-        // Define blocks with custom model generation
-        peripheralBlock(APBlocks.PLAYER_DETECTOR.get(), generateModel(APBlocks.PLAYER_DETECTOR.get(), false, "side", "front", "top"));
-        // peripheralBlock(APBlocks.REDSTONE_INTEGRATOR.get(), generateModel(APBlocks.REDSTONE_INTEGRATOR.get(), false, "side", "front", "top", "bottom"));
-        peripheralBlock(APBlocks.BLOCK_READER.get(), generateModel(APBlocks.BLOCK_READER.get(), false, "north", "south", "east", "west", "up", "down"));
-        peripheralBlock(APBlocks.DISTANCE_DETECTOR.get(), generateModel(APBlocks.DISTANCE_DETECTOR.get(), false, "north", "south", "east", "west", "up", "down"));
+        peripheralBlock(blockModels, APBlocks.FLUID_DETECTOR.get(), baseMapping(APBlocks.FLUID_DETECTOR.get())
+                .put(TextureSlot.SOUTH, texture(APBlocks.FLUID_DETECTOR.get(), "back"))
+                .put(TextureSlot.EAST, texture(APBlocks.FLUID_DETECTOR.get(), "east")));
 
-        // Define a simple block with all sides having the same texture
-        peripheralBlock(APBlocks.PERIPHERAL_CASING.get());
-    }
+        Block playerDetector = APBlocks.PLAYER_DETECTOR.get();
+        Material playerSide = texture(playerDetector, "side");
+        peripheralBlock(blockModels, playerDetector, new TextureMapping()
+                .put(TextureSlot.NORTH, texture(playerDetector, "front"))
+                .put(TextureSlot.SOUTH, playerSide)
+                .put(TextureSlot.EAST, playerSide)
+                .put(TextureSlot.WEST, playerSide)
+                .put(TextureSlot.UP, texture(playerDetector, "top"))
+                .put(TextureSlot.DOWN, BOTTOM)
+                .put(TextureSlot.PARTICLE, texture(playerDetector, "front")));
 
-    // Helper method to register block states and models with specific sides
-    private void peripheralBlock(Block block, String... sides) {
-        peripheralBlock(block, generateModel(block, true, sides));
-    }
+        sidedBlock(blockModels, APBlocks.BLOCK_READER.get());
+        sidedBlock(blockModels, APBlocks.DISTANCE_DETECTOR.get());
 
-    // Helper method to register block states and models with a pre-generated model
-    private void peripheralBlock(Block block, ModelFile file) {
-        getVariantBuilder(block).forAllStates(state -> {
-            ConfiguredModel.Builder<?> builder = ConfiguredModel.builder().modelFile(file);
-            FrontAndTop orientation = state.getValue(BaseBlock.ORIENTATION);
-            int x = 0;
-            int y;
-            if (orientation.top().getAxis() == Direction.Axis.Y) {
-                y = (int) (orientation.front().toYRot() + 180) % 360;
-            } else if (orientation.front() == Direction.DOWN) {
-                x = 90;
-                y = (int) (orientation.top().toYRot() + 180) % 360;
-            } else {
-                x = 270;
-                y = (int) orientation.top().toYRot();
+        Block casing = APBlocks.PERIPHERAL_CASING.get();
+        Material casingTexture = TextureMapping.getBlockTexture(casing);
+        peripheralBlock(blockModels, casing, new TextureMapping()
+                .put(TextureSlot.NORTH, casingTexture)
+                .put(TextureSlot.SOUTH, casingTexture)
+                .put(TextureSlot.EAST, casingTexture)
+                .put(TextureSlot.WEST, casingTexture)
+                .put(TextureSlot.UP, casingTexture)
+                .put(TextureSlot.DOWN, BOTTOM)
+                .put(TextureSlot.PARTICLE, casingTexture));
+
+        for (DeferredHolder<Item, ? extends Item> item : APRegistration.ITEMS.getEntries()) {
+            if (item != APItems.MEMORY_CARD && (!(item.get() instanceof BlockItem) || item.get() == APBlocks.SMART_RAIL.get().asItem())) {
+                itemModels.itemModelOutput.accept(item.get(), ItemModelUtils.plainModel(itemModel(item)));
             }
-            builder.rotationX(x);
-            builder.rotationY(y);
-            return builder.build();
-        });
+        }
+        itemModels.itemModelOutput.accept(APItems.MEMORY_CARD.get(), ItemModelUtils.conditional(
+                ItemModelUtils.hasComponent(APDataComponents.OWNER.get()),
+                ItemModelUtils.plainModel(itemModel(APItems.MEMORY_CARD).withSuffix("_bounded")),
+                ItemModelUtils.plainModel(itemModel(APItems.MEMORY_CARD))));
     }
 
-    // Helper method to generate a block model with specified sides and textures
-    private BlockModelBuilder generateModel(Block block, boolean hasNormalSide, String... sides) {
-        ResourceLocation particleTexture = blockTexture(block);
-        BlockModelBuilder builder;
-        if (hasNormalSide) {
-            builder = generateModel(block);
+    @Override
+    protected Stream<? extends Holder<Block>> getKnownBlocks() {
+        return super.getKnownBlocks().filter(block -> block.value() != APBlocks.SMART_RAIL.get());
+    }
+
+    private static Identifier itemModel(DeferredHolder<Item, ? extends Item> item) {
+        return item.getId().withPrefix("item/");
+    }
+
+    private static void sidedBlock(BlockModelGenerators blockModels, Block block) {
+        peripheralBlock(blockModels, block, new TextureMapping()
+                .put(TextureSlot.NORTH, texture(block, "north"))
+                .put(TextureSlot.SOUTH, texture(block, "south"))
+                .put(TextureSlot.EAST, texture(block, "east"))
+                .put(TextureSlot.WEST, texture(block, "west"))
+                .put(TextureSlot.UP, texture(block, "up"))
+                .put(TextureSlot.DOWN, BOTTOM)
+                .put(TextureSlot.PARTICLE, texture(block, "north")));
+    }
+
+    private static TextureMapping baseMapping(Block block) {
+        Material side = TextureMapping.getBlockTexture(block);
+        return new TextureMapping()
+                .put(TextureSlot.NORTH, texture(block, "front"))
+                .put(TextureSlot.SOUTH, side)
+                .put(TextureSlot.EAST, side)
+                .put(TextureSlot.WEST, side)
+                .put(TextureSlot.UP, texture(block, "top"))
+                .put(TextureSlot.DOWN, BOTTOM)
+                .put(TextureSlot.PARTICLE, texture(block, "front"));
+    }
+
+    private static void peripheralBlock(BlockModelGenerators blockModels, Block block) {
+        peripheralBlock(blockModels, block, baseMapping(block));
+    }
+
+    private static void peripheralBlock(BlockModelGenerators blockModels, Block block, TextureMapping textures) {
+        Identifier model = ModelTemplates.CUBE.create(block, textures, blockModels.modelOutput);
+        blockModels.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, BlockModelGenerators.plainVariant(model))
+                .with(PropertyDispatch.modify(BaseBlock.ORIENTATION).generate(BlockStatesAndModelsProvider::rotation)));
+    }
+
+    private static VariantMutator rotation(FrontAndTop orientation) {
+        int x = 0;
+        int y;
+        if (orientation.top().getAxis() == Direction.Axis.Y) {
+            y = (int) (orientation.front().toYRot() + 180) % 360;
+        } else if (orientation.front() == Direction.DOWN) {
+            x = 90;
+            y = (int) (orientation.top().toYRot() + 180) % 360;
         } else {
-            builder = models().withExistingParent(name(block), mcLoc("block/cube_all"));
+            x = 270;
+            y = (int) orientation.top().toYRot();
         }
-
-        for (String sideTexture : sides) {
-            String side = sideTexture;
-            switch (side) {
-                case "side" -> {
-                    for (Direction direction : Direction.Plane.HORIZONTAL) {
-                        builder.texture(direction.toString(), blockTexture(block, sideTexture));
-                    }
-                }
-                case "north" -> {
-                    particleTexture = blockTexture(block, side);
-                }
-                case "front" -> {
-                    particleTexture = blockTexture(block, side);
-                    side = "north";
-                }
-                case "top" -> {
-                    side = "up";
-                }
-                case "bottom" -> {
-                    side = "down";
-                }
-                case "back" -> {
-                    side = "south";
-                }
-            }
-            builder.texture(side, blockTexture(block, sideTexture));
-        }
-
-        // In the case that there is no bottom side defined, we use the default bottom texture.
-        if (Arrays.stream(sides).noneMatch(side -> side.equals("bottom"))) {
-            builder.texture("down", ModelProvider.BLOCK_FOLDER + "/" + "bottom");
-        }
-        builder.texture("particle", particleTexture);
-        return builder;
+        return VariantMutator.X_ROT.withValue(quadrant(x)).then(VariantMutator.Y_ROT.withValue(quadrant(y)));
     }
 
-    // Helper method to generate a simple block model
-    private BlockModelBuilder generateModel(Block block) {
-        return models().cubeAll(name(block), blockTexture(block));
+    private static Quadrant quadrant(int degrees) {
+        return switch (degrees) {
+            case 0 -> Quadrant.R0;
+            case 90 -> Quadrant.R90;
+            case 180 -> Quadrant.R180;
+            case 270 -> Quadrant.R270;
+            default -> throw new IllegalArgumentException("Not a right angle: " + degrees);
+        };
     }
 
-    // Helper methods for generating resource locations and block names
-    private ResourceLocation blockTexture(Block block, String offset) {
-        ResourceLocation name = key(block);
-        return ResourceLocation.fromNamespaceAndPath(name.getNamespace(), ModelProvider.BLOCK_FOLDER + "/" + name.getPath() + "_" + offset);
+    private static Material texture(Block block, String suffix) {
+        return TextureMapping.getBlockTexture(block, "_" + suffix);
     }
 
-    private ResourceLocation key(Block block) {
-        return BuiltInRegistries.BLOCK.getKey(block);
-    }
-
-    private String name(Block block) {
-        return key(block).getPath();
+    private static Material material(String blockTexture) {
+        return new Material(AdvancedPeripherals.getRL("block/" + blockTexture));
     }
 }

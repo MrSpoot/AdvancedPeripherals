@@ -1,5 +1,7 @@
 package de.srendi.advancedperipherals.common.setup;
 
+import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import com.mojang.serialization.Codec;
 import dan200.computercraft.api.filesystem.Mount;
 import dan200.computercraft.shared.util.NonNegativeId;
@@ -20,8 +22,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
-import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -49,7 +49,7 @@ public class APDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> BINDING_COMPUTER = registerInt("binding_computer");
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> CHUNKY_ID = registerUUID("chunky_id");
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomData>> CONSUMED_ENTITY_COMPOUND = registerNBT("consumed_entity_compound");
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<NonNegativeId>> DISK_ID = registerNonNegativeId("disk_id");
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<NonNegativeId.Disk>> DISK_ID = registerNonNegativeId("disk_id");
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> DISK_USED_BYTES = registerLong("disk_used_bytes");
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomData>> ENTITY_TRANSFER = registerNBT("entity_transfer");
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> FUEL_CONSUMPTION_RATE = registerInt("fuel_consumption_rate");
@@ -119,9 +119,9 @@ public class APDataComponents {
                 .networkSynchronized(ByteBufCodecs.FLOAT));
     }
 
-    private static DeferredHolder<DataComponentType<?>, DataComponentType<NonNegativeId>> registerNonNegativeId(String name) {
-        return simple(name, builder -> builder.persistent(NonNegativeId.CODEC)
-                .networkSynchronized(NonNegativeId.STREAM_CODEC));
+    private static DeferredHolder<DataComponentType<?>, DataComponentType<NonNegativeId.Disk>> registerNonNegativeId(String name) {
+        return simple(name, builder -> builder.persistent(NonNegativeId.Disk.CODEC)
+                .networkSynchronized(NonNegativeId.Disk.STREAM_CODEC));
     }
 
     private static DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> registerUUID(String name) {
@@ -135,7 +135,7 @@ public class APDataComponents {
     }
 
     private static DeferredHolder<DataComponentType<?>, DataComponentType<Component>> registerComponent(String name) {
-        return simple(name, builder -> builder.persistent(ComponentSerialization.FLAT_CODEC)
+        return simple(name, builder -> builder.persistent(ComponentSerialization.CODEC)
                 .networkSynchronized(ComponentSerialization.STREAM_CODEC)
                 .cacheEncoding());
     }

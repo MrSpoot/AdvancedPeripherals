@@ -20,8 +20,8 @@ import org.jetbrains.annotations.Nullable;
 
 public class PlayerDetectorBlock extends APBlockEntityBlock<PlayerDetectorEntity> {
 
-    public PlayerDetectorBlock() {
-        super(APBlockEntityTypes.PLAYER_DETECTOR);
+    public PlayerDetectorBlock(Properties properties) {
+        super(APBlockEntityTypes.PLAYER_DETECTOR, properties);
     }
 
     @Override
@@ -51,7 +51,7 @@ public class PlayerDetectorBlock extends APBlockEntityBlock<PlayerDetectorEntity
                     CCEvents.PLAYER_CLICK,
                     computer.getAttachmentName(),
                     player.getUUID().toString(),
-                    player.getGameProfile().getName()
+                    player.getGameProfile().name()
                 )
             );
         }

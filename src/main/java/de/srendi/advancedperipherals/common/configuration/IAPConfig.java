@@ -1,8 +1,8 @@
 package de.srendi.advancedperipherals.common.configuration;
 
+import net.neoforged.neoforge.common.ModConfigSpec;
 import de.srendi.advancedperipherals.lib.misc.IConfigHandler;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.neoforge.common.ModConfigSpec;
 
 public interface IAPConfig {
 

@@ -8,24 +8,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "C": {
-      "item": "advancedperipherals:peripheral_casing"
-    },
-    "E": {
-      "tag": "refinedstorage:exporters"
-    },
-    "I": {
-      "item": "refinedstorage:interface"
-    },
-    "P": {
-      "item": "refinedstorage:advanced_processor"
-    },
-    "R": {
-      "tag": "refinedstorage:importers"
-    },
-    "X": {
-      "tag": "refinedstorage:external_storages"
-    }
+    "C": "advancedperipherals:peripheral_casing",
+    "E": "#refinedstorage:exporters",
+    "I": "refinedstorage:interface",
+    "P": "refinedstorage:advanced_processor",
+    "R": "#refinedstorage:importers",
+    "X": "#refinedstorage:external_storages"
   },
   "pattern": [
     "PXP",
@@ -33,7 +21,6 @@
     "PIP"
   ],
   "result": {
-    "count": 1,
     "id": "advancedperipherals:rs_bridge"
   }
 }

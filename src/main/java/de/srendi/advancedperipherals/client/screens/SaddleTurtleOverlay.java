@@ -1,6 +1,8 @@
 package de.srendi.advancedperipherals.client.screens;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.neoforged.neoforge.client.gui.GuiLayer;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.common.entity.TurtleSeatEntity;
 import de.srendi.advancedperipherals.common.setup.APTranslations;
@@ -9,20 +11,18 @@ import de.srendi.advancedperipherals.common.util.TranslationUtil;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
-public class SaddleTurtleOverlay implements LayeredDraw.Layer {
-    public static final ResourceLocation ID = AdvancedPeripherals.getRL("saddle_turtle_overlay");
+public class SaddleTurtleOverlay implements GuiLayer {
+    public static final Identifier ID = AdvancedPeripherals.getRL("saddle_turtle_overlay");
 
     private static final long ACTIVE_TIMEOUT = 5000;
 
-    private static final ResourceLocation JUMP_BAR_COOLDOWN_SPRITE = ResourceLocation.withDefaultNamespace("hud/jump_bar_cooldown");
-    private static final ResourceLocation JUMP_BAR_PROGRESS_SPRITE = ResourceLocation.withDefaultNamespace("hud/jump_bar_progress");
+    private static final Identifier JUMP_BAR_COOLDOWN_SPRITE = Identifier.withDefaultNamespace("hud/jump_bar_cooldown");
+    private static final Identifier JUMP_BAR_PROGRESS_SPRITE = Identifier.withDefaultNamespace("hud/jump_bar_progress");
 
     private int fuelLevel = 0;
     private int fuelLimit = 0;
@@ -87,34 +87,32 @@ public class SaddleTurtleOverlay implements LayeredDraw.Layer {
         }
     }
 
-    private void renderFuelBar(GuiGraphics gui) {
-        Font font = gui.minecraft.font;
+    private void renderFuelBar(GuiGraphicsExtractor gui) {
+        Font font = Minecraft.getInstance().font;
         // TODO: use a better looking bar here, and/or find someway to change the bar's color
-        int fontColor = 0x80ff20;
+        int fontColor = 0xff80ff20;
 
         int width = 182;
         int left = gui.guiWidth() / 2 - 91;
         int top = gui.guiHeight() - 32 + 3;
-        RenderSystem.enableBlend();
-        gui.blitSprite(JUMP_BAR_COOLDOWN_SPRITE, left, top, width, 5);
+        gui.blitSprite(RenderPipelines.GUI_TEXTURED, JUMP_BAR_COOLDOWN_SPRITE, left, top, width, 5);
         if (fuelLevel > 0 && fuelLimit > 0) {
             int progWidth = fuelLevel * width / fuelLimit;
-            gui.blitSprite(JUMP_BAR_PROGRESS_SPRITE, width, 5, 0, 0, left, top, progWidth, 5);
+            gui.blitSprite(RenderPipelines.GUI_TEXTURED, JUMP_BAR_PROGRESS_SPRITE, width, 5, 0, 0, left, top, progWidth, 5);
         }
-        RenderSystem.disableBlend();
 
         String text = fuelLimit > 0 ? String.format("%d / %d", fuelLevel, fuelLimit) : "Infinity";
         int x = (gui.guiWidth() - font.width(text)) / 2;
         int y = gui.guiHeight() - 31;
-        gui.drawString(font, text, (float)(x + 1), (float) y, 0, false);
-        gui.drawString(font, text, (float)(x - 1), (float) y, 0, false);
-        gui.drawString(font, text, (float) x, (float)(y + 1), 0, false);
-        gui.drawString(font, text, (float) x, (float)(y - 1), 0, false);
-        gui.drawString(font, text, (float) x, (float) y, fontColor, false);
+        gui.text(font, text, x + 1, y, 0xff000000, false);
+        gui.text(font, text, x - 1, y, 0xff000000, false);
+        gui.text(font, text, x, y + 1, 0xff000000, false);
+        gui.text(font, text, x, y - 1, 0xff000000, false);
+        gui.text(font, text, x, y, fontColor, false);
     }
 
-    private void renderDismountHint(GuiGraphics gui) {
-        Minecraft minecraft = gui.minecraft;
+    private void renderDismountHint(GuiGraphicsExtractor gui) {
+        Minecraft minecraft = Minecraft.getInstance();
         Font font = minecraft.font;
         Component name = Component.translatable(
             "block.computercraft.turtle_normal.upgraded",
@@ -129,11 +127,11 @@ public class SaddleTurtleOverlay implements LayeredDraw.Layer {
         );
         int top = 10;
         int x = gui.guiWidth() / 2 - font.width(text) / 2;
-        gui.drawString(font, text, x, top, 0xffffff, true);
+        gui.text(font, text, x, top, 0xffffffff, true);
     }
 
     @Override
-    public void render(@NotNull GuiGraphics gui, @NotNull DeltaTracker deltaTracker) {
+    public void render(@NotNull GuiGraphicsExtractor gui, @NotNull DeltaTracker deltaTracker) {
         if (!this.isPlayerMountedOnTurtle()) {
             return;
         }

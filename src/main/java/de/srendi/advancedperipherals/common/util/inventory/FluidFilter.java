@@ -1,10 +1,11 @@
 package de.srendi.advancedperipherals.common.util.inventory;
 
+import net.neoforged.neoforge.fluids.FluidStack;
+import de.srendi.advancedperipherals.common.addons.refinedstorage.RSFluidUtil;
 import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.GenericStack;
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
 import com.refinedmods.refinedstorage.common.support.resource.FluidResource;
-import com.refinedmods.refinedstorage.neoforge.support.resource.VariantUtil;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaTable;
 import dan200.computercraft.api.lua.LuaValues;
@@ -18,11 +19,10 @@ import de.srendi.advancedperipherals.common.util.RegistryUtil;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.Map;
 
@@ -50,7 +50,7 @@ public class FluidFilter extends GenericFilter<FluidStack> {
         if (item.containsKey("name")) {
             String name = item.getString("name");
             if (name.startsWith("#")) {
-                fluidFilter.tag = TagKey.create(Registries.FLUID, ResourceLocation.parse(name.substring(1)));
+                fluidFilter.tag = TagKey.create(Registries.FLUID, Identifier.parse(name.substring(1)));
             } else {
                 fluidFilter.fluid = RegistryUtil.getRegistryEntry(name, BuiltInRegistries.FLUID);
                 if (fluidFilter.fluid == null) {
@@ -119,7 +119,7 @@ public class FluidFilter extends GenericFilter<FluidStack> {
         }
 
         if (resourceAmount.resource() instanceof FluidResource fluidResource) {
-            return test(VariantUtil.toFluidStack(fluidResource, 1));
+            return test(RSFluidUtil.toFluidStack(fluidResource, 1));
         }
         return false;
     }

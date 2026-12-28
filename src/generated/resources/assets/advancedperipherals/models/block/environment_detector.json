@@ -1,10 +1,12 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube",
   "textures": {
-    "all": "advancedperipherals:block/environment_detector",
     "down": "advancedperipherals:block/bottom",
+    "east": "advancedperipherals:block/environment_detector",
     "north": "advancedperipherals:block/environment_detector_front",
     "particle": "advancedperipherals:block/environment_detector_front",
-    "up": "advancedperipherals:block/environment_detector_top"
+    "south": "advancedperipherals:block/environment_detector",
+    "up": "advancedperipherals:block/environment_detector_top",
+    "west": "advancedperipherals:block/environment_detector"
   }
 }

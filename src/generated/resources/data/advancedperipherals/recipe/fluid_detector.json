@@ -2,21 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "A": {
-      "item": "advancedperipherals:peripheral_casing"
-    },
-    "B": {
-      "tag": "c:buckets/empty"
-    },
-    "C": {
-      "item": "minecraft:comparator"
-    },
-    "G": {
-      "tag": "c:ingots/gold"
-    },
-    "P": {
-      "item": "minecraft:piston"
-    }
+    "A": "advancedperipherals:peripheral_casing",
+    "B": "#c:buckets/empty",
+    "C": "minecraft:comparator",
+    "G": "#c:ingots/gold",
+    "P": "minecraft:piston"
   },
   "pattern": [
     "BPB",
@@ -24,7 +14,6 @@
     "BGB"
   ],
   "result": {
-    "count": 1,
     "id": "advancedperipherals:fluid_detector"
   }
 }

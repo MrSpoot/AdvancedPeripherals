@@ -22,7 +22,7 @@ import de.srendi.advancedperipherals.common.util.Pair;
 import de.srendi.advancedperipherals.lib.peripherals.BasePeripheral;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.StatType;
@@ -87,7 +87,7 @@ public class PlayerDetectorPeripheral extends BasePeripheral<IPeripheralOwner> {
     @LuaFunction(mainThread = true)
     public final String[] getOnlinePlayers() {
         return getPlayers()
-            .map(player -> player.getGameProfile().getName())
+            .map(player -> player.getGameProfile().name())
             .toArray(String[]::new);
     }
 
@@ -98,7 +98,7 @@ public class PlayerDetectorPeripheral extends BasePeripheral<IPeripheralOwner> {
 
         return getPlayers()
             .filter(player -> CoordUtil.isInRange(getPhysicsPos(), player, getLevel(), firstPos, secondPos, MAX_RANGE))
-            .map(player -> player.getGameProfile().getName())
+            .map(player -> player.getGameProfile().name())
             .toList();
     }
 
@@ -106,7 +106,7 @@ public class PlayerDetectorPeripheral extends BasePeripheral<IPeripheralOwner> {
     public final List<String> getPlayersInCubic(int x, int y, int z) {
         return getPlayers()
             .filter(player -> CoordUtil.isInRange(getPhysicsPos(), getLevel(), player, x, y, z, MAX_RANGE))
-            .map(player -> player.getGameProfile().getName())
+            .map(player -> player.getGameProfile().name())
             .toList();
     }
 
@@ -114,7 +114,7 @@ public class PlayerDetectorPeripheral extends BasePeripheral<IPeripheralOwner> {
     public final List<String> getPlayersInRange(int range) {
         return getPlayers()
             .filter(player -> CoordUtil.isInRange(getPhysicsPos(), getLevel(), player, range, MAX_RANGE))
-            .map(player -> player.getGameProfile().getName())
+            .map(player -> player.getGameProfile().name())
             .toList();
     }
 
@@ -255,17 +255,17 @@ public class PlayerDetectorPeripheral extends BasePeripheral<IPeripheralOwner> {
         Object[] result = new Object[count];
         while (index < count) {
             String statName = arguments.getString(index + 1);
-            Pair<ResourceLocation, ResourceLocation> statId = parseStatId(statName);
+            Pair<Identifier, Identifier> statId = parseStatId(statName);
             if (statId == null) {
                 return Errors.INVALID_STAT_ID_RESULT;
             }
 
             @SuppressWarnings("rawtypes")
-            StatType statType = BuiltInRegistries.STAT_TYPE.get(statId.left());
+            StatType statType = BuiltInRegistries.STAT_TYPE.getValue(statId.left());
             if (statType == null) {
                 return Errors.UNKNOWN_STAT_TYPE_RESULT;
             }
-            Object statValue = statType.getRegistry().get(statId.right());
+            Object statValue = statType.getRegistry().getValue(statId.right());
             if (statValue == null) {
                 return Errors.UNKNOWN_STAT_VALUE_RESULT;
             }
@@ -275,16 +275,16 @@ public class PlayerDetectorPeripheral extends BasePeripheral<IPeripheralOwner> {
         return MethodResult.of(result);
     }
 
-    private static Pair<ResourceLocation, ResourceLocation> parseStatId(String statName) {
-        ResourceLocation statId = ResourceLocation.tryParse(statName);
+    private static Pair<Identifier, Identifier> parseStatId(String statName) {
+        Identifier statId = Identifier.tryParse(statName);
         if (statId == null) {
             return null;
         }
-        ResourceLocation typeId = ResourceLocation.tryParse(statId.getNamespace().replace('.', ':'));
+        Identifier typeId = Identifier.tryParse(statId.getNamespace().replace('.', ':'));
         if (typeId == null) {
             return null;
         }
-        ResourceLocation valueId = ResourceLocation.tryParse(statId.getPath().replace('.', ':'));
+        Identifier valueId = Identifier.tryParse(statId.getPath().replace('.', ':'));
         if (valueId == null) {
             return null;
         }

@@ -1,5 +1,7 @@
 package de.srendi.advancedperipherals.client;
 
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.client.Minecraft;
 import com.mojang.text2speech.Narrator;
 
 public class NarratorUtil {
@@ -11,6 +13,6 @@ public class NarratorUtil {
         if (interrupt) {
             NARRATOR.clear();
         }
-        NARRATOR.say(message, interrupt);
+        NARRATOR.say(message, interrupt, Minecraft.getInstance().options.getFinalSoundSourceVolume(SoundSource.VOICE));
     }
 }

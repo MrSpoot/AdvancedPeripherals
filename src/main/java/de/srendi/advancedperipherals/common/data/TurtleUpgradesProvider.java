@@ -1,5 +1,6 @@
 package de.srendi.advancedperipherals.common.data;
 
+import net.minecraft.world.item.ItemStackTemplate;
 import dan200.computercraft.api.turtle.ITurtleUpgrade;
 import de.srendi.advancedperipherals.common.addons.computercraft.turtles.TurtleBlockReaderUpgrade;
 import de.srendi.advancedperipherals.common.addons.computercraft.turtles.TurtleChatBoxUpgrade;
@@ -20,30 +21,29 @@ import de.srendi.advancedperipherals.common.setup.APItems;
 import de.srendi.advancedperipherals.common.setup.CCRegistration;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 
 public class TurtleUpgradesProvider {
 
     public static void addUpgrades(BootstrapContext<ITurtleUpgrade> upgrades) {
-        upgrades.register(id(CCRegistration.ID.Turtle.BLOCK_READER), new TurtleBlockReaderUpgrade(new ItemStack(APBlocks.BLOCK_READER.get())));
-        upgrades.register(id(CCRegistration.ID.Turtle.CHATTY), new TurtleChatBoxUpgrade(new ItemStack(APBlocks.CHAT_BOX.get())));
-        upgrades.register(id(CCRegistration.ID.Turtle.CHUNKY), new TurtleChunkyUpgrade(new ItemStack(APItems.CHUNK_CONTROLLER)));
-        upgrades.register(id(CCRegistration.ID.Turtle.COMPASS), new TurtleCompassUpgrade(new ItemStack(Items.COMPASS)));
-        upgrades.register(id(CCRegistration.ID.Turtle.END_AUTOMATA), new EndAutomata(new ItemStack(APItems.END_AUTOMATA_CORE.get())));
-        upgrades.register(id(CCRegistration.ID.Turtle.ENVIRONMENT), new TurtleEnvironmentDetectorUpgrade(new ItemStack(APBlocks.ENVIRONMENT_DETECTOR.get())));
-        upgrades.register(id(CCRegistration.ID.Turtle.GEOSCANNER), new TurtleGeoScannerUpgrade(new ItemStack(APBlocks.GEO_SCANNER.get())));
-        upgrades.register(id(CCRegistration.ID.Turtle.HUSBANDRY_AUTOMATA), new HusbandryAutomata(new ItemStack(APItems.HUSBANDRY_AUTOMATA_CORE.get())));
-        upgrades.register(id(CCRegistration.ID.Turtle.OP_END_AUTOMATA), new OverpoweredEndAutomata(new ItemStack(APItems.OVERPOWERED_END_AUTOMATA_CORE.get())));
-        upgrades.register(id(CCRegistration.ID.Turtle.OP_HUSBANDRY_AUTOMATA), new OverpoweredHusbandryAutomata(new ItemStack(APItems.OVERPOWERED_HUSBANDRY_AUTOMATA_CORE.get())));
-        upgrades.register(id(CCRegistration.ID.Turtle.OP_WEAK_AUTOMATA), new OverpoweredWeakAutomata(new ItemStack(APItems.OVERPOWERED_WEAK_AUTOMATA_CORE.get())));
-        upgrades.register(id(CCRegistration.ID.Turtle.PLAYER), new TurtlePlayerDetectorUpgrade(new ItemStack(APBlocks.PLAYER_DETECTOR.get())));
-        upgrades.register(id(CCRegistration.ID.Turtle.SADDLE), new TurtleSaddleUpgrade(new ItemStack(Items.SADDLE)));
-        upgrades.register(id(CCRegistration.ID.Turtle.WEAK_AUTOMATA), new WeakAutomata(new ItemStack(APItems.WEAK_AUTOMATA_CORE.get())));
+        upgrades.register(id(CCRegistration.ID.Turtle.BLOCK_READER), new TurtleBlockReaderUpgrade(new ItemStackTemplate(APBlocks.BLOCK_READER.get().asItem())));
+        upgrades.register(id(CCRegistration.ID.Turtle.CHATTY), new TurtleChatBoxUpgrade(new ItemStackTemplate(APBlocks.CHAT_BOX.get().asItem())));
+        upgrades.register(id(CCRegistration.ID.Turtle.CHUNKY), new TurtleChunkyUpgrade(new ItemStackTemplate(APItems.CHUNK_CONTROLLER.get())));
+        upgrades.register(id(CCRegistration.ID.Turtle.COMPASS), new TurtleCompassUpgrade(new ItemStackTemplate(Items.COMPASS)));
+        upgrades.register(id(CCRegistration.ID.Turtle.END_AUTOMATA), new EndAutomata(new ItemStackTemplate(APItems.END_AUTOMATA_CORE.get())));
+        upgrades.register(id(CCRegistration.ID.Turtle.ENVIRONMENT), new TurtleEnvironmentDetectorUpgrade(new ItemStackTemplate(APBlocks.ENVIRONMENT_DETECTOR.get().asItem())));
+        upgrades.register(id(CCRegistration.ID.Turtle.GEOSCANNER), new TurtleGeoScannerUpgrade(new ItemStackTemplate(APBlocks.GEO_SCANNER.get().asItem())));
+        upgrades.register(id(CCRegistration.ID.Turtle.HUSBANDRY_AUTOMATA), new HusbandryAutomata(new ItemStackTemplate(APItems.HUSBANDRY_AUTOMATA_CORE.get())));
+        upgrades.register(id(CCRegistration.ID.Turtle.OP_END_AUTOMATA), new OverpoweredEndAutomata(new ItemStackTemplate(APItems.OVERPOWERED_END_AUTOMATA_CORE.get())));
+        upgrades.register(id(CCRegistration.ID.Turtle.OP_HUSBANDRY_AUTOMATA), new OverpoweredHusbandryAutomata(new ItemStackTemplate(APItems.OVERPOWERED_HUSBANDRY_AUTOMATA_CORE.get())));
+        upgrades.register(id(CCRegistration.ID.Turtle.OP_WEAK_AUTOMATA), new OverpoweredWeakAutomata(new ItemStackTemplate(APItems.OVERPOWERED_WEAK_AUTOMATA_CORE.get())));
+        upgrades.register(id(CCRegistration.ID.Turtle.PLAYER), new TurtlePlayerDetectorUpgrade(new ItemStackTemplate(APBlocks.PLAYER_DETECTOR.get().asItem())));
+        upgrades.register(id(CCRegistration.ID.Turtle.SADDLE), new TurtleSaddleUpgrade(new ItemStackTemplate(Items.SADDLE)));
+        upgrades.register(id(CCRegistration.ID.Turtle.WEAK_AUTOMATA), new WeakAutomata(new ItemStackTemplate(APItems.WEAK_AUTOMATA_CORE.get())));
     }
 
-    public static ResourceKey<ITurtleUpgrade> id(ResourceLocation id) {
+    public static ResourceKey<ITurtleUpgrade> id(Identifier id) {
         return ITurtleUpgrade.createKey(id);
     }
 

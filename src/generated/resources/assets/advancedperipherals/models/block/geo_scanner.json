@@ -1,10 +1,12 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube",
   "textures": {
-    "all": "advancedperipherals:block/geo_scanner",
     "down": "advancedperipherals:block/bottom",
+    "east": "advancedperipherals:block/geo_scanner",
     "north": "advancedperipherals:block/geo_scanner_front",
     "particle": "advancedperipherals:block/geo_scanner_front",
-    "up": "advancedperipherals:block/geo_scanner_top"
+    "south": "advancedperipherals:block/geo_scanner",
+    "up": "advancedperipherals:block/geo_scanner_top",
+    "west": "advancedperipherals:block/geo_scanner"
   }
 }

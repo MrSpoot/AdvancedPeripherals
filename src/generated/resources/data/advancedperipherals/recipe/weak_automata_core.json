@@ -2,14 +2,10 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "A": {
-      "item": "advancedperipherals:peripheral_casing"
-    },
-    "D": {
-      "tag": "c:gems/diamond"
-    },
+    "A": "advancedperipherals:peripheral_casing",
+    "D": "#c:gems/diamond",
     "L": {
-      "type": "neoforge:components",
+      "neoforge:ingredient_type": "neoforge:components",
       "components": {
         "minecraft:potion_contents": {
           "potion": "minecraft:long_regeneration"
@@ -17,12 +13,8 @@
       },
       "items": "minecraft:potion"
     },
-    "R": {
-      "tag": "c:storage_blocks/redstone"
-    },
-    "S": {
-      "item": "minecraft:soul_lantern"
-    }
+    "R": "#c:storage_blocks/redstone",
+    "S": "minecraft:soul_lantern"
   },
   "pattern": [
     "RAR",
@@ -30,7 +22,6 @@
     "RLR"
   ],
   "result": {
-    "count": 1,
     "id": "advancedperipherals:weak_automata_core"
   }
 }

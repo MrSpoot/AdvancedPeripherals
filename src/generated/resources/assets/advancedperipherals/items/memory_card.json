@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "component": "advancedperipherals:owner_id",
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "advancedperipherals:item/memory_card"
+    },
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "advancedperipherals:item/memory_card_bounded"
+    },
+    "property": "minecraft:has_component"
+  }
+}

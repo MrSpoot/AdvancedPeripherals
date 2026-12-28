@@ -1,5 +1,8 @@
 package de.srendi.advancedperipherals.common.addons.ae2.disk;
 
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import appeng.core.localization.Tooltips;
 import dan200.computercraft.api.filesystem.Mount;
 import dan200.computercraft.api.media.IMedia;
@@ -11,11 +14,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
 
 public class AEDiskCellItem extends BaseItem {
     private final Tier tier;
@@ -43,13 +44,13 @@ public class AEDiskCellItem extends BaseItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
-        tooltip.add(Tooltips.bytesUsed(stack.getOrDefault(APDataComponents.DISK_USED_BYTES, 0L), this.getMaxBytes()));
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, tooltip, flag);
+        tooltip.accept(Tooltips.bytesUsed(stack.getOrDefault(APDataComponents.DISK_USED_BYTES, 0L), this.getMaxBytes()));
         if (flag.isAdvanced()) {
             NonNegativeId id = stack.getOrDefault(APDataComponents.DISK_ID, null);
             if (id != null) {
-                tooltip.add(Component.translatable("gui.computercraft.tooltip.disk_id", id.id()).withStyle(ChatFormatting.GRAY));
+                tooltip.accept(Component.translatable("gui.computercraft.tooltip.disk_id", id.id()).withStyle(ChatFormatting.GRAY));
             }
         }
     }

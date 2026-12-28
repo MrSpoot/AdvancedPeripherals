@@ -7,24 +7,13 @@ import dan200.computercraft.api.upgrades.UpgradeType;
 import de.srendi.advancedperipherals.common.addons.computercraft.peripheral.metaphysics.WeakAutomataCorePeripheral;
 import de.srendi.advancedperipherals.common.setup.CCRegistration;
 import de.srendi.advancedperipherals.lib.turtle.ClockwiseAnimatedTurtleUpgrade;
-import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import org.jetbrains.annotations.NotNull;
 
 public class WeakAutomata extends ClockwiseAnimatedTurtleUpgrade<WeakAutomataCorePeripheral> {
 
-    public WeakAutomata(ItemStack stack) {
+    public WeakAutomata(ItemStackTemplate stack) {
         super(CCRegistration.ID.Turtle.WEAK_AUTOMATA, stack);
-    }
-
-    @Override
-    public ModelResourceLocation getLeftModel() {
-        return null;
-    }
-
-    @Override
-    public ModelResourceLocation getRightModel() {
-        return null;
     }
 
     @Override

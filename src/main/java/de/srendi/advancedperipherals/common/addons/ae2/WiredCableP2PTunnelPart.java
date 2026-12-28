@@ -2,16 +2,12 @@ package de.srendi.advancedperipherals.common.addons.ae2;
 
 import appeng.api.networking.IGridNodeListener;
 import appeng.api.parts.IPartItem;
-import appeng.api.parts.IPartModel;
-import appeng.items.parts.PartModels;
 import appeng.parts.p2p.CapabilityP2PTunnelPart;
-import appeng.parts.p2p.P2PModels;
 import dan200.computercraft.api.ComputerCraftAPI;
 import dan200.computercraft.api.network.wired.WiredElement;
 import dan200.computercraft.api.network.wired.WiredElementCapability;
 import dan200.computercraft.api.network.wired.WiredNetworkChange;
 import dan200.computercraft.api.network.wired.WiredNode;
-import de.srendi.advancedperipherals.AdvancedPeripherals;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -19,14 +15,11 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class WiredCableP2PTunnelPart extends CapabilityP2PTunnelPart<WiredCableP2PTunnelPart, WiredElement> {
-    private static final P2PModels MODELS = new P2PModels(AdvancedPeripherals.getRL("part/p2p/p2p_tunnel_cable"));
-
     private final WiredElement element = new P2PWiredElement();
     private final WiredElement outElement = new P2PWiredElement();
     private final WiredNode node = this.element.getNode();
@@ -38,16 +31,6 @@ public class WiredCableP2PTunnelPart extends CapabilityP2PTunnelPart<WiredCableP
         this.inputHandler = outElement;
         this.outputHandler = outElement;
         this.emptyHandler = null; // should never used
-    }
-
-    @PartModels
-    public static List<IPartModel> getModels() {
-        return MODELS.getModels();
-    }
-
-    @Override
-    public IPartModel getStaticModels() {
-        return MODELS.getModel(this.isPowered(), this.isActive());
     }
 
     @Override

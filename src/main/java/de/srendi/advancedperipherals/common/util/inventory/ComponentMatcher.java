@@ -28,7 +28,7 @@ public enum ComponentMatcher implements StringRepresentable {
                 return false;
             }
             for (TypedDataComponent<?> comp : data) {
-                Optional<?> v = matcher.get(comp.type());
+                Optional<?> v = matcher.getPatch(comp.type());
                 if (v == null || v.isEmpty()) {
                     return false;
                 }

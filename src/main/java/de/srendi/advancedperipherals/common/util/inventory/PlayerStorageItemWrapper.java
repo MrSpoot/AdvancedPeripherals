@@ -1,5 +1,13 @@
 package de.srendi.advancedperipherals.common.util.inventory;
 
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.wrapper.PlayerInvWrapper;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.lua.MethodResult;
@@ -11,11 +19,6 @@ import de.srendi.advancedperipherals.common.util.Pair;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.wrapper.PlayerInvWrapper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -23,7 +26,6 @@ import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 public class PlayerStorageItemWrapper {
@@ -31,7 +33,6 @@ public class PlayerStorageItemWrapper {
     private final InventoryManagerPeripheral peripheral;
     private final WeakReference<ServerPlayer> player;
     private final Function<ServerPlayer, ItemStack> itemProvider;
-    private final BiConsumer<ServerPlayer, ItemStack> itemUpdater;
     private ItemStack stack;
     private final IItemHandler itemHandler;
     private final IFluidHandler fluidHandler;
@@ -41,7 +42,6 @@ public class PlayerStorageItemWrapper {
         InventoryManagerPeripheral peripheral,
         ServerPlayer player,
         Function<ServerPlayer, ItemStack> itemProvider,
-        BiConsumer<ServerPlayer, ItemStack> itemUpdater,
         ItemStack stack,
         @Nullable IItemHandler itemHandler,
         @Nullable IFluidHandler fluidHandler
@@ -50,7 +50,6 @@ public class PlayerStorageItemWrapper {
         this.peripheral = peripheral;
         this.player = new WeakReference<>(player);
         this.itemProvider = itemProvider;
-        this.itemUpdater = itemUpdater;
         this.stack = stack;
         this.itemHandler = itemHandler;
         this.fluidHandler = fluidHandler;
@@ -64,11 +63,7 @@ public class PlayerStorageItemWrapper {
                 return ItemStack.EMPTY;
             }
             return inventory.getItem(slot);
-        }, (p, stack) -> {
-            Inventory inventory = p.getInventory();
-            inventory.setItem(slot, stack);
-            inventory.setChanged();
-        });
+        }, ItemAccess.forPlayerSlot(player, slot));
     }
 
     @Nullable
@@ -77,18 +72,20 @@ public class PlayerStorageItemWrapper {
         InventoryManagerPeripheral peripheral,
         @NotNull ServerPlayer player,
         Function<ServerPlayer, ItemStack> itemProvider,
-        BiConsumer<ServerPlayer, ItemStack> itemUpdater
+        ItemAccess access
     ) {
         ItemStack stack = itemProvider.apply(player);
         if (stack.isEmpty()) {
             return null;
         }
-        IItemHandler itemHandler = stack.getCapability(Capabilities.ItemHandler.ITEM);
-        IFluidHandler fluidHandler = stack.getCapability(Capabilities.FluidHandler.ITEM);
+        ResourceHandler<ItemResource> itemStorage = access.getCapability(Capabilities.Item.ITEM);
+        ResourceHandler<FluidResource> fluidStorage = access.getCapability(Capabilities.Fluid.ITEM);
+        IItemHandler itemHandler = itemStorage == null ? null : IItemHandler.of(itemStorage);
+        IFluidHandler fluidHandler = fluidStorage == null ? null : IFluidHandler.of(fluidStorage);
         if (itemHandler == null && fluidHandler == null) {
             return null;
         }
-        return new PlayerStorageItemWrapper(computer, peripheral, player, itemProvider, itemUpdater, stack, itemHandler, fluidHandler);
+        return new PlayerStorageItemWrapper(computer, peripheral, player, itemProvider, stack, itemHandler, fluidHandler);
     }
 
     public boolean isValid() {
@@ -165,7 +162,9 @@ public class PlayerStorageItemWrapper {
             return MethodResult.of(null, filter.right());
         }
 
-        return MethodResult.of(ItemUtil.moveItem(inventoryFrom, this.itemHandler, filter.left()));
+        int amount = ItemUtil.moveItem(inventoryFrom, this.itemHandler, filter.left());
+        this.refreshStack();
+        return MethodResult.of(amount);
     }
 
     @LuaFunction(mainThread = true)
@@ -179,7 +178,9 @@ public class PlayerStorageItemWrapper {
             return MethodResult.of(null, filter.right());
         }
 
-        return MethodResult.of(ItemUtil.moveItem(this.itemHandler, inventoryTo, filter.left()));
+        int amount = ItemUtil.moveItem(this.itemHandler, inventoryTo, filter.left());
+        this.refreshStack();
+        return MethodResult.of(amount);
     }
 
     //// END ITEM METHODS ////
@@ -209,7 +210,7 @@ public class PlayerStorageItemWrapper {
         }
 
         int amount = FluidUtil.moveFluid(inventoryFrom, this.fluidHandler, filter.left());
-        this.postFluidUpdate();
+        this.refreshStack();
         return MethodResult.of(amount);
     }
 
@@ -225,7 +226,7 @@ public class PlayerStorageItemWrapper {
         }
 
         int amount = FluidUtil.moveFluid(this.fluidHandler, inventoryTo, filter.left());
-        this.postFluidUpdate();
+        this.refreshStack();
         return MethodResult.of(amount);
     }
 
@@ -243,14 +244,13 @@ public class PlayerStorageItemWrapper {
         return this.peripheral.getItemHandler(this.computer, name);
     }
 
-    protected void postFluidUpdate() {
+    /**
+     * The container item may get replaced when its content changes
+     */
+    protected void refreshStack() {
         ServerPlayer player = this.player.get();
-        if (this.fluidHandler instanceof IFluidHandlerItem handler) {
-            ItemStack stack = handler.getContainer();
-            if (this.itemProvider.apply(player) != stack) {
-                this.stack = stack;
-                this.itemUpdater.accept(player, stack);
-            }
+        if (player != null) {
+            this.stack = this.itemProvider.apply(player);
         }
     }
 }

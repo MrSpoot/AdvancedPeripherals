@@ -1,19 +1,19 @@
 package de.srendi.advancedperipherals.common.util.inventory;
 
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
 import dan200.computercraft.api.peripheral.IPeripheral;
-import dan200.computercraft.api.peripheral.block.BlockPeripheralTarget;
-import dan200.computercraft.api.peripheral.block.PeripheralTargets;
 import de.srendi.advancedperipherals.common.addons.computercraft.owner.BlockEntityPeripheralOwner;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -69,15 +69,7 @@ public class FluidUtil {
         if (peripheral == null) {
             return null;
         }
-        Object target = peripheral.getTarget();
-        if (target instanceof IFluidHandler handler) {
-            return handler;
-        }
-        BlockPeripheralTarget blockTarget = PeripheralTargets.getBlockTarget(peripheral);
-        if (blockTarget != null) {
-            return blockTarget.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, blockTarget.getPos(), blockTarget.getSide());
-        }
-        return null;
+        return extractHandler(peripheral.getTarget(), null, null, null);
     }
 
     public static IFluidHandler extractHandler(@Nullable Object object, @Nullable Level level, @Nullable BlockPos pos, @Nullable Direction direction) {
@@ -89,7 +81,8 @@ public class FluidUtil {
             level = blockEntity.getLevel();
         }
         if (level != null && pos != null) {
-            return level.getCapability(Capabilities.FluidHandler.BLOCK, pos, direction != null ? direction : Direction.NORTH);
+            ResourceHandler<FluidResource> handler = level.getCapability(Capabilities.Fluid.BLOCK, pos, direction != null ? direction : Direction.NORTH);
+            return handler == null ? null : IFluidHandler.of(handler);
         }
         return null;
     }
@@ -104,11 +97,11 @@ public class FluidUtil {
         return extractHandler(target, level, target.getBlockPos(), direction.getOpposite());
     }
 
-    public static ResourceLocation getRegistryKey(Fluid fluid) {
+    public static Identifier getRegistryKey(Fluid fluid) {
         return BuiltInRegistries.FLUID.getKey(fluid);
     }
 
-    public static ResourceLocation getRegistryKey(FluidStack fluid) {
+    public static Identifier getRegistryKey(FluidStack fluid) {
         return BuiltInRegistries.FLUID.getKey(fluid.getFluid());
     }
 }

@@ -1,10 +1,11 @@
 package de.srendi.advancedperipherals.common.blocks.blockentities;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import de.srendi.advancedperipherals.common.addons.computercraft.peripheral.NBTStoragePeripheral;
 import de.srendi.advancedperipherals.common.blocks.base.PeripheralBlockEntity;
 import de.srendi.advancedperipherals.common.setup.APBlockEntityTypes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
@@ -33,15 +34,15 @@ public class NBTStorageEntity extends PeripheralBlockEntity<NBTStoragePeripheral
     }
 
     @Override
-    public void saveAdditional(@NotNull CompoundTag compound, HolderLookup.@NotNull Provider provider) {
-        super.saveAdditional(compound, provider);
-        compound.put("storedData", stored);
+    protected void saveAdditional(@NotNull ValueOutput output) {
+        super.saveAdditional(output);
+        output.store("storedData", CompoundTag.CODEC, stored);
     }
 
     @Override
-    public void loadAdditional(@NotNull CompoundTag compound, HolderLookup.@NotNull Provider provider) {
-        stored = compound.getCompound("storedData");
-        super.loadAdditional(compound, provider);
+    protected void loadAdditional(@NotNull ValueInput input) {
+        stored = input.read("storedData", CompoundTag.CODEC).orElseGet(CompoundTag::new);
+        super.loadAdditional(input);
     }
 
 }

@@ -1,8 +1,8 @@
 package de.srendi.advancedperipherals.lib.peripherals;
 
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.shared.computer.core.ServerContext;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;

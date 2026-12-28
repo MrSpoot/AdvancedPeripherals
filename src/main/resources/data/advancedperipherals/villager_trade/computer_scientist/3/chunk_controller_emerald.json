@@ -1,0 +1,16 @@
+{
+  "wants": {
+    "id": "advancedperipherals:chunk_controller"
+  },
+  "gives": {
+    "id": "minecraft:emerald",
+    "count": 5
+  },
+  "max_uses": 6,
+  "xp": 8,
+  "reputation_discount": 0.05,
+  "merchant_predicate": {
+    "condition": "advancedperipherals:trades_enabled",
+    "merchant": "computer_scientist"
+  }
+}

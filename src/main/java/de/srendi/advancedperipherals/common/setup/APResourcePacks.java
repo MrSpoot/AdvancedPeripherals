@@ -1,14 +1,14 @@
 package de.srendi.advancedperipherals.common.setup;
 
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.AddPackFindersEvent;
 
 @EventBusSubscriber(modid = AdvancedPeripherals.MOD_ID)
 public class APResourcePacks {
@@ -18,7 +18,7 @@ public class APResourcePacks {
     public static void onAddPackFinders(AddPackFindersEvent event) {
         if (event.getPackType() == PackType.CLIENT_RESOURCES) {
 
-            ResourceLocation packLocation = ResourceLocation.fromNamespaceAndPath(AdvancedPeripherals.MOD_ID, "resourcepacks/funky_disks");
+            Identifier packLocation = Identifier.fromNamespaceAndPath(AdvancedPeripherals.MOD_ID, "resourcepacks/funky_disks");
 
             event.addPackFinders(packLocation,
                     PackType.CLIENT_RESOURCES,

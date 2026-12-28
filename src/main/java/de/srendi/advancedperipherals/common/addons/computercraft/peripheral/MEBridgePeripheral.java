@@ -20,9 +20,7 @@ import dan200.computercraft.shared.util.NonNegativeId;
 import de.srendi.advancedperipherals.common.addons.APAddon;
 import de.srendi.advancedperipherals.common.addons.ae2.AEApi;
 import de.srendi.advancedperipherals.common.addons.ae2.AECraftJob;
-import de.srendi.advancedperipherals.common.addons.ae2.AEMekanismApi;
 import de.srendi.advancedperipherals.common.addons.ae2.ICpuWrapper;
-import de.srendi.advancedperipherals.common.addons.ae2.MEChemicalHandler;
 import de.srendi.advancedperipherals.common.addons.ae2.MEFluidHandler;
 import de.srendi.advancedperipherals.common.addons.ae2.MEItemHandler;
 import de.srendi.advancedperipherals.common.addons.computercraft.owner.StorageSystemBlockEntityPeripheralOwner;
@@ -31,13 +29,11 @@ import de.srendi.advancedperipherals.common.configuration.APConfig;
 import de.srendi.advancedperipherals.common.util.CCMountUtil;
 import de.srendi.advancedperipherals.common.util.Pair;
 import de.srendi.advancedperipherals.common.util.StatusConstants;
-import de.srendi.advancedperipherals.common.util.inventory.ChemicalFilter;
 import de.srendi.advancedperipherals.common.util.inventory.FluidFilter;
 import de.srendi.advancedperipherals.common.util.inventory.GenericFilter;
 import de.srendi.advancedperipherals.common.util.inventory.IStorageSystemFluidHandler;
 import de.srendi.advancedperipherals.common.util.inventory.IStorageSystemItemHandler;
 import de.srendi.advancedperipherals.common.util.inventory.ItemFilter;
-import me.ramidzkh.mekae2.ae2.MekanismKey;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -193,12 +189,6 @@ public class MEBridgePeripheral extends AbstractStorageSystemPeripheral<StorageS
     }
 
     @Override
-    @NotNull
-    public Object /*IChemicalHandler*/ getStorageSystemChemicalHandler() {
-        return new MEChemicalHandler(AEApi.getMonitor(node), bridge);
-    }
-
-    @Override
     public boolean isAvailable() {
         return node.hasGridBooted();
     }
@@ -224,11 +214,6 @@ public class MEBridgePeripheral extends AbstractStorageSystemPeripheral<StorageS
     }
 
     @Override
-    public MethodResult getChemicalImpl(Object /*ChemicalFilter*/ filter) throws LuaException {
-        return MethodResult.of(AEApi.parseAeStack(AEMekanismApi.findAEChemicalFromFilter(AEApi.getMonitor(node), getCraftingService(), (ChemicalFilter) filter), getCraftingService()));
-    }
-
-    @Override
     public MethodResult getItemsImpl(ItemFilter filter) throws LuaException {
         return MethodResult.of(AEApi.listItems(AEApi.getMonitor(node), getCraftingService(), filter));
     }
@@ -239,11 +224,6 @@ public class MEBridgePeripheral extends AbstractStorageSystemPeripheral<StorageS
     }
 
     @Override
-    public MethodResult getChemicalsImpl(Object /*ChemicalFilter*/ filter) throws LuaException {
-        return MethodResult.of(AEMekanismApi.listChemicals(AEApi.getMonitor(node), getCraftingService(), (ChemicalFilter) filter));
-    }
-
-    @Override
     public MethodResult getCraftableItemsImpl(ItemFilter filter) throws LuaException {
         return MethodResult.of(AEApi.listCraftableItems(AEApi.getMonitor(node), getCraftingService(), filter));
     }
@@ -251,11 +231,6 @@ public class MEBridgePeripheral extends AbstractStorageSystemPeripheral<StorageS
     @Override
     public MethodResult getCraftableFluidsImpl(FluidFilter filter) throws LuaException {
         return MethodResult.of(AEApi.listCraftableFluids(AEApi.getMonitor(node), getCraftingService(), filter));
-    }
-
-    @Override
-    public MethodResult getCraftableChemicalsImpl(Object /*ChemicalFilter*/ filter) throws LuaException {
-        return MethodResult.of(AEMekanismApi.listCraftableChemicals(AEApi.getMonitor(node), getCraftingService(), (ChemicalFilter) filter));
     }
 
     @Override
@@ -424,27 +399,6 @@ public class MEBridgePeripheral extends AbstractStorageSystemPeripheral<StorageS
 
         ICraftingService craftingGrid = node.getGrid().getService(ICraftingService.class);
         Pair<Long, AEFluidKey> stack = AEApi.findAEFluidFromFilter(AEApi.getMonitor(bridge.getGridNode()), craftingGrid, filter);
-        if (stack.right() == null && stack.left() == 0) {
-            return MethodResult.of(false, StatusConstants.NOT_CRAFTABLE.toString());
-        }
-
-        AECraftJob job = new AECraftJob(owner.getLevel(), computer, new GenericStack(stack.right(), filter.getAmount()), node, bridge, target);
-        bridge.addJob(job);
-        return MethodResult.of(job);
-    }
-
-    @Override
-    public MethodResult craftChemicalImpl(IComputerAccess computer, IArguments arguments, Object /*ChemicalFilter*/ filter0) throws LuaException {
-        ChemicalFilter filter = (ChemicalFilter) filter0;
-        String cpuName = arguments.optString(1, "");
-
-        ICraftingCPU target = AEApi.getCraftingCPU(node, cpuName);
-        if (!cpuName.isEmpty() && target == null) {
-            return MethodResult.of(null, StatusConstants.CPU_NOT_FOUND, cpuName);
-        }
-
-        ICraftingService craftingGrid = node.getGrid().getService(ICraftingService.class);
-        Pair<Long, MekanismKey> stack = AEMekanismApi.findAEChemicalFromFilter(AEApi.getMonitor(bridge.getGridNode()), craftingGrid, filter);
         if (stack.right() == null && stack.left() == 0) {
             return MethodResult.of(false, StatusConstants.NOT_CRAFTABLE.toString());
         }

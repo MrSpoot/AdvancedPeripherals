@@ -1,5 +1,7 @@
 package de.srendi.advancedperipherals.common.items.base;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import de.srendi.advancedperipherals.common.util.EnumColor;
 import de.srendi.advancedperipherals.common.util.TranslationUtil;
 import net.minecraft.network.chat.Component;
@@ -7,17 +9,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
-import java.util.List;
 
 public abstract class BaseItem extends Item implements IAPTooltipItem {
     private Component tooltipComponent;
 
     public BaseItem(Properties properties) {
         super(properties);
-    }
-
-    public BaseItem() {
-        super(new Properties());
     }
 
     @Override
@@ -29,8 +26,8 @@ public abstract class BaseItem extends Item implements IAPTooltipItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, tooltip, flag);
         IAPTooltipItem.appendTooltip(stack, context, tooltip, flag);
     }
 }

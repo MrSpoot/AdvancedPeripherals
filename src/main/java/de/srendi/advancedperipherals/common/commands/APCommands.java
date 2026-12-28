@@ -1,5 +1,6 @@
 package de.srendi.advancedperipherals.common.commands;
 
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -19,6 +20,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,7 +28,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.Comparator;
 import java.util.UUID;
@@ -83,8 +84,8 @@ public class APCommands {
         source.sendSuccess(() -> ComponentUtils.wrapInSquareBrackets(
                 Component.literal(hash == null ? "nil" : hash)
                         .withStyle(style -> style.applyFormat(ChatFormatting.GREEN)
-                                .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, hash == null ? "nil" : hash))
-                                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Copy"))))), true);
+                                .withClickEvent(new ClickEvent.CopyToClipboard(hash == null ? "nil" : hash))
+                                .withHoverEvent(new HoverEvent.ShowText(Component.literal("Copy"))))), true);
         return 1;
     }
 
@@ -125,7 +126,7 @@ public class APCommands {
     }
 
     private static int safeExecute(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        CommandSourceStack source = context.getSource().withPermission(0);
+        CommandSourceStack source = context.getSource().withPermission(LevelBasedPermissionSet.ALL);
         String command = StringArgumentType.getString(context, "command");
         try {
             source.getServer().getCommands().performPrefixedCommand(source, command);
@@ -144,7 +145,7 @@ public class APCommands {
         if (sourceEntity != null) {
             uuid = sourceEntity.getUUID();
             username = sourceEntity instanceof Player player
-                ? player.getGameProfile().getName()
+                ? player.getGameProfile().name()
                 : sourceEntity.getName().getString();
         }
         String message = StringArgumentType.getString(context, "message");

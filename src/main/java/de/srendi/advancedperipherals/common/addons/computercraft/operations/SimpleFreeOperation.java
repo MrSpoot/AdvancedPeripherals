@@ -1,10 +1,10 @@
 package de.srendi.advancedperipherals.common.addons.computercraft.operations;
 
+import net.neoforged.neoforge.common.ModConfigSpec;
 import dan200.computercraft.api.lua.IArguments;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.MethodResult;
 import de.srendi.advancedperipherals.lib.peripherals.IPeripheralOperation;
-import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.HashMap;
 import java.util.Map;

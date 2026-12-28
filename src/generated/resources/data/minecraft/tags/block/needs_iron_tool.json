@@ -7,11 +7,9 @@
     "advancedperipherals:player_detector",
     "advancedperipherals:energy_detector",
     "advancedperipherals:fluid_detector",
-    "advancedperipherals:gas_detector",
     "advancedperipherals:block_reader",
     "advancedperipherals:nbt_storage",
     "advancedperipherals:inventory_manager",
-    "advancedperipherals:colony_integrator",
     "advancedperipherals:me_bridge",
     "advancedperipherals:rs_bridge"
   ]

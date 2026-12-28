@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube",
   "textures": {
     "down": "advancedperipherals:block/bottom",
     "east": "advancedperipherals:block/distance_detector_east",

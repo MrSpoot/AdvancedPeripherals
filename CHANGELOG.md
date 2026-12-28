@@ -6,6 +6,17 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [26.1.2-0.1.0] - 2026-12-28
+
+First release of the unofficial port, based on Advanced Peripherals 0.8.3a.
+
+### Changed
+- Ported to Minecraft 26.1.2 and NeoForge 26.1.2.130
+- Villager trades are now data-driven (`villager_trade` / `trade_set`) and still follow the config
+
+### Removed
+- Temporarily disabled the Minecolonies, Mekanism, Create, DimStorage and Curios integrations, including the Colony Integrator and the Gas Detector
+
 ## [1.21.1-0.8.3a] - 2026-12-27
 - Update compatibility to CC: Tweaked 1.122.0.
 - Allow ME/RS bridges to check progress and cancel all crafting jobs.

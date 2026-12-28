@@ -1,12 +1,12 @@
 package de.srendi.advancedperipherals.common.addons.computercraft.integrations;
 
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import dan200.computercraft.api.ComputerCraftAPI;
 import dan200.computercraft.api.peripheral.PeripheralCapability;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.common.addons.APAddon;
 import de.srendi.advancedperipherals.common.util.Platform;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 public class IntegrationPeripheralProvider {
 

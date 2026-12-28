@@ -4,14 +4,10 @@ import appeng.api.stacks.AEKeyType;
 import appeng.api.storage.cells.IBasicCellItem;
 import appeng.me.cells.BasicCellHandler;
 import appeng.me.cells.BasicCellInventory;
-import de.srendi.advancedperipherals.common.addons.APAddon;
 import de.srendi.advancedperipherals.common.addons.ae2.disk.AEDiskCellItem;
 import de.srendi.advancedperipherals.common.addons.ae2.disk.AEDiskCellStorage;
 import de.srendi.advancedperipherals.common.addons.ae2.disk.AEDiskHandler;
 import de.srendi.advancedperipherals.common.addons.ae2.disk.AEDiskKeys;
-import io.github.projectet.ae2things.storage.DISKCellHandler;
-import io.github.projectet.ae2things.storage.DISKCellInventory;
-import io.github.projectet.ae2things.storage.IDISKCellItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -30,9 +26,6 @@ public interface ICellWrapper {
     static ICellWrapper of(Item item, ItemStack stack) {
         if (item instanceof IBasicCellItem cell) {
             return new BasicCellWrapper(cell, stack);
-        }
-        if (APAddon.AE2THINGS.isLoaded() && item instanceof IDISKCellItem cell) {
-            return new AE2ThingsDiskCellWrapper(cell, stack);
         }
         if (item instanceof AEDiskCellItem cell) {
             return new APDiskCellWrapper(cell, stack);
@@ -81,49 +74,6 @@ final class BasicCellWrapper implements ICellWrapper {
     @Override
     public long maxTypes() {
         return this.cell.getTotalTypes(this.stack);
-    }
-}
-
-@SuppressWarnings("checkstyle:OneTopLevelClass")
-final class AE2ThingsDiskCellWrapper implements ICellWrapper {
-    final IDISKCellItem cell;
-    final ItemStack stack;
-    final DISKCellInventory inv;
-
-    AE2ThingsDiskCellWrapper(IDISKCellItem cell, ItemStack stack) {
-        this.cell = cell;
-        this.stack = stack;
-        this.inv = DISKCellHandler.INSTANCE.getCellInventory(stack, null);
-    }
-
-    @Override
-    public Item item() {
-        return (Item) this.cell;
-    }
-
-    @Override
-    public AEKeyType keyType() {
-        return this.cell.getKeyType();
-    }
-
-    @Override
-    public long maxBytes() {
-        return this.cell.getBytes(this.stack);
-    }
-
-    @Override
-    public long usedBytes() {
-        return this.inv == null ? 0 : this.inv.getStoredItemCount();
-    }
-
-    @Override
-    public long bytesPerType() {
-        return 0;
-    }
-
-    @Override
-    public long maxTypes() {
-        return Long.MAX_VALUE;
     }
 }
 

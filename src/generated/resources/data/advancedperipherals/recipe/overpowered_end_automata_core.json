@@ -2,15 +2,10 @@
   "type": "minecraft:crafting_shapeless",
   "category": "redstone",
   "ingredients": [
-    {
-      "item": "advancedperipherals:end_automata_core"
-    },
-    {
-      "item": "minecraft:nether_star"
-    }
+    "advancedperipherals:end_automata_core",
+    "minecraft:nether_star"
   ],
   "result": {
-    "count": 1,
     "id": "advancedperipherals:overpowered_end_automata_core"
   }
 }

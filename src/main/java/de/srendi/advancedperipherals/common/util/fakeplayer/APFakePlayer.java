@@ -1,5 +1,8 @@
 package de.srendi.advancedperipherals.common.util.fakeplayer;
 
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.EventHooks;
 import com.mojang.authlib.GameProfile;
 import dan200.computercraft.api.lua.LuaException;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
@@ -41,10 +44,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import net.neoforged.neoforge.common.CommonHooks;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.common.util.TriState;
-import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.minecraft.util.TriState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -149,7 +149,7 @@ public class APFakePlayer extends FakePlayer {
 
     @Override
     public boolean canHarmPlayer(Player other) {
-        if (!this.getServer().isPvpAllowed()) {
+        if (!this.level().isPvpAllowed()) {
             return false;
         }
         PlayerTeam team = this.getTeam();
@@ -248,7 +248,7 @@ public class APFakePlayer extends FakePlayer {
         BlockState state = world.getBlockState(pos);
         Block block = state.getBlock();
 
-        ItemStack tool = getInventory().getSelected();
+        ItemStack tool = getInventory().getSelectedItem();
         if (tool.isEmpty()) {
             return Pair.of(false, "Cannot dig without tool");
         }
@@ -257,7 +257,7 @@ public class APFakePlayer extends FakePlayer {
             setState(block, pos);
         }
 
-        Direction direction = Direction.getNearest(this.getLookAngle()).getOpposite();
+        Direction direction = Direction.getApproximateNearest(this.getLookAngle()).getOpposite();
 
         if (world.isEmptyBlock(pos) || state.liquid()) {
             return Pair.of(false, "Nothing to dig here");
@@ -305,15 +305,7 @@ public class APFakePlayer extends FakePlayer {
     }
 
     public InteractionResult useOnSpecificEntity(@NotNull Entity entity, HitResult result) {
-        InteractionResult simpleInteraction = interactOn(entity, InteractionHand.MAIN_HAND);
-        if (simpleInteraction == InteractionResult.SUCCESS) {
-            return simpleInteraction;
-        }
-        if (CommonHooks.onInteractEntityAt(this, entity, result.getLocation(), InteractionHand.MAIN_HAND) == InteractionResult.FAIL) {
-            return InteractionResult.FAIL;
-        }
-
-        return entity.interactAt(this, result.getLocation(), InteractionHand.MAIN_HAND);
+        return interactOn(entity, InteractionHand.MAIN_HAND, result.getLocation());
     }
 
     public InteractionResult use(RayCastContext context) {
@@ -347,7 +339,7 @@ public class APFakePlayer extends FakePlayer {
                 }
             }
 
-            if (!stack.isEmpty() && getCooldowns().isOnCooldown(stack.getItem())) {
+            if (!stack.isEmpty() && getCooldowns().isOnCooldown(stack)) {
                 return InteractionResult.PASS;
             }
 
@@ -389,7 +381,7 @@ public class APFakePlayer extends FakePlayer {
         if (context.checkBlock()) {
             blockHit = HitResultUtil.getBlockHitResult(origin, target, level(), ClipContext.Block.OUTLINE, this.source);
         } else {
-            Direction traceDirection = Direction.getNearest(look);
+            Direction traceDirection = Direction.getApproximateNearest(look);
             blockHit = BlockHitResult.miss(target, traceDirection, BlockPos.containing(target));
         }
 

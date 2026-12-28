@@ -8,15 +8,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "D": {
-      "item": "computercraft:disk"
-    },
-    "P": {
-      "item": "ae2:logic_processor"
-    },
-    "R": {
-      "tag": "c:dusts/redstone"
-    }
+    "D": "computercraft:disk",
+    "P": "ae2:logic_processor",
+    "R": "#c:dusts/redstone"
   },
   "pattern": [
     "RDR",
@@ -24,7 +18,6 @@
     "RDR"
   ],
   "result": {
-    "count": 1,
     "id": "advancedperipherals:ae_disk_cell_1m"
   }
 }

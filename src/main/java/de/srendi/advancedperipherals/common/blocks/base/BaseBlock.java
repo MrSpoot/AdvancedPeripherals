@@ -8,6 +8,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -18,6 +20,15 @@ import org.jetbrains.annotations.NotNull;
 public class BaseBlock extends Block implements IHarvestableBlock {
 
     public static final EnumProperty<FrontAndTop> ORIENTATION = BlockStateProperties.ORIENTATION;
+
+    public static Properties defaultProperties() {
+        return Properties.of()
+            .sound(SoundType.METAL)
+            .mapColor(MapColor.METAL)
+            .strength(1, 5)
+            .noOcclusion()
+            .requiresCorrectToolForDrops();
+    }
 
     public BaseBlock(Properties properties) {
         super(properties);

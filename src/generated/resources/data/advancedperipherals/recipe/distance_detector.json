@@ -2,21 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "C": {
-      "item": "advancedperipherals:peripheral_casing"
-    },
-    "D": {
-      "item": "minecraft:amethyst_shard"
-    },
-    "G": {
-      "tag": "c:glass_blocks"
-    },
-    "O": {
-      "item": "minecraft:observer"
-    },
-    "R": {
-      "tag": "c:storage_blocks/redstone"
-    }
+    "C": "advancedperipherals:peripheral_casing",
+    "D": "minecraft:amethyst_shard",
+    "G": "#c:glass_blocks",
+    "O": "minecraft:observer",
+    "R": "#c:storage_blocks/redstone"
   },
   "pattern": [
     "GDG",
@@ -24,7 +14,6 @@
     "ROR"
   ],
   "result": {
-    "count": 1,
     "id": "advancedperipherals:distance_detector"
   }
 }

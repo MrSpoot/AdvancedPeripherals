@@ -1,11 +1,16 @@
 package de.srendi.advancedperipherals.common.util.proxy;
 
 import de.srendi.advancedperipherals.common.blocks.blockentities.EnergyDetectorEntity;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.TransferPreconditions;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
-public class EnergyStorageProxy extends AbstractStorageProxy implements IEnergyStorage {
+public class EnergyStorageProxy extends AbstractStorageProxy implements EnergyHandler {
+    private static final String ENERGY_ID = "forge:energy";
 
     private final EnergyDetectorEntity energyDetectorTE;
+    private final TransferJournal journal = new TransferJournal();
     private boolean lastTransfered = false;
     private boolean wasReady = false;
     private volatile boolean ready = false;
@@ -17,28 +22,23 @@ public class EnergyStorageProxy extends AbstractStorageProxy implements IEnergyS
     }
 
     @Override
-    public boolean canReceive() {
-        return true;
-    }
-
-    @Override
-    public int receiveEnergy(int maxReceive, boolean simulate) {
+    public int insert(int amount, TransactionContext transaction) {
+        TransferPreconditions.checkNonNegative(amount);
         if (this.receiving) {
             return 0;
         }
         this.receiving = true;
         try {
-            IEnergyStorage storage = energyDetectorTE.getOutputStorage();
+            EnergyHandler storage = energyDetectorTE.getOutputStorage();
             if (storage == null) {
                 return 0;
             }
-            int transferred = storage.receiveEnergy((int) Math.min(maxReceive, this.getTransferRate()), simulate);
-            if (!simulate) {
-                this.wasReady = true;
-                if (transferred > 0) {
-                    this.lastTransfered = true;
-                    this.onTransfered(transferred);
-                }
+            journal.updateSnapshots(transaction);
+            this.wasReady = true;
+            int transferred = storage.insert((int) Math.min(amount, this.getRemainingRate()), transaction);
+            if (transferred > 0) {
+                this.lastTransfered = true;
+                this.onTransfered(transferred);
             }
             return transferred;
         } finally {
@@ -47,13 +47,31 @@ public class EnergyStorageProxy extends AbstractStorageProxy implements IEnergyS
     }
 
     @Override
+    public int extract(int amount, TransactionContext transaction) {
+        TransferPreconditions.checkNonNegative(amount);
+        return 0;
+    }
+
+    @Override
+    public long getAmountAsLong() {
+        EnergyHandler storage = energyDetectorTE.getOutputStorage();
+        return storage == null ? 0 : storage.getAmountAsLong();
+    }
+
+    @Override
+    public long getCapacityAsLong() {
+        EnergyHandler storage = energyDetectorTE.getOutputStorage();
+        return storage == null ? 0 : storage.getCapacityAsLong();
+    }
+
+    @Override
     public String getLastTransferedId() {
-        return this.lastTransfered ? "forge:energy" : null;
+        return this.lastTransfered ? ENERGY_ID : null;
     }
 
     @Override
     public String getReadyTransferId() {
-        return this.ready ? "forge:energy" : null;
+        return this.ready ? ENERGY_ID : null;
     }
 
     @Override
@@ -63,25 +81,19 @@ public class EnergyStorageProxy extends AbstractStorageProxy implements IEnergyS
         this.wasReady = false;
     }
 
-    @Override
-    public int getEnergyStored() {
-        IEnergyStorage storage = energyDetectorTE.getOutputStorage();
-        return storage != null ? storage.getEnergyStored() : 0;
-    }
+    private record Snapshot(long transfered, boolean lastTransfered, boolean wasReady) {}
 
-    @Override
-    public int getMaxEnergyStored() {
-        IEnergyStorage storage = energyDetectorTE.getOutputStorage();
-        return storage != null ? storage.getMaxEnergyStored() : 0;
-    }
+    private class TransferJournal extends SnapshotJournal<Snapshot> {
+        @Override
+        protected Snapshot createSnapshot() {
+            return new Snapshot(getTransfered(), lastTransfered, wasReady);
+        }
 
-    @Override
-    public boolean canExtract() {
-        return false;
-    }
-
-    @Override
-    public int extractEnergy(int maxExtract, boolean simulate) {
-        return 0;
+        @Override
+        protected void revertToSnapshot(Snapshot snapshot) {
+            setTransfered(snapshot.transfered());
+            lastTransfered = snapshot.lastTransfered();
+            wasReady = snapshot.wasReady();
+        }
     }
 }

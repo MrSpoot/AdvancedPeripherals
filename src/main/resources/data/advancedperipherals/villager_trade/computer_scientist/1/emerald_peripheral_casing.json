@@ -1,0 +1,15 @@
+{
+  "wants": {
+    "id": "minecraft:emerald"
+  },
+  "gives": {
+    "id": "advancedperipherals:peripheral_casing"
+  },
+  "max_uses": 10,
+  "xp": 1,
+  "reputation_discount": 0.05,
+  "merchant_predicate": {
+    "condition": "advancedperipherals:trades_enabled",
+    "merchant": "computer_scientist"
+  }
+}

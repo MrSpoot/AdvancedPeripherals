@@ -14,7 +14,7 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -65,7 +65,7 @@ public class NBTUtil {
 
     public static CompoundTag fromSNBT(String snbt) throws LuaException {
         try {
-            return snbt == null ? null : TagParser.parseTag(snbt);
+            return snbt == null ? null : TagParser.parseCompoundFully(snbt);
         } catch (CommandSyntaxException ex) {
             if (APConfig.GENERAL_CONFIG.enableDebugMode.get()) {
                 AdvancedPeripherals.debug(org.apache.logging.log4j.Level.ERROR, "Could not parse SNBT to NBT");
@@ -84,28 +84,28 @@ public class NBTUtil {
     }
 
     public static BlockPos blockPosFromNBT(CompoundTag nbt) {
-        return new BlockPos(nbt.getInt("x"), nbt.getInt("y"), nbt.getInt("z"));
+        return new BlockPos(nbt.getIntOr("x", 0), nbt.getIntOr("y", 0), nbt.getIntOr("z", 0));
     }
 
     public static Pair<Level, BlockPos> levelAndBlockPosFromNBT(MinecraftServer server, CompoundTag nbt) {
-        ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(nbt.getString("dim"))));
+        ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, Identifier.parse(nbt.getStringOr("dim", ""))));
         return new Pair<>(level, blockPosFromNBT(nbt));
     }
 
     public static CompoundTag toNBT(Level level, BlockPos pos) {
         CompoundTag data = toNBT(pos);
-        data.putString("dim", level.dimension().location().toString());
+        data.putString("dim", level.dimension().identifier().toString());
         return data;
     }
 
     public static CompoundTag toNBT(ChunkPos pos) {
         CompoundTag data = new CompoundTag();
-        data.putInt("x", pos.x);
-        data.putInt("z", pos.z);
+        data.putInt("x", pos.x());
+        data.putInt("z", pos.z());
         return data;
     }
 
     public static ChunkPos chunkPosFromNBT(CompoundTag nbt) {
-        return new ChunkPos(nbt.getInt("x"), nbt.getInt("z"));
+        return new ChunkPos(nbt.getIntOr("x", 0), nbt.getIntOr("z", 0));
     }
 }

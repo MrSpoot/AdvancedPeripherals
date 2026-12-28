@@ -1,8 +1,8 @@
 package de.srendi.advancedperipherals.common.addons.powah;
 
+import owmii.powah.block.solar.SolarBlockEntity;
 import dan200.computercraft.api.lua.LuaFunction;
 import de.srendi.advancedperipherals.lib.peripherals.APGenericPeripheral;
-import owmii.powah.block.solar.SolarTile;
 
 public class SolarPanelIntegration implements APGenericPeripheral {
 
@@ -12,17 +12,17 @@ public class SolarPanelIntegration implements APGenericPeripheral {
     }
 
     @LuaFunction(mainThread = true)
-    public final double getStoredEnergy(SolarTile blockEntity) {
+    public final double getStoredEnergy(SolarBlockEntity blockEntity) {
         return blockEntity.getEnergy().getEnergyStored();
     }
 
     @LuaFunction(mainThread = true)
-    public final double getMaxEnergy(SolarTile blockEntity) {
+    public final double getMaxEnergy(SolarBlockEntity blockEntity) {
         return blockEntity.getEnergy().getMaxEnergyStored();
     }
 
     @LuaFunction
-    public final boolean canSeeSky(SolarTile blockEntity) {
+    public final boolean canSeeSky(SolarBlockEntity blockEntity) {
         return blockEntity.canSeeSky();
     }
 

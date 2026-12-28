@@ -1,0 +1,23 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 8
+  },
+  "gives": {
+    "id": "computercraft:turtle_advanced"
+  },
+  "given_item_modifiers": [
+    {
+      "function": "advancedperipherals:set_computer_upgrade",
+      "slot": "right_turtle",
+      "upgrade": "advancedperipherals:chunky_turtle"
+    }
+  ],
+  "max_uses": 10,
+  "xp": 7,
+  "reputation_discount": 0.05,
+  "merchant_predicate": {
+    "condition": "advancedperipherals:trades_enabled",
+    "merchant": "computer_scientist"
+  }
+}

@@ -73,7 +73,7 @@ public class SlotCondition {
             return true;
         }
         for (TagKey<?> tag : neededTags) {
-            if (stack.getTags().noneMatch(tag::equals)) {
+            if (stack.tags().noneMatch(tag::equals)) {
                 return false;
             }
         }

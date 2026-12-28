@@ -1,11 +1,11 @@
 package de.srendi.advancedperipherals.common.network.toclient;
 
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.common.network.IAPPacket;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import static de.srendi.advancedperipherals.client.ClientRegistry.SADDLE_TURTLE_OVERLAY;
 
@@ -31,7 +31,7 @@ public class SaddleTurtleInfoPacket implements IAPPacket {
 
     @Override
     public void handle(IPayloadContext context) {
-        if (!FMLEnvironment.dist.isClient()) {
+        if (!FMLEnvironment.getDist().isClient()) {
             return;
         }
         SADDLE_TURTLE_OVERLAY.setFuelLevel(this.fuelLevel);

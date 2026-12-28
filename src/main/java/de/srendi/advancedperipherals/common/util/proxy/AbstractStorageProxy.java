@@ -36,6 +36,21 @@ public abstract class AbstractStorageProxy implements IStorageProxy {
         return transfered;
     }
 
+    /**
+     * @return how much may still be transferred in this tick
+     */
+    protected long getRemainingRate() {
+        return Math.max(this.transferRate - this.transfered, 0);
+    }
+
+    protected long getTransfered() {
+        return this.transfered;
+    }
+
+    protected void setTransfered(long amount) {
+        this.transfered = amount;
+    }
+
     protected void onTransfered(long amount) {
         this.transfered += amount;
     }

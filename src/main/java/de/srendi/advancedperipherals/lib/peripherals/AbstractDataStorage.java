@@ -1,9 +1,9 @@
 package de.srendi.advancedperipherals.lib.peripherals;
 
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.PatchedDataComponentMap;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;

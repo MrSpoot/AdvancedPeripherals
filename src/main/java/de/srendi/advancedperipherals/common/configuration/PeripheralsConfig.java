@@ -1,11 +1,10 @@
 package de.srendi.advancedperipherals.common.configuration;
 
+import net.neoforged.neoforge.common.ModConfigSpec;
 import de.srendi.advancedperipherals.common.addons.computercraft.operations.SimpleFreeOperation;
 import de.srendi.advancedperipherals.common.addons.computercraft.operations.SingleOperation;
 import de.srendi.advancedperipherals.common.addons.computercraft.operations.SphereOperation;
-import net.minecraft.FieldsAreNonnullByDefault;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -20,7 +19,6 @@ import java.util.regex.Pattern;
  *
  * This way configs are ordered same as what shown in our creative tab
  */
-@FieldsAreNonnullByDefault
 public class PeripheralsConfig implements IAPConfig {
     //// CONFIGS BEGIN ////
 
@@ -68,10 +66,6 @@ public class PeripheralsConfig implements IAPConfig {
     public final ModConfigSpec.IntValue fluidDetectorMaxFlow;
     public final ModConfigSpec.BooleanValue enableFluidDetector;
 
-    // Gas Detector
-    public final ModConfigSpec.IntValue gasDetectorMaxFlow;
-    public final ModConfigSpec.BooleanValue enableGasDetector;
-
     // Block reader
     public final ModConfigSpec.BooleanValue enableBlockReader;
 
@@ -82,9 +76,6 @@ public class PeripheralsConfig implements IAPConfig {
     // Inventory Manager
     public final ModConfigSpec.BooleanValue enableInventoryManager;
     public final ModConfigSpec.BooleanValue enableItemsTransfer;
-
-    // Colony integrator
-    public final ModConfigSpec.BooleanValue enableColonyIntegrator;
 
     // ME Bridge
     public final ModConfigSpec.BooleanValue enableMEBridge;
@@ -265,15 +256,6 @@ public class PeripheralsConfig implements IAPConfig {
             .comment("Defines the maximum fluid flow of the fluid detector.")
             .defineInRange("fluidDetectorMaxFlow", Integer.MAX_VALUE, 0, Integer.MAX_VALUE);
 
-        pop("Gas_Detector", builder);
-
-        enableGasDetector = builder
-            .comment("Enable the Gas Detector or not.")
-            .define("enableGasDetector", true);
-        gasDetectorMaxFlow = builder
-            .comment("Defines the maximum gas flow of the gas detector.")
-            .defineInRange("gasDetectorMaxFlow", Integer.MAX_VALUE, 0, Integer.MAX_VALUE);
-
         pop("Block_Reader", builder);
 
         enableBlockReader = builder
@@ -297,12 +279,6 @@ public class PeripheralsConfig implements IAPConfig {
         enableItemsTransfer = builder
             .comment("Enable items transfer methods for inventory manager")
             .define("enableItemsTransfer", true);
-
-        pop("Colony_Integrator", builder);
-
-        enableColonyIntegrator = builder
-            .comment("Enable the colony integrator or not.")
-            .define("enableColonyIntegrator", true);
 
         pop("ME_Bridge", builder);
 

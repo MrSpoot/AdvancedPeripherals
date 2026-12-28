@@ -1,7 +1,7 @@
 package de.srendi.advancedperipherals.common.util;
 
-import net.minecraft.core.component.DataComponentPatch;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import net.minecraft.core.component.DataComponentPatch;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

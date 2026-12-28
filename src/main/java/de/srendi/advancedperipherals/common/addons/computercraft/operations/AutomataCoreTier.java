@@ -1,7 +1,7 @@
 package de.srendi.advancedperipherals.common.addons.computercraft.operations;
 
-import de.srendi.advancedperipherals.lib.metaphysics.IAutomataCoreTier;
 import net.neoforged.neoforge.common.ModConfigSpec;
+import de.srendi.advancedperipherals.lib.metaphysics.IAutomataCoreTier;
 
 public enum AutomataCoreTier implements IAutomataCoreTier {
     TIER1(2, 2),
