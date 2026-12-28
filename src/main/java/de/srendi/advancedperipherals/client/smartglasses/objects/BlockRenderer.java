@@ -43,6 +43,7 @@ public class BlockRenderer implements IObjectRenderer<BlockObject> {
             return;
         }
 
+        IObjectRenderer.unmirror(poseStack, is3D);
         poseStack.scale(block.getSizeX(partialTick), block.getSizeY(partialTick), block.getSizeZ(partialTick));
         poseStack.translate(-0.5f, -0.5f, -0.5f);
         this.renderBlockModel(poseStack.last(), bufferSource.getBuffer(APRenderTypes.BLOCK_MAP.apply(block)), state, block);

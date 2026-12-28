@@ -10,6 +10,7 @@ import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects
 public class TorusRenderer implements IObjectRenderer<TorusObject> {
     @Override
     public void render(TorusObject torus, PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, float partialTick, boolean is3D) {
+        IObjectRenderer.unmirror(poseStack, is3D);
         VertexConsumer bufferBuilder = bufferSource.getBuffer(APRenderTypes.QUADS_3D_MAP.apply(torus));
 
         float r = RenderUtil.getRed(torus.color), g = RenderUtil.getGreen(torus.color), b = RenderUtil.getBlue(torus.color), a = torus.opacity;

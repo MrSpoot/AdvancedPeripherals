@@ -10,6 +10,7 @@ import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects
 public class SphereRenderer implements IObjectRenderer<SphereObject> {
     @Override
     public void render(SphereObject sphere, PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, float partialTick, boolean is3D) {
+        IObjectRenderer.unmirror(poseStack, is3D);
         VertexConsumer bufferBuilder = bufferSource.getBuffer(APRenderTypes.QUADS_3D_MAP.apply(sphere));
 
         float r = RenderUtil.getRed(sphere.color), g = RenderUtil.getGreen(sphere.color), b = RenderUtil.getBlue(sphere.color), a = sphere.opacity;

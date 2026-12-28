@@ -12,6 +12,7 @@ import org.joml.Vector4f;
 public class BoxRenderer implements IObjectRenderer<BoxObject> {
     @Override
     public void render(BoxObject box, PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, float partialTick, boolean is3D) {
+        IObjectRenderer.unmirror(poseStack, is3D);
         VertexConsumer bufferBuilder = bufferSource.getBuffer(APRenderTypes.QUADS_3D_MAP.apply(box));
 
         Vector4f color = new Vector4f(RenderUtil.getRed(box.color), RenderUtil.getGreen(box.color), RenderUtil.getBlue(box.color), box.opacity);
