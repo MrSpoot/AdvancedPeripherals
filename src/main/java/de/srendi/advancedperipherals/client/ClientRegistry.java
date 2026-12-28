@@ -1,5 +1,9 @@
 package de.srendi.advancedperipherals.client;
 
+import de.srendi.advancedperipherals.client.screens.KeyboardScreen;
+import de.srendi.advancedperipherals.client.screens.SmartGlassesScreen;
+import de.srendi.advancedperipherals.client.smartglasses.OverlayModuleOverlay;
+import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import dan200.computercraft.api.client.turtle.RegisterTurtleModelEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.api.distmarker.Dist;
@@ -33,6 +37,13 @@ public class ClientRegistry {
     @SubscribeEvent
     public static void menuRegister(RegisterMenuScreensEvent event) {
         event.register(APContainerTypes.INVENTORY_MANAGER_CONTAINER.get(), InventoryManagerScreen::new);
+        event.register(APContainerTypes.KEYBOARD_CONTAINER.get(), KeyboardScreen::new);
+        event.register(APContainerTypes.SMART_GLASSES_CONTAINER.get(), SmartGlassesScreen::new);
+    }
+
+    @SubscribeEvent
+    public static void registerPictureInPictureRenderers(RegisterPictureInPictureRenderersEvent event) {
+        event.register(OverlayModuleOverlay.RenderState.class, OverlayModuleOverlay.Renderer::new);
     }
 
     @SubscribeEvent
@@ -53,5 +64,6 @@ public class ClientRegistry {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void registeringOverlays(RegisterGuiLayersEvent event) {
         event.registerAboveAll(SaddleTurtleOverlay.ID, SADDLE_TURTLE_OVERLAY);
+        event.registerAboveAll(OverlayModuleOverlay.ID, new OverlayModuleOverlay());
     }
 }

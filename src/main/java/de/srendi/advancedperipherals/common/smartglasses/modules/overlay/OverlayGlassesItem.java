@@ -3,10 +3,14 @@ package de.srendi.advancedperipherals.common.smartglasses.modules.overlay;
 import de.srendi.advancedperipherals.common.items.base.BaseItem;
 import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesSideAccess;
 import de.srendi.advancedperipherals.common.smartglasses.modules.IModuleItem;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 public class OverlayGlassesItem extends BaseItem implements IModuleItem<OverlayModule> {
+
+    public OverlayGlassesItem(Properties properties) {
+        super(properties);
+    }
 
     @Override
     public boolean isEnabled() {
@@ -14,7 +18,7 @@ public class OverlayGlassesItem extends BaseItem implements IModuleItem<OverlayM
     }
 
     @Override
-    public ResourceLocation moduleId() {
+    public Identifier moduleId() {
         return OverlayModule.ID;
     }
 

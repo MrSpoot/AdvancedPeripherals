@@ -1,13 +1,10 @@
 package de.srendi.advancedperipherals.client.smartglasses;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import de.srendi.advancedperipherals.client.smartglasses.objects.IObjectRenderer;
 import de.srendi.advancedperipherals.common.items.SmartGlassesItem;
-import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.OverlayObject;
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects.RenderableObject;
-import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -16,56 +13,41 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Quaternionf;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @EventBusSubscriber(Dist.CLIENT)
 public class OverlayModuleLevelRenderer {
 
-    @SuppressWarnings("rawtypes")
+    // Not one stage earlier, there the features of the level are still queued and would be rendered again with our items
     @SubscribeEvent
-    public static void renderLevelState(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+    public static void renderLevelState(RenderLevelStageEvent.AfterTranslucentParticles event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!(minecraft.getCameraEntity() instanceof LivingEntity entity) || SmartGlassesItem.getEquipped(entity).isEmpty()) {
             return;
         }
-        PoseStack poseStack = event.getPoseStack();
-        Camera camera = event.getCamera();
-        Entity entity = camera.getEntity();
-        if (!(entity instanceof LivingEntity livingEntity)) {
-            return;
-        }
-        if (SmartGlassesItem.getEquipped(livingEntity).isEmpty()) {
+        List<RenderableObject> objects = OverlayRenderer.getObjects(false);
+        if (objects.isEmpty()) {
             return;
         }
 
-        float partialTicks = camera.getPartialTickTime();
+        float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
         Quaternionf eyeRotation = new Quaternionf()
-            .rotationY(Mth.DEG_TO_RAD * (180 - livingEntity.getViewYRot(partialTicks)))
-            .rotateX(Mth.DEG_TO_RAD * -livingEntity.getViewXRot(partialTicks));
+            .rotationY(Mth.DEG_TO_RAD * (180 - entity.getViewYRot(partialTick)))
+            .rotateX(Mth.DEG_TO_RAD * -entity.getViewXRot(partialTick));
+        Vec3 view = event.getLevelRenderState().cameraRenderState.pos;
+        Vec3 eyePos = entity.getEyePosition(partialTick);
 
-        Vec3 view = camera.getPosition();
-        Vec3 eyePos = entity.getEyePosition(camera.getPartialTickTime());
+        PoseStack poseStack = event.getPoseStack();
         poseStack.pushPose();
         poseStack.translate(-view.x, -view.y, -view.z);
-
-        Map<IObjectRenderer, List<RenderableObject>> batches = new HashMap<>();
-
-        for (OverlayObject object : OverlayObjectHolder.getObjects()) {
-            if (!object.isEnabled()) {
-                continue;
+        OverlayRenderer.render(objects, poseStack, minecraft.renderBuffers().bufferSource(), partialTick, true, object -> {
+            if (object.relativePosition) {
+                poseStack.translate(eyePos.x, eyePos.y, eyePos.z);
+                if (object.relativeRotation) {
+                    poseStack.mulPose(eyeRotation);
+                }
             }
-            if (!(object instanceof RenderableObject renderableObject) || renderableObject.gui) {
-                continue;
-            }
-
-            batches.computeIfAbsent(renderableObject.getType().getRenderer(), (r) -> new ArrayList<>()).add(renderableObject);
-        }
-
-        for (Map.Entry<IObjectRenderer, List<RenderableObject>> entry : batches.entrySet()) {
-            entry.getKey().render3D(entry.getValue(), event, poseStack, eyePos, eyeRotation);
-        }
+        });
         poseStack.popPose();
     }
 }

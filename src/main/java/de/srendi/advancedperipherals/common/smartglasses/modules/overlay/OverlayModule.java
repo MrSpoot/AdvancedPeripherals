@@ -5,12 +5,11 @@ import de.srendi.advancedperipherals.common.network.toclient.RenderableObjectBul
 import de.srendi.advancedperipherals.common.network.toclient.RenderableObjectBulkSyncPacket;
 import de.srendi.advancedperipherals.common.network.toclient.RenderableObjectClearPacket;
 import de.srendi.advancedperipherals.common.network.toclient.RenderableObjectDeletePacket;
-import de.srendi.advancedperipherals.common.setup.CCEvents;
 import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesComputer;
 import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesSideAccess;
 import de.srendi.advancedperipherals.common.smartglasses.modules.IModule;
 import de.srendi.advancedperipherals.common.smartglasses.modules.IModuleFunctions;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
@@ -24,7 +23,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class OverlayModule implements IModule {
-    public static final ResourceLocation ID = AdvancedPeripherals.getRL("overlay");
+    public static final Identifier ID = AdvancedPeripherals.getRL("overlay");
 
     private final ConcurrentHashMap<Integer, OverlayObject> objects = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Integer, OverlayObject> objectsToAdd = new ConcurrentHashMap<>();
@@ -37,10 +36,6 @@ public class OverlayModule implements IModule {
 
     private WeakReference<ServerPlayer> lastPlayer = null;
 
-    private int screenWidth = 0;
-    private int screenHeight = 0;
-    private double guiScale = 1;
-
     public OverlayModule(SmartGlassesSideAccess access) {
         this.access = access;
     }
@@ -52,7 +47,7 @@ public class OverlayModule implements IModule {
 
     @Override
     @NotNull
-    public ResourceLocation getId() {
+    public Identifier getId() {
         return ID;
     }
 
@@ -95,25 +90,6 @@ public class OverlayModule implements IModule {
     public void onUnequipped(SmartGlassesSideAccess access) {
         this.equipped = false;
         this.clear();
-    }
-
-    public void setScreenSizes(int screenWidth, int screenHeight, double guiScale) {
-        this.screenWidth = screenWidth;
-        this.screenHeight = screenHeight;
-        this.guiScale = guiScale;
-        this.access.getComputer().queueEvent(CCEvents.OVERLAY_RESIZE);
-    }
-
-    public int getScreenWidth() {
-        return screenWidth;
-    }
-
-    public int getScreenHeight() {
-        return screenHeight;
-    }
-
-    public double getGuiScale() {
-        return guiScale;
     }
 
     public SmartGlassesSideAccess getAccess() {

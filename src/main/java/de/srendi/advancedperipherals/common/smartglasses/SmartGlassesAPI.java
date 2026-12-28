@@ -23,7 +23,7 @@ import de.srendi.advancedperipherals.common.util.inventory.ItemUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
@@ -33,7 +33,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -50,7 +51,7 @@ import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.wrapper.EmptyItemHandler;
 import net.neoforged.neoforge.items.wrapper.PlayerInvWrapper;
 import org.jetbrains.annotations.NotNull;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 import java.util.Map;
 import java.util.Optional;
@@ -192,8 +193,8 @@ public final class SmartGlassesAPI implements ILuaAPI {
 
         SmartChestplateItem.DataStorage chestData = this.getComputer().chestDataStorage;
         SmartChestHand hand = chestData.getOrCreateHand(index, livingEntity, stack);
-        Vector3f pos = hand.getRelativePos();
-        return MethodResult.of(pos.x, pos.y, pos.z, hand.getXRot(), hand.getYRot());
+        Vector3fc pos = hand.getRelativePos();
+        return MethodResult.of(pos.x(), pos.y(), pos.z(), hand.getXRot(), hand.getYRot());
     }
 
     @LuaFunction(mainThread = true)
@@ -288,18 +289,18 @@ public final class SmartGlassesAPI implements ILuaAPI {
         Predicate<Entity> tester = (e) -> true;
         if (filter != null) {
             if (filter.length() > 0 && filter.charAt(0) == '#') {
-                ResourceLocation id = ResourceLocation.tryParse(filter.substring(1));
+                Identifier id = Identifier.tryParse(filter.substring(1));
                 if (id == null) {
                     throw new LuaException("argument #1 is an invalid tag ID");
                 }
                 TagKey<EntityType<?>> tag = TagKey.create(Registries.ENTITY_TYPE, id);
-                tester = (e) -> e.getType().is(tag);
+                tester = (e) -> e.is(tag);
             } else {
-                ResourceLocation id = ResourceLocation.tryParse(filter);
+                Identifier id = Identifier.tryParse(filter);
                 if (id == null) {
                     throw new LuaException("argument #1 is an invalid entity type");
                 }
-                EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.get(id);
+                EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.getValue(id);
                 tester = entityType == null ? null : (e) -> e.getType() == entityType;
             }
         }
@@ -330,7 +331,7 @@ public final class SmartGlassesAPI implements ILuaAPI {
 
         ItemStack collecting = chestItemHandler.getStackInSlot(index);
         int initCount = collecting.getCount();
-        needs = Math.min(needs, collecting.getMaxStackSize() - initCount);
+        needs = Math.min(needs, (collecting.isEmpty() ? Item.ABSOLUTE_MAX_STACK_SIZE : collecting.getMaxStackSize()) - initCount);
         if (needs <= 0) {
             return MethodResult.of(0);
         }
@@ -352,7 +353,10 @@ public final class SmartGlassesAPI implements ILuaAPI {
                     }
                 }
                 ItemStack pickingStackCopy = pickingStack.copy();
-                int transferring = Math.min(pickingStack.getCount(), needs);
+                int transferring = Math.min(Math.min(pickingStack.getCount(), needs), pickingStack.getMaxStackSize() - collecting.getCount());
+                if (transferring <= 0) {
+                    break;
+                }
                 needs -= transferring;
                 if (collecting.isEmpty()) {
                     collecting = pickingStack.copyWithCount(transferring);
@@ -377,7 +381,10 @@ public final class SmartGlassesAPI implements ILuaAPI {
                 if (!collecting.isEmpty() && !ItemStack.isSameItemSameComponents(collecting, pickingStack)) {
                     continue;
                 }
-                int transferring = Math.min(pickingStack.getCount(), needs);
+                int transferring = Math.min(Math.min(pickingStack.getCount(), needs), pickingStack.getMaxStackSize() - collecting.getCount());
+                if (transferring <= 0) {
+                    break;
+                }
                 needs -= transferring;
                 if (collecting.isEmpty()) {
                     collecting = pickingStack.copyWithCount(transferring);
@@ -475,7 +482,7 @@ public final class SmartGlassesAPI implements ILuaAPI {
             APFakePlayer.wrapActionWithShiftKey(
                 sneak,
                 (player) -> {
-                    ServerLevel level = player.serverLevel();
+                    ServerLevel level = player.level();
                     ItemStack tool = player.getMainHandItem();
                     if (tool.isEmpty()) {
                         return MethodResult.of(null, "TOOL_REQUIRED");
@@ -499,7 +506,7 @@ public final class SmartGlassesAPI implements ILuaAPI {
                     if (destroySpeed < 0) {
                         return MethodResult.of(null, "UNBREAKABLE_BLOCK");
                     }
-                    if (state.requiresCorrectToolForDrops() && !tool.isCorrectToolForDrops(state) || !tool.getItem().canAttackBlock(state, level, target, targetPlayer)) {
+                    if (state.requiresCorrectToolForDrops() && !tool.isCorrectToolForDrops(state) || !tool.getItem().canDestroyBlock(tool, state, level, target, targetPlayer)) {
                         return MethodResult.of(null, "INCORRECT_TOOL");
                     }
 
@@ -552,7 +559,7 @@ public final class SmartGlassesAPI implements ILuaAPI {
                 sneak,
                 (player) -> {
                     InteractionResult result = player.use(APFakePlayer.RayCastContext.BOTH);
-                    return MethodResult.of(result.consumesAction(), result.name());
+                    return MethodResult.of(result.consumesAction(), LuaConverter.interactionResultToLua(result));
                 }
             )
         );

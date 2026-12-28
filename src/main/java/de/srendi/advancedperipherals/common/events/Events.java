@@ -1,5 +1,14 @@
 package de.srendi.advancedperipherals.common.events;
 
+import de.srendi.advancedperipherals.common.setup.APItems;
+import de.srendi.advancedperipherals.common.setup.APVillagers;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import de.srendi.advancedperipherals.common.items.SmartGlassesItem;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.ServerChatEvent;
@@ -169,6 +178,32 @@ public class Events {
 
     public static long getLastPlayerMessageID() {
         return playerMessageQueue.getLastID();
+    }
+
+    @SubscribeEvent
+    public static void onVillagerDrop(LivingDropsEvent event) {
+        if (event.getEntity() instanceof Villager villager
+            && villager.getVillagerData().profession().value() == APVillagers.COMPUTER_SCIENTIST.get()
+            && villager.getRandom().nextDouble() < 0.01) {
+            event.getDrops().add(new ItemEntity(villager.level(), villager.getX(), villager.getEyeY(), villager.getZ(), new ItemStack(APItems.SMART_GLASSES.get())));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
+        if (event.getSlot() != EquipmentSlot.HEAD) {
+            return;
+        }
+        ItemStack stack = event.getFrom();
+        ItemStack newStack = event.getTo();
+        if (stack.getItem() instanceof SmartGlassesItem glassesItem) {
+            if (newStack.getItem() == glassesItem && SmartGlassesItem.getComputerID(stack) == SmartGlassesItem.getComputerID(newStack)) {
+                return;
+            }
+            if (event.getEntity().level() instanceof ServerLevel serverLevel) {
+                glassesItem.onUnequip(stack, serverLevel, event.getEntity());
+            }
+        }
     }
 
     private static boolean getAndSetPlayedBefore(Player player) {

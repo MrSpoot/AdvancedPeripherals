@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "A": "advancedperipherals:peripheral_casing",
+    "B": "#minecraft:buttons",
+    "G": "#c:ingots/gold"
+  },
+  "pattern": [
+    "BBB",
+    "BGB",
+    "BAB"
+  ],
+  "result": {
+    "id": "advancedperipherals:keyboard"
+  }
+}

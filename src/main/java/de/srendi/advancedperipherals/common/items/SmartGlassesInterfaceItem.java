@@ -9,30 +9,29 @@ import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesMenuProvide
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 public class SmartGlassesInterfaceItem extends BaseItem {
-    public SmartGlassesInterfaceItem() {
-        super(new Properties().stacksTo(1));
+    public SmartGlassesInterfaceItem(Properties properties) {
+        super(properties.stacksTo(1));
     }
 
     @Override
     @NotNull
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack handItemStack = player.getItemInHand(hand);
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (!(level instanceof ServerLevel serverLevel)) {
-            return InteractionResultHolder.success(handItemStack);
+            return InteractionResult.SUCCESS;
         }
 
         final ItemStack glasses = SmartGlassesItem.getEquipped(player);
 
         if (!(glasses.getItem() instanceof SmartGlassesItem glassesItem)) {
-            player.displayClientMessage(Component.translatable(APTranslations.SMART_GLASSES_NOT_WEARING), true);
-            return InteractionResultHolder.fail(handItemStack);
+            player.sendOverlayMessage(Component.translatable(APTranslations.SMART_GLASSES_NOT_WEARING));
+            return InteractionResult.FAIL;
         }
 
         SmartGlassesComputer computer = glassesItem.getOrCreateComputer(serverLevel, player, glasses);
@@ -46,7 +45,7 @@ public class SmartGlassesInterfaceItem extends BaseItem {
             new ComputerContainerData(computer, glasses)::toBytes
         );
 
-        return InteractionResultHolder.consume(handItemStack);
+        return InteractionResult.CONSUME;
     }
 
     @Override

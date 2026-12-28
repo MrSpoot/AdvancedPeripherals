@@ -35,6 +35,29 @@ public final class APTranslations {
         return "tooltip." + AdvancedPeripherals.MOD_ID + "." + key;
     }
 
+    @DefaultTranslation("&7Bound to &b%s&7.")
+    public static final String TOOLTIP_KEYBOARD_BOUND = tooltipItem(APItems.KEYBOARD.getId(), "bound");
+    @DefaultTranslation("Bounded the keyboard to %s")
+    public static final String KEYBOARD_BOUND = text(APItems.KEYBOARD.getId(), "bound");
+    @DefaultTranslation("Target computer is not initialized")
+    public static final String KEYBOARD_BOUND_COMPUTER_UNINIT = text(APItems.KEYBOARD.getId(), "bound.computer_uninit");
+    @DefaultTranslation("Cleared the keyboard")
+    public static final String KEYBOARD_CLEAR = text(APItems.KEYBOARD.getId(), "clear");
+    @DefaultTranslation("Press ESC to close the Keyboard Screen")
+    public static final String KEYBOARD_CLOSE = text(APItems.KEYBOARD.getId(), "close");
+    @DefaultTranslation("Target computer not found")
+    public static final String KEYBOARD_COMPUTER_NOT_FOUND = text(APItems.KEYBOARD.getId(), "computer_not_found");
+    @DefaultTranslation("Target computer is unusable")
+    public static final String KEYBOARD_COMPUTER_UNUSABLE = text(APItems.KEYBOARD.getId(), "computer_unusable");
+    @DefaultTranslation("The keyboard it not bound")
+    public static final String KEYBOARD_NOT_BOUND = text(APItems.KEYBOARD.getId(), "not_bound");
+    @DefaultTranslation("Modules")
+    public static final String SMART_GLASSES_MODULES = text(APItems.SMART_GLASSES.getId(), "modules");
+    @DefaultTranslation("Player is not wearing Smart Glasses")
+    public static final String SMART_GLASSES_NOT_WEARING = text(APItems.SMART_GLASSES.getId(), "not_wearing");
+    @DefaultTranslation("Peripherals")
+    public static final String SMART_GLASSES_PERIPHERALS = text(APItems.SMART_GLASSES.getId(), "peripherals");
+
     private static String tooltipItem(Identifier key, String suffix) {
         return tooltip("item.", key, suffix);
     }

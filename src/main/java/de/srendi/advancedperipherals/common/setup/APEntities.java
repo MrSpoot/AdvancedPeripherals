@@ -1,5 +1,6 @@
 package de.srendi.advancedperipherals.common.setup;
 
+import de.srendi.advancedperipherals.common.entity.SmartChestHand;
 import net.minecraft.core.registries.Registries;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
 import net.minecraft.resources.ResourceKey;
@@ -33,6 +34,16 @@ public class APEntities {
             .updateInterval(1)
             .fireImmune()
             .build(ResourceKey.create(Registries.ENTITY_TYPE, AdvancedPeripherals.getRL("turtle_seat"))));
+    public static final DeferredHolder<EntityType<?>, EntityType<SmartChestHand>> SMART_CHEST_HAND = APRegistration.ENTITIES.register("smart_chest_hand",
+        () -> EntityType.Builder.<SmartChestHand>of(SmartChestHand::new, MobCategory.MISC)
+            .noSave()
+            .noSummon()
+            .sized(0.4f, 0.4f)
+            .clientTrackingRange(32)
+            .updateInterval(2)
+            .fireImmune()
+            .build(ResourceKey.create(Registries.ENTITY_TYPE, AdvancedPeripherals.getRL("smart_chest_hand"))));
+
     public static void register() {
 
     }
@@ -41,5 +52,6 @@ public class APEntities {
     public static void livingRender(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(TURTLE_ENDER_PEARL.get(), TurtleEnderPearl.Renderer::new);
         event.registerEntityRenderer(TURTLE_SEAT.get(), TurtleSeatEntity.Renderer::new);
+        event.registerEntityRenderer(SMART_CHEST_HAND.get(), SmartChestHand.Renderer::new);
     }
 }

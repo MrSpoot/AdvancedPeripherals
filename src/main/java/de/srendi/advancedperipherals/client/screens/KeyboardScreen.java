@@ -19,13 +19,15 @@ import de.srendi.advancedperipherals.common.network.toserver.KeyboardMouseMovePa
 import de.srendi.advancedperipherals.common.network.toserver.KeyboardMouseScrollPacket;
 import de.srendi.advancedperipherals.common.setup.APTranslations;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.ScrollWheelHandler;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.neoforge.network.PacketDistributor;
-import org.lwjgl.glfw.GLFW;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
  * A simple screen but without any rendering calls. Used to unlock the mouse so we can freely write stuff
@@ -62,14 +64,12 @@ public class KeyboardScreen extends Screen implements MenuAccess<KeyboardContain
     }
 
     @Override
-    public void renderBackground(GuiGraphics gui, int x, int y, float partialTicks) {
+    public void extractBackground(GuiGraphicsExtractor gui, int x, int y, float partialTicks) {
     }
 
     @Override
-    public void render(GuiGraphics gui, int x, int y, float partialTicks) {
-        super.render(gui, x, y, partialTicks);
-
-        int screenWidth = gui.minecraft.getWindow().getGuiScaledWidth();
+    public void extractRenderState(GuiGraphicsExtractor gui, int x, int y, float partialTicks) {
+        super.extractRenderState(gui, x, y, partialTicks);
 
         // float scale = 2f;
         // // Make the text a bit smaller on small screens
@@ -79,7 +79,7 @@ public class KeyboardScreen extends Screen implements MenuAccess<KeyboardContain
         // poseStack.scale(scale, scale, 1);
 
         Component text = Component.translatable(APTranslations.KEYBOARD_CLOSE);
-        gui.drawCenteredString(gui.minecraft.font, text, screenWidth / 2, 1, 0xFFFFFF);
+        gui.centeredText(this.font, text, gui.guiWidth() / 2, 1, 0xFFFFFFFF);
     }
 
     @Override
@@ -131,7 +131,7 @@ public class KeyboardScreen extends Screen implements MenuAccess<KeyboardContain
             synchronized (this.lastPosLock) {
                 double dx = x - this.lastX;
                 double dy = y - this.lastY;
-                PacketDistributor.sendToServer(new KeyboardMouseMovePacket(dx, dy));
+                ClientPacketDistributor.sendToServer(new KeyboardMouseMovePacket(dx, dy));
                 this.lastX = x;
                 this.lastY = y;
             }
@@ -139,20 +139,20 @@ public class KeyboardScreen extends Screen implements MenuAccess<KeyboardContain
     }
 
     @Override
-    public boolean mouseClicked(double x, double y, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (this.mouseState != MouseState.CAPTURE) {
             return false;
         }
-        PacketDistributor.sendToServer(new KeyboardMouseClickPacket(button + 1, false));
+        ClientPacketDistributor.sendToServer(new KeyboardMouseClickPacket(event.button() + 1, false));
         return true;
     }
 
     @Override
-    public boolean mouseReleased(double x, double y, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
         if (this.mouseState != MouseState.CAPTURE) {
             return false;
         }
-        PacketDistributor.sendToServer(new KeyboardMouseClickPacket(button + 1, true));
+        ClientPacketDistributor.sendToServer(new KeyboardMouseClickPacket(event.button() + 1, true));
         return true;
     }
 
@@ -172,19 +172,20 @@ public class KeyboardScreen extends Screen implements MenuAccess<KeyboardContain
                 }
                 this.lastScrollX -= scrolledX;
                 this.lastScrollY -= scrolledY;
-                PacketDistributor.sendToServer(new KeyboardMouseScrollPacket(scrolledX, scrolledY));
+                ClientPacketDistributor.sendToServer(new KeyboardMouseScrollPacket(scrolledX, scrolledY));
             });
         } else {
             this.lastScrollX -= scrolledX;
             this.lastScrollY -= scrolledY;
-            this.minecraft.player.getInventory().swapPaint(scrolledY == 0 ? -scrolledX : scrolledY);
+            Inventory inventory = this.minecraft.player.getInventory();
+            inventory.setSelectedSlot(ScrollWheelHandler.getNextScrollWheelSelection(scrolledY == 0 ? -scrolledX : scrolledY, inventory.getSelectedSlot(), Inventory.getSelectionSize()));
         }
         return true;
     }
 
     @Override
-    public final boolean keyPressed(int key, int scancode, int modifiers) {
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
+    public final boolean keyPressed(KeyEvent event) {
+        if (event.isEscape()) {
             if (this.minecraft.player != null) {
                 this.minecraft.player.closeContainer();
             } else {
@@ -192,7 +193,7 @@ public class KeyboardScreen extends Screen implements MenuAccess<KeyboardContain
             }
             return true;
         }
-        return super.keyPressed(key, scancode, modifiers);
+        return super.keyPressed(event);
     }
 
     public boolean isCapturingMouse() {
@@ -228,7 +229,7 @@ public class KeyboardScreen extends Screen implements MenuAccess<KeyboardContain
         synchronized (this.lastPosLock) {
             this.lastX = window.getScreenWidth() / 2.0;
             this.lastY = window.getScreenHeight() / 2.0;
-            InputConstants.grabOrReleaseMouse(window.getWindow(), InputConstants.CURSOR_DISABLED, this.lastX, this.lastY);
+            InputConstants.grabOrReleaseMouse(window, InputConstants.CURSOR_DISABLED, this.lastX, this.lastY);
         }
         this.mouseState = MouseState.CAPTURE;
     }
@@ -245,7 +246,7 @@ public class KeyboardScreen extends Screen implements MenuAccess<KeyboardContain
         synchronized (this.lastPosLock) {
             this.lastX = window.getScreenWidth() / 2.0;
             this.lastY = window.getScreenHeight() / 2.0;
-            InputConstants.grabOrReleaseMouse(window.getWindow(), InputConstants.CURSOR_NORMAL, this.lastX, this.lastY);
+            InputConstants.grabOrReleaseMouse(window, InputConstants.CURSOR_NORMAL, this.lastX, this.lastY);
         }
         this.mouseState = MouseState.RELEASED;
     }

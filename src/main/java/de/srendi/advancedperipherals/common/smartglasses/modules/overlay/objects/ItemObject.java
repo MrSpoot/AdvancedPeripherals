@@ -10,7 +10,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.NotNull;
 
@@ -37,7 +37,7 @@ public class ItemObject extends RenderableObject {
 
     @LuaFunction
     public final String getItem() {
-        return this.item == null ? null : this.item.unwrapKey().get().location().toString();
+        return this.item == null ? null : this.item.unwrapKey().get().identifier().toString();
     }
 
     @LuaFunction
@@ -46,8 +46,8 @@ public class ItemObject extends RenderableObject {
         if (item0 == null) {
             this.item = null;
         } else {
-            ResourceLocation name = ResourceLocation.tryParse(item0);
-            this.item = BuiltInRegistries.ITEM.getHolder(name).orElse(null);
+            Identifier name = Identifier.tryParse(item0);
+            this.item = BuiltInRegistries.ITEM.get(name).orElse(null);
         }
         this.markAndTryUpdate("item");
     }

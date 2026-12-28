@@ -1,5 +1,18 @@
 package de.srendi.advancedperipherals.common.network;
 
+import de.srendi.advancedperipherals.common.network.toclient.KeyboardMouseCapturePacket;
+import de.srendi.advancedperipherals.common.network.toclient.RenderableObjectAddPacket;
+import de.srendi.advancedperipherals.common.network.toclient.RenderableObjectBulkAddPacket;
+import de.srendi.advancedperipherals.common.network.toclient.RenderableObjectBulkSyncPacket;
+import de.srendi.advancedperipherals.common.network.toclient.RenderableObjectClearPacket;
+import de.srendi.advancedperipherals.common.network.toclient.RenderableObjectDeletePacket;
+import de.srendi.advancedperipherals.common.network.toclient.RenderableObjectSyncPacket;
+import de.srendi.advancedperipherals.common.network.toserver.GlassesHotkeyPacket;
+import de.srendi.advancedperipherals.common.network.toserver.KeyboardMouseClickPacket;
+import de.srendi.advancedperipherals.common.network.toserver.KeyboardMouseMovePacket;
+import de.srendi.advancedperipherals.common.network.toserver.KeyboardMouseScrollPacket;
+import de.srendi.advancedperipherals.common.network.toserver.OverlayModuleClientInfoPacket;
+import de.srendi.advancedperipherals.common.network.toserver.PlayerInteractionPacket;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
@@ -27,6 +40,19 @@ public class APNetworking {
 
         registrar.playToServer(RetrieveUsernamePacket.TYPE, makeReader(RetrieveUsernamePacket::new), RetrieveUsernamePacket::handle);
         registrar.playToServer(SaddleTurtleControlPacket.TYPE, makeReader(SaddleTurtleControlPacket::new), SaddleTurtleControlPacket::handle);
+        registrar.playToClient(KeyboardMouseCapturePacket.TYPE, makeReader(KeyboardMouseCapturePacket::new), KeyboardMouseCapturePacket::handle);
+        registrar.playToClient(RenderableObjectAddPacket.TYPE, makeReader(RenderableObjectAddPacket::new), RenderableObjectAddPacket::handle);
+        registrar.playToClient(RenderableObjectBulkAddPacket.TYPE, makeReader(RenderableObjectBulkAddPacket::new), RenderableObjectBulkAddPacket::handle);
+        registrar.playToClient(RenderableObjectBulkSyncPacket.TYPE, makeReader(RenderableObjectBulkSyncPacket::new), RenderableObjectBulkSyncPacket::handle);
+        registrar.playToClient(RenderableObjectClearPacket.TYPE, makeReader(RenderableObjectClearPacket::new), RenderableObjectClearPacket::handle);
+        registrar.playToClient(RenderableObjectDeletePacket.TYPE, makeReader(RenderableObjectDeletePacket::new), RenderableObjectDeletePacket::handle);
+        registrar.playToClient(RenderableObjectSyncPacket.TYPE, makeReader(RenderableObjectSyncPacket::new), RenderableObjectSyncPacket::handle);
+        registrar.playToServer(GlassesHotkeyPacket.TYPE, makeReader(GlassesHotkeyPacket::new), GlassesHotkeyPacket::handle);
+        registrar.playToServer(KeyboardMouseClickPacket.TYPE, makeReader(KeyboardMouseClickPacket::new), KeyboardMouseClickPacket::handle);
+        registrar.playToServer(KeyboardMouseMovePacket.TYPE, makeReader(KeyboardMouseMovePacket::new), KeyboardMouseMovePacket::handle);
+        registrar.playToServer(KeyboardMouseScrollPacket.TYPE, makeReader(KeyboardMouseScrollPacket::new), KeyboardMouseScrollPacket::handle);
+        registrar.playToServer(OverlayModuleClientInfoPacket.TYPE, makeReader(OverlayModuleClientInfoPacket::new), OverlayModuleClientInfoPacket::handle);
+        registrar.playToServer(PlayerInteractionPacket.TYPE, makeReader(PlayerInteractionPacket::new), PlayerInteractionPacket::handle);
     }
 
     private static <T extends IAPPacket> StreamCodec<RegistryFriendlyByteBuf, T> makeReader(StreamDecoder<RegistryFriendlyByteBuf, T> reader) {

@@ -1,6 +1,5 @@
 package de.srendi.advancedperipherals.common.items;
 
-import java.util.Optional;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
 
@@ -19,10 +18,8 @@ import dan200.computercraft.shared.util.DataComponentUtil;
 import dan200.computercraft.shared.util.IDAssigner;
 import dan200.computercraft.shared.util.NonNegativeId;
 import dan200.computercraft.shared.util.StorageCapacity;
-import de.srendi.advancedperipherals.common.addons.APAddon;
-import de.srendi.advancedperipherals.common.addons.curios.SmartGlassesCurio;
 import de.srendi.advancedperipherals.common.component.ItemStackStorage;
-import de.srendi.advancedperipherals.common.items.base.BaseArmorItem;
+import de.srendi.advancedperipherals.common.items.base.BaseItem;
 import de.srendi.advancedperipherals.common.setup.APDataComponents;
 import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesComputer;
 import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesItemHandler;
@@ -32,76 +29,57 @@ import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesSlot;
 import de.srendi.advancedperipherals.common.smartglasses.modules.IModule;
 import de.srendi.advancedperipherals.common.smartglasses.modules.IModuleItem;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import de.srendi.advancedperipherals.common.util.inventory.ItemStorageResourceHandler;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.SlotResult;
-import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 
-public class SmartGlassesItem extends BaseArmorItem {
-    public SmartGlassesItem(Holder<ArmorMaterial> material, Properties properties) {
-        super(material, ArmorItem.Type.HELMET, properties);
+public class SmartGlassesItem extends BaseItem {
+    // Not Properties#humanoidArmor, the glasses must not have a durability. They would break together with their computer
+    public SmartGlassesItem(ArmorMaterial material, Properties properties) {
+        super(properties
+            .stacksTo(1)
+            .attributes(material.createAttributes(ArmorType.HELMET))
+            .enchantable(material.enchantmentValue())
+            .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD).setEquipSound(material.equipSound()).setAsset(material.assetId()).build()));
     }
 
-    public IItemHandler createItemHandlerCap(ItemStack stack) {
+    @Nullable
+    public static ResourceHandler<ItemResource> createItemHandlerCap(ItemAccess access) {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) {
             return null;
         }
-        SmartGlassesComputer computer = getServerComputer(server, stack);
-        if (computer == null) {
-            return null;
-        }
-        return new SmartGlassesItemHandler(stack, computer);
-    }
-
-    public Object createCurioCap(ItemStack stack) {
-        return new SmartGlassesCurio(this, stack);
+        return new ItemStorageResourceHandler(access, SmartGlassesSlot.SLOTS, 1,
+            (items, slot, stack) -> SmartGlassesItemHandler.isItemValid(server.registryAccess(), items, slot, stack));
     }
 
     @Override
     public boolean isEnabled() {
         return true;
-    }
-
-    @Override
-    public boolean canEquip(ItemStack stack, EquipmentSlot armorType, LivingEntity entity) {
-        if (!super.canEquip(stack, armorType, entity)) {
-            return false;
-        }
-        if (!getEquippedCurios(entity).isEmpty()) {
-            return false;
-        }
-        return true;
-    }
-
-    @Override
-    public InteractionResultHolder<ItemStack> swapWithEquipmentSlot(Item item, Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (!item.canEquip(stack, EquipmentSlot.HEAD, player)) {
-            return InteractionResultHolder.pass(stack);
-        }
-        return super.swapWithEquipmentSlot(item, level, player, hand);
     }
 
     private boolean postInventoryTick(ItemStack stack, ServerLevel level, Entity entity, SmartGlassesComputer computer) {
@@ -113,7 +91,7 @@ public class SmartGlassesItem extends BaseArmorItem {
         int id = computer.getID();
         if (id != getComputerID(stack)) {
             changed = true;
-            stack.set(ModRegistry.DataComponents.COMPUTER_ID.get(), NonNegativeId.of(id));
+            stack.set(ModRegistry.DataComponents.COMPUTER_ID.get(), new NonNegativeId.Computer(id));
         }
 
         // Sync label
@@ -143,28 +121,28 @@ public class SmartGlassesItem extends BaseArmorItem {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotNum, boolean selected) {
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
         if (!(entity instanceof LivingEntity livingEntity)) {
             return;
         }
-        SmartGlassesComputer computer = null;
-        if (level instanceof ServerLevel serverLevel) {
-            computer = getOrCreateComputer(serverLevel, livingEntity, stack);
-            computer.keepAlive();
+        SmartGlassesComputer computer = getOrCreateComputer(level, livingEntity, stack);
+        computer.keepAlive();
 
-            for (ComputerSide side : SmartGlassesSlot.UPGRADE_SIDES) {
-                SmartGlassesSideAccess access = computer.getSmartGlassesUpgradeAccess(side);
-                UpgradeData<IPocketUpgrade> upgrade = access.getUpgrade();
-                if (upgrade != null) {
-                    upgrade.upgrade().update(access, computer.getPeripheral(side));
-                }
+        for (ComputerSide side : SmartGlassesSlot.UPGRADE_SIDES) {
+            SmartGlassesSideAccess access = computer.getSmartGlassesUpgradeAccess(side);
+            UpgradeData<IPocketUpgrade> upgrade = access.getUpgrade();
+            if (upgrade != null) {
+                upgrade.upgrade().update(access, computer.getPeripheral(side));
             }
         }
-        if (livingEntity.getItemBySlot(EquipmentSlot.HEAD) == stack) {
+        if (slot == EquipmentSlot.HEAD) {
             this.onEquippedTick(stack, level, livingEntity);
         }
     }
 
+    /**
+     * Runs on both client and server side
+     */
     public void onEquippedTick(ItemStack stack, Level level, LivingEntity entity) {
         SmartGlassesComputer computer = level instanceof ServerLevel serverLevel
             ? getOrCreateComputer(serverLevel, entity, stack)
@@ -226,14 +204,14 @@ public class SmartGlassesItem extends BaseArmorItem {
 
     @Override
     @NotNull
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (!player.isSecondaryUseActive()) {
             return super.use(level, player, hand);
         }
 
         ItemStack glasses = player.getItemInHand(hand);
         if (!(level instanceof ServerLevel serverLevel)) {
-            return InteractionResultHolder.success(glasses);
+            return InteractionResult.SUCCESS;
         }
 
         SmartGlassesComputer computer = getOrCreateComputer(serverLevel, player, glasses);
@@ -246,7 +224,7 @@ public class SmartGlassesItem extends BaseArmorItem {
             new SmartGlassesMenuProvider(computer, glasses, itemHandler),
             new ComputerContainerData(computer, glasses)::toBytes
         );
-        return InteractionResultHolder.consume(glasses);
+        return InteractionResult.CONSUME;
     }
 
     public SmartGlassesComputer getOrCreateComputer(ServerLevel level, Entity entity, ItemStack stack) {
@@ -258,7 +236,7 @@ public class SmartGlassesItem extends BaseArmorItem {
 
         int computerID = getComputerID(stack);
         if (computerID < 0) {
-            computerID = NonNegativeId.getOrCreate(level.getServer(), stack, ModRegistry.DataComponents.COMPUTER_ID.get(), IDAssigner.COMPUTER);
+            computerID = NonNegativeId.getOrCreate(level.getServer(), stack, ModRegistry.DataComponents.COMPUTER_ID.get(), NonNegativeId.Computer::new, IDAssigner.COMPUTER);
         }
 
         SmartGlassesComputer newComputer = SmartGlassesComputer.create(
@@ -305,48 +283,16 @@ public class SmartGlassesItem extends BaseArmorItem {
 
     public static ItemStack getEquipped(final LivingEntity entity) {
         final ItemStack glasses = entity.getItemBySlot(EquipmentSlot.HEAD);
-        if (glasses.getItem() instanceof SmartGlassesItem) {
-            return glasses;
-        }
-        if (APAddon.CURIOS.isLoaded()) {
-            return getEquippedCurios(entity);
-        }
-        return ItemStack.EMPTY;
-    }
-
-    public static ItemStack getEquippedCurios(final LivingEntity entity) {
-        if (!APAddon.CURIOS.isLoaded()) {
-            return ItemStack.EMPTY;
-        }
-        final ICuriosItemHandler curiosInv = CuriosApi.getCuriosInventory(entity).orElse(null);
-        if (curiosInv == null) {
-            return ItemStack.EMPTY;
-        }
-        final SlotResult glassesSlot = curiosInv.findFirstCurio((stack) -> stack.getItem() instanceof SmartGlassesItem).orElse(null);
-        if (glassesSlot == null) {
-            return ItemStack.EMPTY;
-        }
-        return glassesSlot.stack();
+        return glasses.getItem() instanceof SmartGlassesItem ? glasses : ItemStack.EMPTY;
     }
 
     public static boolean containsGlassesStack(final Player player, final Predicate<ItemStack> tester) {
-        if (player.getInventory().contains(tester)) {
-            return true;
-        }
-        return APAddon.CURIOS.isLoaded() && containsGlassesStackCurios(player, tester);
+        return player.getInventory().contains(tester);
     }
 
-    private static boolean containsGlassesStackCurios(final Player player, final Predicate<ItemStack> tester) {
-        final ICuriosItemHandler curiosInv = CuriosApi.getCuriosInventory(player).orElse(null);
-        if (curiosInv == null) {
-            return false;
-        }
-        return curiosInv.findFirstCurio(tester).isPresent();
-    }
-
-    public static <T> T getModuleData(final ItemStack stack, final ResourceLocation moduleID, final DataComponentType<? extends T> component, final T defaultValue) {
+    public static <T> T getModuleData(final ItemStack stack, final Identifier moduleID, final DataComponentType<? extends T> component, final T defaultValue) {
         DataComponentPatch moduleDatas = stack.getOrDefault(APDataComponents.MODULE_DATAS.get(), DataComponentPatch.EMPTY);
-        Optional<T> value = (Optional<T>) moduleDatas.get(component);
+        T value = moduleDatas.get(DataComponentMap.EMPTY, component);
         if (value == null) {
             return defaultValue;
         }
@@ -354,7 +300,7 @@ public class SmartGlassesItem extends BaseArmorItem {
         for (int slot = 0; slot < SmartGlassesSlot.MODULE_SLOTS; slot++) {
             ItemStack moduleStack = items.get(slot + SmartGlassesSlot.MODULE_SLOT_OFFSET);
             if (moduleStack.getItem() instanceof IModuleItem moduleItem && moduleItem.moduleId().equals(moduleID)) {
-                return value.orElse(defaultValue);
+                return value;
             }
         }
         return defaultValue;

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "advancedperipherals:peripheral_casing",
+    "N": {
+      "neoforge:ingredient_type": "neoforge:components",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:night_vision"
+        }
+      },
+      "items": "minecraft:potion"
+    }
+  },
+  "pattern": [
+    "N",
+    "A"
+  ],
+  "result": {
+    "id": "advancedperipherals:nightvision_module"
+  }
+}

@@ -1,20 +1,31 @@
 package de.srendi.advancedperipherals.client.smartglasses.objects;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects.ItemObject;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.world.item.Item;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
-public class ItemRenderer extends Simple2DObjectRenderer<ItemObject> {
+public class ItemRenderer implements IObjectRenderer<ItemObject> {
+    private final ItemStackRenderState state = new ItemStackRenderState();
+
     @Override
-    protected void render(ItemObject object, GuiGraphics gui, DeltaTracker partialTick, boolean is3D) {
+    public void render(ItemObject object, PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, float partialTick, boolean is3D) {
         if (object.item == null) {
             return;
         }
-        Item renderItem = object.item.value();
-        gui.pose().scale(1, 1, 1f / 256);
-        gui.pose().translate(-8, -8, -150);
-        gui.renderFakeItem(new ItemStack(renderItem), 0, 0);
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.getItemModelResolver().updateForTopItem(this.state, new ItemStack(object.item), ItemDisplayContext.GUI, minecraft.level, null, 0);
+        poseStack.scale(16, is3D ? 16 : -16, 16f / 256);
+
+        bufferSource.endBatch();
+        FeatureRenderDispatcher features = minecraft.gameRenderer.getFeatureRenderDispatcher();
+        this.state.submit(poseStack, features.getSubmitNodeStorage(), LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+        features.renderAllFeatures();
     }
 }

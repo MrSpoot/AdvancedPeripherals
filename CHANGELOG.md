@@ -33,6 +33,9 @@ First release of the unofficial port, based on Advanced Peripherals 0.8.3a.
 - ME Bridge `getDrives` reporting wrong byte totals
 - Chunks of chunky turtles staying loaded forever when their forced chunk record was lost
 - Environment detector following the config option of another peripheral
+- Smart Glasses replacing an installed module when an item was inserted into its slot
+- Smart Glasses overlay `getGuiSize` returning 0 when the module was installed while wearing the glasses
+- Smart Chestplate `smartHandSuckItem` only picking up a single item with an empty hand
 
 ## [1.21.1-0.8.3a] - 2026-12-27
 - Update compatibility to CC: Tweaked 1.122.0.

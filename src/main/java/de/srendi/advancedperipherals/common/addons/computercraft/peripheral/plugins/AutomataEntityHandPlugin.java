@@ -58,7 +58,7 @@ public class AutomataEntityHandPlugin extends AutomataCorePlugin {
             if (automataCore.canActiveOverpower() && automataCore.afterOverpowerAction()) {
                 selectedTool.setDamageValue(previousDamageValue);
             }
-            return MethodResult.of(result.consumesAction(), result.toString());
+            return MethodResult.of(result.consumesAction(), LuaConverter.interactionResultToLua(result));
         });
     }
 

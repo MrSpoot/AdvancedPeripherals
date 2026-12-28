@@ -3,7 +3,6 @@ package de.srendi.advancedperipherals.common.smartglasses;
 import dan200.computercraft.api.pocket.IPocketAccess;
 import dan200.computercraft.api.pocket.IPocketUpgrade;
 import dan200.computercraft.api.upgrades.UpgradeData;
-import dan200.computercraft.api.upgrades.UpgradeHandle;
 import dan200.computercraft.core.computer.ComputerSide;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.server.level.ServerLevel;
@@ -77,11 +76,6 @@ public class SmartGlassesSideAccess implements IPocketAccess {
     @Override
     public void setUpgrade(@Nullable UpgradeData<IPocketUpgrade> upgrade) {
         this.computer.setUpgrade(this.side, upgrade);
-    }
-
-    @Override
-    public UpgradeHandle<IPocketUpgrade> getUpgradeHandle() {
-        return this.computer.getUpgradeHandle(this.side);
     }
 
     @Override

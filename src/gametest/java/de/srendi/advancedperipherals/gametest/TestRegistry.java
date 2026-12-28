@@ -1,5 +1,6 @@
 package de.srendi.advancedperipherals.gametest;
 
+import dan200.computercraft.api.lua.LuaException;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
@@ -61,8 +62,19 @@ public final class TestRegistry {
      * other mods send packets to every player near their blocks, which the fake connection of these players can't
      * take, so no other test may run while they exist.
      */
-    public static void addWithPlayers(String name, int maxTicks, Consumer<GameTestHelper> test) {
-        add(name, maxTicks, test, "players", EMPTY_STRUCTURE);
+    public static void addWithPlayers(String name, int maxTicks, LuaTest test) {
+        add(name, maxTicks, helper -> {
+            try {
+                test.run(helper);
+            } catch (LuaException e) {
+                throw helper.assertionException("unexpected Lua error: " + e.getMessage());
+            }
+        }, "players", EMPTY_STRUCTURE);
+    }
+
+    @FunctionalInterface
+    public interface LuaTest {
+        void run(GameTestHelper helper) throws LuaException;
     }
 
     private static void add(String name, int maxTicks, Consumer<GameTestHelper> test, String environment, Identifier structure) {

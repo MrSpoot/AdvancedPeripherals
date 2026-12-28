@@ -82,14 +82,14 @@ public class ModulePeripheralOwner extends BasePeripheralOwner {
     @Override
     @NotNull
     public Direction getFacing() {
-        return Direction.getNearest(this.getDirection());
+        return Direction.getApproximateNearest(this.getDirection());
     }
 
     @Override
     @NotNull
     public FrontAndTop getFrontAndTop() {
         Vec3 up = computer.getEntity().getUpVector(1.0f);
-        return FrontAndTop.fromFrontAndTop(getFacing(), Direction.getNearest(up));
+        return FrontAndTop.fromFrontAndTop(getFacing(), Direction.getApproximateNearest(up));
     }
 
     @Override

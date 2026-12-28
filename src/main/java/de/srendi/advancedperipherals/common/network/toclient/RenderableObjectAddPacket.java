@@ -26,7 +26,7 @@ public class RenderableObjectAddPacket implements IAPPacket {
     }
 
     public RenderableObjectAddPacket(RegistryFriendlyByteBuf buffer) {
-        Registry<OverlayObjectType<?>> registry = buffer.registryAccess().registryOrThrow(APRegistries.OVERLAY_OBJECTS);
+        Registry<OverlayObjectType<?>> registry = buffer.registryAccess().lookupOrThrow(APRegistries.OVERLAY_OBJECTS);
         this.player = buffer.readUUID();
         int typeId = buffer.readVarInt();
         this.object = registry.byIdOrThrow(typeId).createClient(this.player);
@@ -41,7 +41,7 @@ public class RenderableObjectAddPacket implements IAPPacket {
 
     @Override
     public void write(RegistryFriendlyByteBuf buffer) {
-        Registry<OverlayObjectType<?>> registry = buffer.registryAccess().registryOrThrow(APRegistries.OVERLAY_OBJECTS);
+        Registry<OverlayObjectType<?>> registry = buffer.registryAccess().lookupOrThrow(APRegistries.OVERLAY_OBJECTS);
         buffer.writeUUID(this.player);
         buffer.writeVarInt(registry.getIdOrThrow(this.object.getType()));
         object.encode(buffer);

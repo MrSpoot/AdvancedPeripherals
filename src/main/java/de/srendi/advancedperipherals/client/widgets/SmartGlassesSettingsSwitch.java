@@ -5,16 +5,19 @@ import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.client.screens.SmartGlassesScreen;
 import de.srendi.advancedperipherals.common.smartglasses.SlotType;
 import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesSlot;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.Slot;
 import org.jetbrains.annotations.NotNull;
 
 public class SmartGlassesSettingsSwitch extends AbstractWidget {
 
-    private static final ResourceLocation BACKGROUND = AdvancedPeripherals.getRL("textures/gui/smart_glasses_gui.png");
+    private static final Identifier BACKGROUND = AdvancedPeripherals.getRL("textures/gui/smart_glasses_gui.png");
 
     private final SmartGlassesScreen screen;
     private final SlotType type;
@@ -25,19 +28,20 @@ public class SmartGlassesSettingsSwitch extends AbstractWidget {
         this.screen = screen;
         this.type = type;
         this.isEnabled = type == SlotType.defaultType();
+        this.setTooltip(Tooltip.create(type.getName()));
     }
 
     @Override
-    public void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void extractWidgetRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         if (isEnabled) {
-            graphics.blit(BACKGROUND, this.getX() - 3, this.getY(), 45, 217, 24, 22);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, this.getX() - 3, this.getY(), 45, 217, 24, 22, 256, 256);
         } else {
-            graphics.blit(BACKGROUND, this.getX(), this.getY(), 23, 217, 21, 22);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, this.getX(), this.getY(), 23, 217, 21, 22, 256, 256);
         }
     }
 
     @Override
-    public void onClick(double mouseX, double mouseY) {
+    public void onClick(@NotNull MouseButtonEvent event, boolean doubleClick) {
         if (this.isEnabled) {
             return;
         }
@@ -53,12 +57,6 @@ public class SmartGlassesSettingsSwitch extends AbstractWidget {
         });
         screen.setCurrentType(this.type);
         this.isEnabled = true;
-    }
-
-    public void renderTooltip(GuiGraphics gui, int x, int y) {
-        if (screen != null && isMouseOver(x, y)) {
-            gui.renderTooltip(gui.minecraft.font, type.getName(), x, y);
-        }
     }
 
     @Override

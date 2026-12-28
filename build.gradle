@@ -101,38 +101,6 @@ sourceSets.main.java {
 
 }
 
-// TODO(26.1): the smart glasses, chestplate, overlays and keyboard are not ported yet
-sourceSets.main.java {
-    exclude 'de/srendi/advancedperipherals/client/smartglasses/**'
-    exclude 'de/srendi/advancedperipherals/client/screens/KeyboardScreen.java'
-    exclude 'de/srendi/advancedperipherals/client/screens/SmartGlassesScreen.java'
-    exclude 'de/srendi/advancedperipherals/client/widgets/**'
-    exclude 'de/srendi/advancedperipherals/client/APRenderTypes.java'
-    exclude 'de/srendi/advancedperipherals/client/RenderUtil.java'
-    exclude 'de/srendi/advancedperipherals/common/smartglasses/**'
-    exclude 'de/srendi/advancedperipherals/common/util/fakelevel/**'
-    exclude 'de/srendi/advancedperipherals/common/util/fakeplayer/SmartHandFakePlayerProvider.java'
-    exclude 'de/srendi/advancedperipherals/common/items/base/BaseArmorItem.java'
-    exclude 'de/srendi/advancedperipherals/common/smartchestplate/**'
-    exclude 'de/srendi/advancedperipherals/common/items/KeyboardItem.java'
-    exclude 'de/srendi/advancedperipherals/common/items/SmartChestplateItem.java'
-    exclude 'de/srendi/advancedperipherals/common/items/SmartGlassesInterfaceItem.java'
-    exclude 'de/srendi/advancedperipherals/common/items/SmartGlassesItem.java'
-    exclude 'de/srendi/advancedperipherals/common/entity/SmartChestHand.java'
-    exclude 'de/srendi/advancedperipherals/common/container/KeyboardContainer.java'
-    exclude 'de/srendi/advancedperipherals/common/container/SmartGlassesContainer.java'
-    exclude 'de/srendi/advancedperipherals/common/addons/computercraft/owner/SmartGlassesPeripheralOwner.java'
-    exclude 'de/srendi/advancedperipherals/common/setup/APOverlayObjects.java'
-    exclude 'de/srendi/advancedperipherals/common/setup/APRegistries.java'
-    exclude 'de/srendi/advancedperipherals/common/setup/APComputerComponents.java'
-    exclude 'de/srendi/advancedperipherals/common/network/toclient/KeyboardMouseCapturePacket.java'
-    exclude 'de/srendi/advancedperipherals/common/network/toclient/RenderableObject*.java'
-    exclude 'de/srendi/advancedperipherals/common/network/toserver/GlassesHotkeyPacket.java'
-    exclude 'de/srendi/advancedperipherals/common/network/toserver/KeyboardMouse*.java'
-    exclude 'de/srendi/advancedperipherals/common/network/toserver/OverlayModuleClientInfoPacket.java'
-    exclude 'de/srendi/advancedperipherals/common/network/toserver/PlayerInteractionPacket.java'
-}
-
 neoForge {
     // Specify the version of NeoForge to use.
     version = project.neo_version

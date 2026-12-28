@@ -1,5 +1,14 @@
 package de.srendi.advancedperipherals.common.setup;
 
+import dan200.computercraft.api.media.MediaCapability;
+import dan200.computercraft.shared.media.MountMedia;
+import de.srendi.advancedperipherals.common.items.SmartChestplateItem;
+import de.srendi.advancedperipherals.common.items.SmartGlassesItem;
+import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.OverlayObjectType;
+import net.minecraft.world.level.ItemLike;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.registries.NewRegistryEvent;
+import net.neoforged.neoforge.registries.RegistryBuilder;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import de.srendi.advancedperipherals.common.village.TradesEnabledCondition;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -38,6 +47,7 @@ public class APRegistration {
     public static final DeferredRegister<DataComponentType<?>> DATA_COMPONENT_TYPES = DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, AdvancedPeripherals.MOD_ID);
     public static final DeferredRegister<MapCodec<? extends LootItemCondition>> LOOT_CONDITION_TYPES = DeferredRegister.create(Registries.LOOT_CONDITION_TYPE, AdvancedPeripherals.MOD_ID);
     public static final DeferredRegister<MapCodec<? extends LootItemFunction>> LOOT_FUNCTION_TYPES = DeferredRegister.create(Registries.LOOT_FUNCTION_TYPE, AdvancedPeripherals.MOD_ID);
+    public static final DeferredRegister<OverlayObjectType<?>> OVERLAY_OBJECTS = DeferredRegister.create(APRegistries.OVERLAY_OBJECTS, AdvancedPeripherals.MOD_ID);
 
     static {
         LOOT_CONDITION_TYPES.register("trades_enabled", () -> TradesEnabledCondition.CODEC);
@@ -55,6 +65,7 @@ public class APRegistration {
         APCreativeTabs.register();
         APDataComponents.register();
         CCRegistration.register();
+        APOverlayObjects.register();
 
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
@@ -69,7 +80,9 @@ public class APRegistration {
         DATA_COMPONENT_TYPES.register(modEventBus);
         LOOT_CONDITION_TYPES.register(modEventBus);
         LOOT_FUNCTION_TYPES.register(modEventBus);
+        OVERLAY_OBJECTS.register(modEventBus);
 
+        modEventBus.addListener(APRegistration::registerRegistries);
         modEventBus.addListener(APRegistration::registerCapabilities);
         modEventBus.addListener(APRegistration::onCommonSetup);
     }
@@ -81,11 +94,19 @@ public class APRegistration {
         });
     }
 
+    private static void registerRegistries(NewRegistryEvent event) {
+        event.create(new RegistryBuilder<>(OVERLAY_OBJECTS.getRegistryKey()));
+    }
+
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         BLOCK_ENTITIES.getEntries().forEach((entry) -> {
             if (entry.get() instanceof BlockCapabilityProvider provider) {
                 provider.registerCapabilities(event);
             }
         });
+        ItemLike[] smartGlasses = {APItems.SMART_GLASSES.get(), APItems.SMART_GLASSES_NETHERITE.get()};
+        event.registerItem(MediaCapability.get(), (stack, ignored) -> MountMedia.COMPUTER, smartGlasses);
+        event.registerItem(Capabilities.Item.ITEM, (stack, access) -> SmartGlassesItem.createItemHandlerCap(access), smartGlasses);
+        event.registerItem(Capabilities.Item.ITEM, (stack, access) -> SmartChestplateItem.createItemHandlerCap(access), APItems.SMART_CHESTPLATE.get());
     }
 }

@@ -7,10 +7,10 @@ import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesSideAccess;
 import de.srendi.advancedperipherals.common.smartglasses.modules.IModuleItem;
 import de.srendi.advancedperipherals.common.util.KeybindUtil;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -19,13 +19,17 @@ import java.util.WeakHashMap;
 public class HotkeyModuleItem extends BaseItem implements IModuleItem<HotkeyModule> {
     private Map<LivingEntity, Integer> clientKeyPressDuration = new WeakHashMap<>(); // client-only
 
+    public HotkeyModuleItem(Properties properties) {
+        super(properties);
+    }
+
     @Override
     public boolean isEnabled() {
         return true;
     }
 
     @Override
-    public ResourceLocation moduleId() {
+    public Identifier moduleId() {
         return HotkeyModule.ID;
     }
 
@@ -55,6 +59,6 @@ public class HotkeyModuleItem extends BaseItem implements IModuleItem<HotkeyModu
         this.clientKeyPressDuration.remove(entity);
 
         String keyBind = KeyBindings.GLASSES_HOTKEY_KEYBINDING.getKey().getName();
-        PacketDistributor.sendToServer(new GlassesHotkeyPacket(keyBind, duration));
+        ClientPacketDistributor.sendToServer(new GlassesHotkeyPacket(keyBind, duration));
     }
 }

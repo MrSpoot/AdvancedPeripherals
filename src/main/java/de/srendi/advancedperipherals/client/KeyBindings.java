@@ -20,8 +20,18 @@ public class KeyBindings {
         GLFW.GLFW_KEY_LEFT_CONTROL,
         CATEGORY
     );
+    @DefaultTranslation("Smart Glasses Hotkey")
+    public static final KeyMapping GLASSES_HOTKEY_KEYBINDING = new KeyMapping(
+        KEYBIND_PREFIX + ".glasses_hotkey",
+        KeyConflictContext.IN_GAME,
+        InputConstants.Type.KEYSYM,
+        GLFW.GLFW_KEY_G,
+        CATEGORY
+    );
+
     public static void register(RegisterKeyMappingsEvent event) {
         event.registerCategory(CATEGORY);
+        event.register(GLASSES_HOTKEY_KEYBINDING);
         event.register(DESCRIPTION_KEYBINDING);
     }
 

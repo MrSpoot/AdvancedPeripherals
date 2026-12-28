@@ -1,5 +1,8 @@
 package de.srendi.advancedperipherals.gametest;
 
+import de.srendi.advancedperipherals.gametest.glasses.OverlayTests;
+import de.srendi.advancedperipherals.gametest.glasses.SmartChestplateTests;
+import de.srendi.advancedperipherals.gametest.glasses.SmartGlassesTests;
 import de.srendi.advancedperipherals.gametest.ae2.MEBridgeTests;
 import de.srendi.advancedperipherals.gametest.oritech.OritechLogisticsTests;
 import de.srendi.advancedperipherals.gametest.oritech.OritechMachineTests;
@@ -40,6 +43,9 @@ public final class APGameTests {
         PlayerPeripheralTests.register();
         SmartRailTests.register();
         TradeTests.register();
+        SmartGlassesTests.register();
+        SmartChestplateTests.register();
+        OverlayTests.register();
         IntegrationTests.register();
         TurtleUpgradeTests.register();
         PocketUpgradeTests.register();

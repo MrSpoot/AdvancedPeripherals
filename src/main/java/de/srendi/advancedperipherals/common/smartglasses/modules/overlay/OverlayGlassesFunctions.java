@@ -3,6 +3,7 @@ package de.srendi.advancedperipherals.common.smartglasses.modules.overlay;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.lua.MethodResult;
+import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesComputer;
 import de.srendi.advancedperipherals.common.setup.APRegistries;
 import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesSideAccess;
 import de.srendi.advancedperipherals.common.smartglasses.modules.IModuleFunctions;
@@ -20,7 +21,7 @@ import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects.TriangleObject;
 import de.srendi.advancedperipherals.common.util.EmptyLuaTable;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
@@ -38,12 +39,12 @@ public class OverlayGlassesFunctions implements IModuleFunctions {
 
     @LuaFunction
     public final Object createObject(String type, Optional<Map<?, ?>> initFields) throws LuaException {
-        Registry<OverlayObjectType<?>> registry = this.access.getLevel().registryAccess().registryOrThrow(APRegistries.OVERLAY_OBJECTS);
-        ResourceLocation id = ResourceLocation.tryParse(type);
+        Registry<OverlayObjectType<?>> registry = this.access.getLevel().registryAccess().lookupOrThrow(APRegistries.OVERLAY_OBJECTS);
+        Identifier id = Identifier.tryParse(type);
         if (id == null) {
             throw new LuaException("Invalid overlay type '" + type + "'");
         }
-        OverlayObjectType<?> typ = registry.get(id);
+        OverlayObjectType<?> typ = registry.getValue(id);
         if (typ == null) {
             throw new LuaException("Invalid overlay type '" + type + "'");
         }
@@ -164,7 +165,8 @@ public class OverlayGlassesFunctions implements IModuleFunctions {
 
     @LuaFunction
     public final MethodResult getGuiSize() {
-        return MethodResult.of(overlayModule.getScreenWidth(), overlayModule.getScreenHeight(), overlayModule.getGuiScale());
+        SmartGlassesComputer.ScreenSize size = access.getComputer().getScreenSize();
+        return MethodResult.of(size.width(), size.height(), size.guiScale());
     }
 
     @LuaFunction

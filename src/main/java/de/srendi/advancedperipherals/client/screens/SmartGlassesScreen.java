@@ -9,27 +9,25 @@ import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.client.widgets.SmartGlassesSettingsSwitch;
 import de.srendi.advancedperipherals.common.container.SmartGlassesContainer;
 import de.srendi.advancedperipherals.common.smartglasses.SlotType;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
 
 public class SmartGlassesScreen extends AbstractComputerScreen<SmartGlassesContainer> {
 
-    private static final ResourceLocation BACKGROUND = AdvancedPeripherals.getRL("textures/gui/smart_glasses_gui.png");
-    public static final ResourceLocation SIDEBAR = AdvancedPeripherals.getRL("textures/gui/corners_glasses.png");
+    private static final Identifier BACKGROUND = AdvancedPeripherals.getRL("textures/gui/smart_glasses_gui.png");
+    public static final Identifier SIDEBAR = AdvancedPeripherals.getRL("textures/gui/corners_glasses.png");
 
     private static final int TEX_WIDTH = 254;
     private static final int TEX_HEIGHT = 217;
     private SlotType currentType = SlotType.defaultType();
 
     public SmartGlassesScreen(SmartGlassesContainer container, Inventory player, Component title) {
-        super(container, player, title, TurtleMenu.BORDER);
-
-        this.imageWidth = TEX_WIDTH + AbstractComputerMenu.SIDEBAR_WIDTH + 21;
-        this.imageHeight = TEX_HEIGHT;
+        super(container, player, title, TurtleMenu.BORDER, TEX_WIDTH + AbstractComputerMenu.SIDEBAR_WIDTH + 21, TEX_HEIGHT);
     }
 
     @Override
@@ -51,11 +49,12 @@ public class SmartGlassesScreen extends AbstractComputerScreen<SmartGlassesConta
     }
 
     @Override
-    protected void renderBg(@NotNull GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
-        graphics.blit(BACKGROUND, leftPos + AbstractComputerMenu.SIDEBAR_WIDTH, topPos, 0, 0, TEX_WIDTH, TEX_HEIGHT);
+    public void extractBackground(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos + AbstractComputerMenu.SIDEBAR_WIDTH, topPos, 0, 0, TEX_WIDTH, TEX_HEIGHT, 256, 256);
 
         if (currentType == SlotType.PERIPHERALS) {
-            graphics.blit(BACKGROUND, leftPos + AbstractComputerMenu.SIDEBAR_WIDTH + 222, topPos + 183, 186, 183, 18, 18);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos + AbstractComputerMenu.SIDEBAR_WIDTH + 222, topPos + 183, 186, 183, 18, 18, 256, 256);
         }
 
         // TODO: render sidebar on the top-left corner
@@ -63,19 +62,9 @@ public class SmartGlassesScreen extends AbstractComputerScreen<SmartGlassesConta
     }
 
     @Override
-    protected void renderTooltip(@NotNull GuiGraphics gui, int x, int y) {
-        super.renderTooltip(gui, x, y);
-        renderables.forEach(renderable -> {
-            if (renderable instanceof SmartGlassesSettingsSwitch smartGlassesSettingsSwitch) {
-                smartGlassesSettingsSwitch.renderTooltip(gui, x, y);
-            }
-        });
-    }
-
-    @Override
-    protected void renderLabels(@NotNull GuiGraphics graphics, int x, int y) {
+    protected void extractLabels(@NotNull GuiGraphicsExtractor graphics, int x, int y) {
         FormattedCharSequence invName = currentType.getName().getVisualOrderText();
-        graphics.drawString(this.font, invName, 212 + AbstractComputerMenu.SIDEBAR_WIDTH - this.font.width(invName) / 2, 133, 0x404040, false);
+        graphics.text(this.font, invName, 212 + AbstractComputerMenu.SIDEBAR_WIDTH - this.font.width(invName) / 2, 133, 0xFF404040, false);
     }
 
     public void setCurrentType(SlotType currentType) {

@@ -1,5 +1,9 @@
 package de.srendi.advancedperipherals.common.setup;
 
+import dan200.computercraft.shared.network.container.ComputerContainerData;
+import dan200.computercraft.shared.network.container.ContainerData;
+import de.srendi.advancedperipherals.common.container.KeyboardContainer;
+import de.srendi.advancedperipherals.common.container.SmartGlassesContainer;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import de.srendi.advancedperipherals.common.container.InventoryManagerContainer;
@@ -15,6 +19,22 @@ public class APContainerTypes {
             Level level = inv.player.level();
             return new InventoryManagerContainer(windowId, inv, pos, level);
         })
+    );
+
+    public static final DeferredHolder<MenuType<?>, MenuType<KeyboardContainer>> KEYBOARD_CONTAINER = APRegistration.CONTAINER_TYPES.register(
+        "keyboard_container",
+        () -> IMenuTypeExtension.create((windowId, inv, buf) -> {
+            Level level = inv.player.level();
+            return new KeyboardContainer(windowId, inv, level);
+        })
+    );
+
+    public static final DeferredHolder<MenuType<?>, MenuType<SmartGlassesContainer>> SMART_GLASSES_CONTAINER = APRegistration.CONTAINER_TYPES.register(
+        "smart_glasses_container",
+        () -> ContainerData.toType(
+            ComputerContainerData.STREAM_CODEC,
+            (id, inv, buf) -> new SmartGlassesContainer(id, player -> true, buf, inv)
+        )
     );
 
     public static void register() {

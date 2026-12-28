@@ -23,7 +23,7 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
@@ -59,7 +59,7 @@ public class TextureObject extends ThreeDimensionalObject implements AutoCloseab
     private int changedMaxX;
     private int changedMaxY;
 
-    private ResourceLocation textureId;
+    private Identifier textureId;
     @SuppressWarnings("rawtypes")
     private Function renderTypesMap;
     private Object /*DynamicTexture*/ texture = null;
@@ -295,14 +295,14 @@ public class TextureObject extends ThreeDimensionalObject implements AutoCloseab
                 this.texture = null;
                 return null;
             }
-            texture = new DynamicTexture(this.width, this.height, false);
+            texture = new DynamicTexture(this.textureId.toString(), this.width, this.height, false);
             this.texture = texture;
             this.imageChanged = true;
             Minecraft.getInstance().getTextureManager().register(this.textureId, (AbstractTexture) (Object) texture);
         }
         if (this.imageChanged) {
             this.imageChanged = false;
-            IntBuffer buffer = MemoryUtil.memIntBuffer(texture.getPixels().pixels, this.width * this.height);
+            IntBuffer buffer = MemoryUtil.memIntBuffer(texture.getPixels().getPointer(), this.width * this.height);
             buffer.put(0, this.image);
             texture.upload();
         }

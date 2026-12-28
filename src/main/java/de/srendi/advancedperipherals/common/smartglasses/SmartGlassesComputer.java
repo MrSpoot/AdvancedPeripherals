@@ -3,11 +3,11 @@ package de.srendi.advancedperipherals.common.smartglasses;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.api.pocket.IPocketUpgrade;
 import dan200.computercraft.api.upgrades.UpgradeData;
-import dan200.computercraft.api.upgrades.UpgradeHandle;
 import dan200.computercraft.core.computer.ComputerSide;
 import dan200.computercraft.impl.PocketUpgrades;
 import dan200.computercraft.shared.computer.core.ServerComputer;
 import dan200.computercraft.shared.computer.core.TerminalSize;
+import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.OverlayModule;
 import de.srendi.advancedperipherals.common.component.ItemStackStorage;
 import de.srendi.advancedperipherals.common.items.SmartChestplateItem;
 import de.srendi.advancedperipherals.common.items.SmartGlassesItem;
@@ -18,7 +18,6 @@ import de.srendi.advancedperipherals.common.smartglasses.modules.IModule;
 import de.srendi.advancedperipherals.common.smartglasses.modules.IModuleItem;
 import de.srendi.advancedperipherals.common.smartglasses.modules.ModulePeripheral;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponentMap;
@@ -33,7 +32,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
-import java.util.Optional;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
@@ -46,15 +44,18 @@ public class SmartGlassesComputer extends ServerComputer {
     @Nullable
     private Entity entity;
     private final SmartGlassesSideAccess[] sideAccesses = new SmartGlassesSideAccess[ComputerSide.values().length];
-    private final UpgradeHandler<IPocketUpgrade>[] upgrades = new UpgradeHandler[SmartGlassesSlot.PERIPHERAL_SLOTS];
+    private final UpgradeData<IPocketUpgrade>[] upgrades = new UpgradeData[SmartGlassesSlot.PERIPHERAL_SLOTS];
     private final ModulePeripheral modulePeripheral = new ModulePeripheral(this);
     private final NonNullList<ItemStack> moduleItems = NonNullList.withSize(SmartGlassesSlot.MODULE_SLOTS, ItemStack.EMPTY);
     private final IModule[] modules = new IModule[SmartGlassesSlot.MODULE_SLOTS];
     private DataComponentPatch moduleDatas;
+    private ItemStackStorage lastItems;
 
     private volatile boolean upgradesUpdated = false;
     private volatile boolean modulesUpdated = false;
     private volatile boolean moduleDatasUpdated = false;
+
+    private volatile ScreenSize screenSize = new ScreenSize(0, 0, 1);
 
     public SmartChestplateItem.DataStorage chestDataStorage = new SmartChestplateItem.DataStorage();
 
@@ -68,6 +69,7 @@ public class SmartGlassesComputer extends ServerComputer {
 
         RegistryAccess registryAccess = level.registryAccess();
         ItemStackStorage items = SmartGlassesItemHandler.loadItems(stack);
+        this.lastItems = items;
         // build upgrades
         for (ComputerSide side : SmartGlassesSlot.UPGRADE_SIDES) {
             int slot = SmartGlassesSlot.sideToIndex(side);
@@ -77,7 +79,7 @@ public class SmartGlassesComputer extends ServerComputer {
                 this.setPeripheral(side, null);
                 continue;
             }
-            this.upgrades[slot] = new UpgradeHandler<>(upgradeData, side);
+            this.upgrades[slot] = upgradeData;
             IPeripheral peripheral = upgradeData.upgrade().createPeripheral(this.getSmartGlassesUpgradeAccess(side));
             this.setPeripheral(side, peripheral);
         }
@@ -133,6 +135,9 @@ public class SmartGlassesComputer extends ServerComputer {
             this.stack = stack;
         }
         ItemStackStorage items = SmartGlassesItemHandler.loadItems(stack);
+        if (!keepFlags && !this.upgradesUpdated && !this.modulesUpdated && !items.equals(this.lastItems)) {
+            this.loadItems(items);
+        }
         if (this.upgradesUpdated) {
             if (!keepFlags) {
                 this.upgradesUpdated = false;
@@ -140,8 +145,8 @@ public class SmartGlassesComputer extends ServerComputer {
             changed = true;
             synchronized (this.upgrades) {
                 for (int slot = 0; slot < SmartGlassesSlot.PERIPHERAL_SLOTS; slot++) {
-                    UpgradeHandler<IPocketUpgrade> upgrade = this.upgrades[slot];
-                    items = items.set(slot, upgrade == null ? ItemStack.EMPTY : upgrade.getItem());
+                    UpgradeData<IPocketUpgrade> upgrade = this.upgrades[slot];
+                    items = items.set(slot, upgrade == null ? ItemStack.EMPTY : upgrade.getUpgradeItem().create());
                 }
             }
         }
@@ -158,6 +163,9 @@ public class SmartGlassesComputer extends ServerComputer {
         if (changed) {
             SmartGlassesItemHandler.saveItems(stack, items);
         }
+        if (!keepFlags) {
+            this.lastItems = items;
+        }
         if (this.moduleDatasUpdated) {
             if (!keepFlags) {
                 this.moduleDatasUpdated = false;
@@ -166,6 +174,24 @@ public class SmartGlassesComputer extends ServerComputer {
             stack.set(APDataComponents.MODULE_DATAS.get(), this.moduleDatas);
         }
         return changed;
+    }
+
+    /**
+     * Applies items another mod changed directly on the stack
+     */
+    private void loadItems(ItemStackStorage items) {
+        RegistryAccess registryAccess = this.getLevel().registryAccess();
+        for (int slot = 0; slot < SmartGlassesSlot.SLOTS; slot++) {
+            ItemStack stack = items.get(slot);
+            if (this.lastItems.isSameItemSameComponents(slot, stack)) {
+                continue;
+            }
+            if (slot < SmartGlassesSlot.PERIPHERAL_SLOTS) {
+                this.setUpgrade(SmartGlassesSlot.indexToSide(slot), PocketUpgrades.instance().get(registryAccess, stack));
+            } else {
+                this.setModuleStack(slot - SmartGlassesSlot.MODULE_SLOT_OFFSET, stack);
+            }
+        }
     }
 
     @NotNull
@@ -182,11 +208,8 @@ public class SmartGlassesComputer extends ServerComputer {
     }
 
     public <T> T getModuleData(final DataComponentType<? extends T> component, final T defaultValue) {
-        Optional<T> value = (Optional<T>) this.moduleDatas.get(component);
-        if (value == null) {
-            return defaultValue;
-        }
-        return value.orElse(defaultValue);
+        T value = this.moduleDatas.get(DataComponentMap.EMPTY, component);
+        return value == null ? defaultValue : value;
     }
 
     public <T> void setModuleData(final DataComponentType<? super T> component, final @Nullable T value) {
@@ -200,67 +223,40 @@ public class SmartGlassesComputer extends ServerComputer {
         this.moduleDatasUpdated = true;
     }
 
-    public UpgradeHandler<IPocketUpgrade> getUpgradeHandle(@NotNull ComputerSide side) {
+    @Nullable
+    public UpgradeData<IPocketUpgrade> getUpgrade(@NotNull ComputerSide side) {
         synchronized (this.upgrades) {
             return this.upgrades[SmartGlassesSlot.sideToIndex(side)];
         }
     }
 
-    public UpgradeData<IPocketUpgrade> getUpgrade(@NotNull ComputerSide side) {
-        UpgradeHandler<IPocketUpgrade> handle = this.getUpgradeHandle(side);
-        return handle == null ? null : handle.upgrade;
-    }
-
     public void setUpgrade(@NotNull ComputerSide side, @Nullable UpgradeData<IPocketUpgrade> upgradeData) {
         int slot = SmartGlassesSlot.sideToIndex(side);
-        if (upgradeData == null) {
-            synchronized (this.upgrades) {
-                if (this.upgrades[slot] == null) {
-                    return;
-                }
-                this.upgrades[slot] = null;
-            }
-            this.upgradesUpdated = true;
-            this.setPeripheral(side, null);
-            return;
-        }
-        boolean peripheralChanged = false;
+        UpgradeData<IPocketUpgrade> old;
         synchronized (this.upgrades) {
-            UpgradeHandler<IPocketUpgrade> handler = this.upgrades[slot];
-            if (handler == null) {
-                handler = new UpgradeHandler<>(upgradeData, side);
-                this.upgrades[slot] = handler;
-                peripheralChanged = true;
-            } else {
-                if (handler.upgrade.equals(upgradeData)) {
-                    return;
-                }
-                IPocketUpgrade upgrade = upgradeData.upgrade();
-                if (upgrade == handler.getUpgrade()) {
-                    handler.upgrade = upgradeData;
-                } else {
-                    handler = new UpgradeHandler<>(upgradeData, side);
-                    this.upgrades[slot] = handler;
-                    peripheralChanged = true;
-                }
+            old = this.upgrades[slot];
+            if (Objects.equals(old, upgradeData)) {
+                return;
             }
+            this.upgrades[slot] = upgradeData;
         }
         this.upgradesUpdated = true;
-        if (peripheralChanged) {
-            IPeripheral peripheral = upgradeData.upgrade().createPeripheral(this.getSmartGlassesUpgradeAccess(side));
-            this.setPeripheral(side, peripheral);
+        if (upgradeData == null) {
+            this.setPeripheral(side, null);
+        } else if (old == null || old.upgrade() != upgradeData.upgrade()) {
+            this.invalidatePeripheral(side);
         }
     }
 
     public DataComponentPatch getUpgradeData(@NotNull ComputerSide side) {
-        UpgradeHandler<IPocketUpgrade> handle = this.getUpgradeHandle(side);
-        return handle == null ? DataComponentPatch.EMPTY : handle.getData();
+        UpgradeData<IPocketUpgrade> upgrade = this.getUpgrade(side);
+        return upgrade == null ? DataComponentPatch.EMPTY : upgrade.data();
     }
 
     public void setUpgradeData(@NotNull ComputerSide side, DataComponentPatch data) {
-        UpgradeHandler<IPocketUpgrade> handle = this.getUpgradeHandle(side);
-        if (handle != null) {
-            handle.setData(data);
+        UpgradeData<IPocketUpgrade> upgrade = this.getUpgrade(side);
+        if (upgrade != null) {
+            this.setUpgrade(side, UpgradeData.of(upgrade.holder(), data));
         }
     }
 
@@ -371,6 +367,24 @@ public class SmartGlassesComputer extends ServerComputer {
         return this.sideAccesses[ComputerSide.BACK.ordinal()];
     }
 
+    /**
+     * The size of the wearer's window, kept here because the client only sends it when it changes and modules can be
+     * installed later
+     */
+    public ScreenSize getScreenSize() {
+        return this.screenSize;
+    }
+
+    public void setScreenSize(ScreenSize screenSize) {
+        this.screenSize = screenSize;
+        if (this.getModule(OverlayModule.class) != null) {
+            this.queueEvent(CCEvents.OVERLAY_RESIZE);
+        }
+    }
+
+    public record ScreenSize(int width, int height, double guiScale) {
+    }
+
     private static void checkUpgradeSide(ComputerSide side) throws IllegalArgumentException {
         if (side == ComputerSide.BACK) {
             throw new IllegalArgumentException("upgrade side cannot be BACK");
@@ -394,61 +408,6 @@ public class SmartGlassesComputer extends ServerComputer {
         @NotNull
         public SmartGlassesComputer get() {
             return Objects.requireNonNull(this.computer);
-        }
-    }
-
-    private final class UpgradeHandler<U extends IPocketUpgrade> implements UpgradeHandle<U> {
-        private UpgradeData<U> upgrade;
-        private final Holder.Reference<U> upgradeType;
-        private final ComputerSide side;
-
-        UpgradeHandler(UpgradeData<U> upgrade, ComputerSide side) {
-            this.upgrade = upgrade;
-            this.upgradeType = upgrade.holder();
-            this.side = side;
-        }
-
-        @Override
-        public U getUpgrade() {
-            return this.upgradeType.value();
-        }
-
-        @Override
-        public synchronized ItemStack getItem() {
-            return this.upgrade.getUpgradeItem();
-        }
-
-        @Override
-        public synchronized void setItem(ItemStack stack) {
-            this.upgrade = UpgradeData.of(this.upgradeType, stack, this.upgrade.data());
-            SmartGlassesComputer.this.upgradesUpdated = true;
-        }
-
-        @Override
-        public synchronized DataComponentPatch getData() {
-            return this.upgrade.data();
-        }
-
-        @Override
-        public synchronized void setData(DataComponentPatch data) {
-            if (this.upgrade.data().equals(data)) {
-                return;
-            }
-            this.upgrade = UpgradeData.of(this.upgradeType, this.upgrade.getUpgradeItem(), data);
-            SmartGlassesComputer.this.upgradesUpdated = true;
-        }
-
-        @Override
-        public void remove() {
-            int slot = SmartGlassesSlot.sideToIndex(this.side);
-            synchronized (SmartGlassesComputer.this.upgrades) {
-                if (SmartGlassesComputer.this.upgrades[slot] == null) {
-                    return;
-                }
-                SmartGlassesComputer.this.upgrades[slot] = null;
-            }
-            SmartGlassesComputer.this.upgradesUpdated = true;
-            SmartGlassesComputer.this.setPeripheral(this.side, null);
         }
     }
 }

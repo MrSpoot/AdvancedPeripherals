@@ -1,5 +1,13 @@
 package de.srendi.advancedperipherals.common.setup;
 
+import de.srendi.advancedperipherals.common.items.KeyboardItem;
+import de.srendi.advancedperipherals.common.items.SmartChestplateItem;
+import de.srendi.advancedperipherals.common.items.SmartGlassesInterfaceItem;
+import de.srendi.advancedperipherals.common.items.SmartGlassesItem;
+import de.srendi.advancedperipherals.common.smartglasses.modules.hotkey.HotkeyModuleItem;
+import de.srendi.advancedperipherals.common.smartglasses.modules.nightvision.NightVisionModuleItem;
+import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.OverlayGlassesItem;
+import net.minecraft.world.item.equipment.ArmorMaterials;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import de.srendi.advancedperipherals.common.addons.APAddon;
 import de.srendi.advancedperipherals.common.addons.ae2.AE2Registries;
@@ -16,6 +24,9 @@ public class APItems {
     @DefaultTranslation("Computer Tool")
     @DefaultTooltip("&7This tool was made to tune our blocks. But for now, it's just a blue useless wrench.")
     public static final DeferredHolder<Item, APItem> COMPUTER_TOOL = APRegistration.ITEMS.registerItem("computer_tool", props -> new APItem(props.stacksTo(1), () -> true));
+    @DefaultTranslation("Keyboard")
+    @DefaultTooltip("&7Control a computer remotely, or intercept player inputs to smartglasses.")
+    public static final DeferredHolder<Item, KeyboardItem> KEYBOARD = APRegistration.ITEMS.registerItem("keyboard", KeyboardItem::new);
     @DefaultTranslation("Memory Card")
     @DefaultTooltip("&7Can save the rights of a player to use it in an inventory manager.")
     public static final DeferredHolder<Item, APItem> MEMORY_CARD = APRegistration.ITEMS.registerItem("memory_card", MemoryCardItem::new);
@@ -41,6 +52,29 @@ public class APItems {
     @DefaultTranslation("Overpowered End Automata Core")
     @DefaultTooltip("&7Improved version of the end automata core, that provides some overpowered uses! Be careful, the upgrade is very fragile.")
     public static final DeferredHolder<Item, APItem> OVERPOWERED_END_AUTOMATA_CORE = APRegistration.ITEMS.registerItem("overpowered_end_automata_core", props -> new APItem(props.stacksTo(1), APConfig.METAPHYSICS_CONFIG.enableEndAutomataCore));
+
+    @DefaultTranslation("Smart Glasses")
+    @DefaultTooltip("&7A portable computer that supports multiple peripherals and modules.")
+    public static final DeferredHolder<Item, SmartGlassesItem> SMART_GLASSES = APRegistration.ITEMS.registerItem("smart_glasses", props -> new SmartGlassesItem(ArmorMaterials.CHAINMAIL, props));
+    @DefaultTranslation("Netherite reinforced Smart Glasses")
+    @DefaultTooltip("&7An upgraded version of smart glasses that provides a bit more armor.")
+    public static final DeferredHolder<Item, SmartGlassesItem> SMART_GLASSES_NETHERITE = APRegistration.ITEMS.registerItem("smart_glasses_netherite", props -> new SmartGlassesItem(ArmorMaterials.NETHERITE, props.fireResistant()));
+    @DefaultTranslation("Smart Glasses Interface")
+    @DefaultTooltip("&7Can access equipped smart glasses without taking it off!")
+    public static final DeferredHolder<Item, SmartGlassesInterfaceItem> SMART_GLASSES_INTERFACE = APRegistration.ITEMS.registerItem("smart_glasses_interface", SmartGlassesInterfaceItem::new);
+    @DefaultTranslation("Smart Chestplate")
+    @DefaultTooltip("&7An advanced chestplate that provides extendable hands can be controlled by Smart Glasses.")
+    public static final DeferredHolder<Item, SmartChestplateItem> SMART_CHESTPLATE = APRegistration.ITEMS.registerItem("smart_chestplate", props -> new SmartChestplateItem(ArmorMaterials.NETHERITE, props.fireResistant()));
+
+    @DefaultTranslation("Hotkey Module")
+    @DefaultTooltip("&7Capture a predefined key and forward it as an event.")
+    public static final DeferredHolder<Item, HotkeyModuleItem> HOTKEY_MODULE = APRegistration.ITEMS.registerItem("hotkey_module", HotkeyModuleItem::new);
+    @DefaultTranslation("Night Vision Module")
+    @DefaultTooltip("&7Give wearer better view of the world.")
+    public static final DeferredHolder<Item, NightVisionModuleItem> NIGHT_VISION_MODULE = APRegistration.ITEMS.registerItem("nightvision_module", NightVisionModuleItem::new);
+    @DefaultTranslation("Overlay Module")
+    @DefaultTooltip("&7Draw anything on your eyes!")
+    public static final DeferredHolder<Item, OverlayGlassesItem> OVERLAY_MODULE = APRegistration.ITEMS.registerItem("overlay_module", OverlayGlassesItem::new);
 
     @DefaultTranslation("Cable P2P Tunnel")
     @DefaultTooltip("&7Connect wired network via AE2.")

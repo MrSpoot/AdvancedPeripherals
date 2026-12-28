@@ -10,9 +10,10 @@ import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.Overlay
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.propertytypes.BooleanProperty;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -26,10 +27,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 public class BlockObject extends BoxObject {
-    private static final StreamCodec<RegistryFriendlyByteBuf, Optional<BlockState>> BLOCKSTATE_STREAM_CODEC = StreamCodec.of(
-        (buf, state) -> buf.writeOptional(state, (b, s) -> b.writeJsonWithCodec(BlockState.CODEC, s)),
-        buf -> buf.readOptional((b) -> b.readJsonWithCodec(BlockState.CODEC))
-    );
+    private static final StreamCodec<ByteBuf, Optional<BlockState>> BLOCKSTATE_STREAM_CODEC = ByteBufCodecs.optional(ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY));
 
     private BlockState block = null;
 
@@ -71,8 +69,8 @@ public class BlockObject extends BoxObject {
         if (block0 == null) {
             this.block = null;
         } else {
-            ResourceLocation name = ResourceLocation.tryParse(block0);
-            Holder<Block> holder = BuiltInRegistries.BLOCK.getHolder(name).orElse(null);
+            Identifier name = Identifier.tryParse(block0);
+            Holder<Block> holder = BuiltInRegistries.BLOCK.get(name).orElse(null);
             if (holder == null) {
                 this.block = null;
             } else {
@@ -90,18 +88,18 @@ public class BlockObject extends BoxObject {
     @SuppressWarnings("rawtypes")
     @LuaFunction
     public final Map<String, Object> getStates() {
-        return this.block == null ? null : this.block.getValues().entrySet().stream().collect(
+        return this.block == null ? null : this.block.getValues().collect(
             Collectors.toMap(
-                e -> e.getKey().getName(),
+                e -> e.property().getName(),
                 e -> {
-                    Comparable<?> v = e.getValue();
+                    Comparable<?> v = e.value();
                     if (v instanceof Boolean) {
                         return v;
                     }
                     if (v instanceof Number n && !(v instanceof Long)) {
                         return Double.valueOf(n.doubleValue());
                     }
-                    return ((Property) e.getKey()).getName(v);
+                    return ((Property) e.property()).getName(v);
                 }
             )
         );

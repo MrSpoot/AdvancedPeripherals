@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": "#c:ingots/gold",
+    "I": "#c:ingots/iron",
+    "R": "#c:dusts/redstone"
+  },
+  "pattern": [
+    "I",
+    "G",
+    "R"
+  ],
+  "result": {
+    "id": "advancedperipherals:smart_glasses_interface"
+  }
+}

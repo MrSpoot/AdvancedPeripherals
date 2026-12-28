@@ -1,17 +1,17 @@
 package de.srendi.advancedperipherals.client.smartglasses.objects;
 
+import net.minecraft.client.renderer.MultiBufferSource;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.srendi.advancedperipherals.client.APRenderTypes;
 import de.srendi.advancedperipherals.client.RenderUtil;
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects.LineObject;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
 import org.joml.Matrix4f;
 
-public class LineRenderer extends Simple2DObjectRenderer<LineObject> {
+public class LineRenderer implements IObjectRenderer<LineObject> {
     @Override
-    public void render(LineObject line, GuiGraphics gui, DeltaTracker partialTick, boolean is3D) {
-        VertexConsumer bufferBuilder = gui.bufferSource().getBuffer(APRenderTypes.QUADS_2D);
+    public void render(LineObject line, PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, float partialTick, boolean is3D) {
+        VertexConsumer bufferBuilder = bufferSource.getBuffer(APRenderTypes.QUADS_2D);
 
         float width = line.width;
         float halfWidth = line.width / 2;
@@ -24,7 +24,7 @@ public class LineRenderer extends Simple2DObjectRenderer<LineObject> {
         float dx = line.endX - line.x;
         float dy = line.endY - line.y;
 
-        Matrix4f matrix = gui.pose().last().pose();
+        Matrix4f matrix = poseStack.last().pose();
 
         // Normal, smooth lines
         if (!line.pixelated) {

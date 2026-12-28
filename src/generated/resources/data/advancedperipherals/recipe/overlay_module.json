@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "advancedperipherals:peripheral_casing",
+    "M": "computercraft:monitor_advanced"
+  },
+  "pattern": [
+    "MAM"
+  ],
+  "result": {
+    "id": "advancedperipherals:overlay_module"
+  }
+}

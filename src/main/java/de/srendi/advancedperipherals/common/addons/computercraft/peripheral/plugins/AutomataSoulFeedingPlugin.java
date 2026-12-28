@@ -1,5 +1,6 @@
 package de.srendi.advancedperipherals.common.addons.computercraft.peripheral.plugins;
 
+import de.srendi.advancedperipherals.common.util.LuaConverter;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.lua.MethodResult;
@@ -25,7 +26,7 @@ public class AutomataSoulFeedingPlugin extends AutomataCorePlugin {
 
         InteractionResult result = owner.withPlayer(APFakePlayer::useOnEntity);
         automataCore.addRotationCycle(3);
-        return MethodResult.of(result.consumesAction(), result.toString());
+        return MethodResult.of(result.consumesAction(), LuaConverter.interactionResultToLua(result));
     }
 
     @Override

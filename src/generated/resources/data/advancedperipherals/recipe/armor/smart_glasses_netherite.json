@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "minecraft:netherite_ingot",
+  "base": "advancedperipherals:smart_glasses",
+  "result": {
+    "id": "advancedperipherals:smart_glasses_netherite"
+  },
+  "template": "minecraft:netherite_upgrade_smithing_template"
+}

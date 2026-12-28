@@ -1,21 +1,20 @@
 package de.srendi.advancedperipherals.client.smartglasses.objects;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.srendi.advancedperipherals.client.APRenderTypes;
 import de.srendi.advancedperipherals.client.RenderUtil;
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects.CircleObject;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 
-public class CircleRenderer extends Simple2DObjectRenderer<CircleObject> {
+public class CircleRenderer implements IObjectRenderer<CircleObject> {
     @Override
-    protected void render(CircleObject circle, GuiGraphics gui, DeltaTracker partialTick, boolean is3D) {
+    public void render(CircleObject circle, PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, float partialTick, boolean is3D) {
         float r = RenderUtil.getRed(circle.color), g = RenderUtil.getGreen(circle.color), b = RenderUtil.getBlue(circle.color), a = circle.opacity;
 
-        drawCircle(gui.bufferSource(), gui.pose().last().pose(), circle, r, g, b, a);
+        drawCircle(bufferSource, poseStack.last().pose(), circle, r, g, b, a);
     }
 
     private void drawCircle(MultiBufferSource.BufferSource bufferSource, Matrix4f matrix, CircleObject circle, float red, float green, float blue, float alpha) {

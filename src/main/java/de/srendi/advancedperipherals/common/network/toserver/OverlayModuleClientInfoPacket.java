@@ -5,13 +5,12 @@ import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.common.items.SmartGlassesItem;
 import de.srendi.advancedperipherals.common.network.IAPPacket;
 import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesComputer;
-import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.OverlayModule;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.UUID;
@@ -49,15 +48,11 @@ public class OverlayModuleClientInfoPacket implements IAPPacket {
         if (smartGlasses.isEmpty()) {
             return;
         }
-        SmartGlassesComputer computer = SmartGlassesItem.getServerComputer(player.serverLevel().getServer(), smartGlasses);
+        SmartGlassesComputer computer = SmartGlassesItem.getServerComputer(player.level().getServer(), smartGlasses);
         if (computer == null) {
             return;
         }
-        OverlayModule module = computer.getModule(OverlayModule.class);
-        if (module == null) {
-            return;
-        }
-        module.setScreenSizes(screenWidth, screenHeight, guiScale);
+        computer.setScreenSize(new SmartGlassesComputer.ScreenSize(screenWidth, screenHeight, guiScale));
     }
 
     @Override
@@ -83,6 +78,6 @@ public class OverlayModuleClientInfoPacket implements IAPPacket {
         int sizeX = window.getWidth(), sizeY = window.getHeight();
         double guiScale = window.getGuiScale();
 
-        PacketDistributor.sendToServer(new OverlayModuleClientInfoPacket(minecraft.player.getUUID(), sizeX, sizeY, guiScale));
+        ClientPacketDistributor.sendToServer(new OverlayModuleClientInfoPacket(minecraft.player.getUUID(), sizeX, sizeY, guiScale));
     }
 }

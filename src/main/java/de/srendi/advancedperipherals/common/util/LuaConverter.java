@@ -1,5 +1,6 @@
 package de.srendi.advancedperipherals.common.util;
 
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.common.IShearable;
@@ -517,4 +518,15 @@ public class LuaConverter {
     //     map.put("centerOfMass", Map.of("x", com.x() - pos.x, "y", com.y() - pos.y, "z", com.z() - pos.z));
     //     return map;
     // }
+
+    public static String interactionResultToLua(InteractionResult result) {
+        if (result == InteractionResult.CONSUME) {
+            return "CONSUME";
+        }
+        return switch (result) {
+            case InteractionResult.Success ignored -> "SUCCESS";
+            case InteractionResult.Fail ignored -> "FAIL";
+            default -> "PASS";
+        };
+    }
 }

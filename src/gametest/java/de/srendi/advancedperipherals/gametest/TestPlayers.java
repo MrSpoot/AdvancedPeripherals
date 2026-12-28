@@ -3,6 +3,8 @@ package de.srendi.advancedperipherals.gametest;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestInfo;
@@ -16,6 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.registration.NetworkRegistry;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -46,6 +49,7 @@ public final class TestPlayers {
         ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
         Connection connection = new RecordingConnection();
         new EmbeddedChannel(connection);
+        NetworkRegistry.configureMockConnection(connection);
         helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
         player.setGameMode(GameType.SURVIVAL);
         Vec3 position = Vec3.atBottomCenterOf(helper.absolutePos(pos));
@@ -86,18 +90,34 @@ public final class TestPlayers {
         return ((RecordingConnection) player.connection.getConnection()).messages;
     }
 
+    /**
+     * @return the custom packets of this type the player got
+     */
+    public static <T extends CustomPacketPayload> List<T> payloads(ServerPlayer player, Class<T> type) {
+        return ((RecordingConnection) player.connection.getConnection()).payloads.stream().filter(type::isInstance).map(type::cast).toList();
+    }
+
     private static final class RecordingConnection extends Connection {
 
         private final List<String> messages = new ArrayList<>();
+        private final List<CustomPacketPayload> payloads = new ArrayList<>();
 
         private RecordingConnection() {
             super(PacketFlow.SERVERBOUND);
+        }
+
+        // Like single player, so NeoForge does not try to sync the server configs
+        @Override
+        public boolean isMemoryConnection() {
+            return true;
         }
 
         @Override
         public void send(Packet<?> packet, @Nullable ChannelFutureListener listener, boolean flush) {
             if (packet instanceof ClientboundSystemChatPacket message)
                 messages.add(message.content().getString());
+            if (packet instanceof ClientboundCustomPayloadPacket custom)
+                payloads.add(custom.payload());
             super.send(packet, listener, flush);
         }
     }

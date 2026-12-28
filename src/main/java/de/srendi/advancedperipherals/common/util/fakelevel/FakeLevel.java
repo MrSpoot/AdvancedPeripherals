@@ -4,7 +4,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -18,10 +18,10 @@ public class FakeLevel extends ClientLevel {
             level.dimensionTypeRegistration(),
             2,
             1,
-            level.getProfilerSupplier(),
             null,
             false,
-            0
+            0,
+            level.getSeaLevel()
         );
     }
 
@@ -54,7 +54,7 @@ public class FakeLevel extends ClientLevel {
     }
 
     @Override
-    public void levelEvent(Player player, int type, BlockPos pos, int data) {
+    public void levelEvent(Entity source, int type, BlockPos pos, int data) {
     }
 
     @Override
@@ -64,7 +64,8 @@ public class FakeLevel extends ClientLevel {
     @Override
     public void addParticle(
         ParticleOptions particleData,
-        boolean forceAlwaysRender,
+        boolean overrideLimiter,
+        boolean alwaysShow,
         double x,
         double y,
         double z,

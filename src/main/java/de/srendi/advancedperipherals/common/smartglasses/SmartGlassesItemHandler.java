@@ -7,6 +7,7 @@ import de.srendi.advancedperipherals.common.component.ItemStackStorage;
 import de.srendi.advancedperipherals.common.items.SmartGlassesItem;
 import de.srendi.advancedperipherals.common.setup.APDataComponents;
 import de.srendi.advancedperipherals.common.smartglasses.modules.IModuleItem;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
@@ -33,31 +34,24 @@ public class SmartGlassesItemHandler implements IItemHandlerModifiable {
 
     @Override
     public int getSlotLimit(int slot) {
-        if (slot < SmartGlassesSlot.PERIPHERAL_SLOTS) {
-            return 1;
-        }
-        return 64;
+        return 1;
     }
 
     @Override
     public boolean isItemValid(int slot, ItemStack stack) {
+        return isItemValid(this.computer.getLevel().registryAccess(), loadItems(this.stack), slot, stack);
+    }
+
+    public static boolean isItemValid(RegistryAccess registryAccess, ItemStackStorage items, int slot, ItemStack stack) {
         if (slot >= SmartGlassesSlot.SLOTS) {
             return false;
         }
         if (stack.getItem() instanceof SmartGlassesItem) {
             return false;
         }
-        ItemStackStorage items = loadItems(this.stack);
         if (slot < SmartGlassesSlot.PERIPHERAL_SLOTS) {
-            UpgradeData<IPocketUpgrade> upgradeData = PocketUpgrades.instance().get(this.computer.getLevel().registryAccess(), stack);
-            if (upgradeData == null) {
-                return false;
-            }
-            IPocketUpgrade upgrade = upgradeData.upgrade();
-            if (!upgrade.isItemSuitable(stack)) {
-                return false;
-            }
-            return true;
+            UpgradeData<IPocketUpgrade> upgradeData = PocketUpgrades.instance().get(registryAccess, stack);
+            return upgradeData != null && upgradeData.upgrade().isItemSuitable(stack);
         }
         Item item = stack.getItem();
         if (!(item instanceof IModuleItem)) {
@@ -101,7 +95,7 @@ public class SmartGlassesItemHandler implements IItemHandlerModifiable {
             return stack;
         }
         ItemStack existing = this.getStackInSlot(slot);
-        if (!existing.isEmpty() && ItemStack.isSameItemSameComponents(existing, stack)) {
+        if (!existing.isEmpty() && !ItemStack.isSameItemSameComponents(existing, stack)) {
             return stack;
         }
         int limit = Math.min(this.getSlotLimit(slot), existing.getMaxStackSize()) - existing.getCount();

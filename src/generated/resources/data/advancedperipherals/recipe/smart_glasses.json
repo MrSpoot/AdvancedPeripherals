@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "computercraft:pocket_computer_advanced",
+    "G": "#c:glass_panes/colorless",
+    "I": "#c:ingots/iron"
+  },
+  "pattern": [
+    "G G",
+    "IAI",
+    "I I"
+  ],
+  "result": {
+    "id": "advancedperipherals:smart_glasses"
+  }
+}

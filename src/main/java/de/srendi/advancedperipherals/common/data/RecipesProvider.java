@@ -2,6 +2,10 @@
 
 package de.srendi.advancedperipherals.common.data;
 
+import de.srendi.advancedperipherals.AdvancedPeripherals;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.data.recipes.SmithingTransformRecipeBuilder;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import appeng.core.definitions.AEBlocks;
@@ -54,6 +58,16 @@ public class RecipesProvider extends RecipeProvider {
             .unlockedBy(HAS_ITEM, has(Items.BLUE_TERRACOTTA))
             .save(output);
 
+        shaped(RecipeCategory.REDSTONE, APItems.KEYBOARD.get())
+            .define('A', CASING)
+            .define('B', ItemTags.BUTTONS)
+            .define('G', Tags.Items.INGOTS_GOLD)
+            .pattern("BBB")
+            .pattern("BGB")
+            .pattern("BAB")
+            .unlockedBy(HAS_ITEM, has(CASING))
+            .save(output);
+
         shaped(RecipeCategory.REDSTONE, APItems.MEMORY_CARD.get())
             .define('I', Tags.Items.INGOTS_IRON)
             .define('W', Tags.Items.GLASS_BLOCKS_CHEAP)
@@ -103,6 +117,60 @@ public class RecipesProvider extends RecipeProvider {
             .requires(APItems.HUSBANDRY_AUTOMATA_CORE.get())
             .requires(Items.NETHER_STAR)
             .unlockedBy(HAS_ITEM, has(APItems.HUSBANDRY_AUTOMATA_CORE.get()))
+            .save(output);
+
+        shaped(RecipeCategory.TOOLS, APItems.SMART_GLASSES.get())
+            .define('A', ModRegistry.Items.POCKET_COMPUTER_ADVANCED.get())
+            .define('G', Tags.Items.GLASS_PANES_COLORLESS)
+            .define('I', Tags.Items.INGOTS_IRON)
+            .pattern("G G")
+            .pattern("IAI")
+            .pattern("I I")
+            .unlockedBy(HAS_ITEM, has(ModRegistry.Items.POCKET_COMPUTER_ADVANCED.get()))
+            .save(output);
+
+        SmithingTransformRecipeBuilder
+            .smithing(
+                Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
+                Ingredient.of(APItems.SMART_GLASSES.get()),
+                Ingredient.of(Items.NETHERITE_INGOT),
+                RecipeCategory.COMBAT,
+                APItems.SMART_GLASSES_NETHERITE.get()
+            )
+            .unlocks(HAS_ITEM, has(Items.NETHERITE_INGOT))
+            .save(output, ResourceKey.create(Registries.RECIPE, AdvancedPeripherals.getRL("armor/smart_glasses_netherite")));
+
+        shaped(RecipeCategory.TOOLS, APItems.SMART_GLASSES_INTERFACE.get())
+            .define('I', Tags.Items.INGOTS_IRON)
+            .define('G', Tags.Items.INGOTS_GOLD)
+            .define('R', Tags.Items.DUSTS_REDSTONE)
+            .pattern("I")
+            .pattern("G")
+            .pattern("R")
+            .unlockedBy(HAS_ITEM, has(APItems.SMART_GLASSES.get()))
+            .save(output);
+
+        shaped(RecipeCategory.TOOLS, APItems.HOTKEY_MODULE.get())
+            .define('A', CASING)
+            .define('B', ItemTags.BUTTONS)
+            .pattern("B")
+            .pattern("A")
+            .unlockedBy(HAS_ITEM, has(APItems.SMART_GLASSES.get()))
+            .save(output);
+
+        shaped(RecipeCategory.TOOLS, APItems.NIGHT_VISION_MODULE.get())
+            .define('A', CASING)
+            .define('N', makePotion(Potions.NIGHT_VISION))
+            .pattern("N")
+            .pattern("A")
+            .unlockedBy(HAS_ITEM, has(APItems.SMART_GLASSES.get()))
+            .save(output);
+
+        shaped(RecipeCategory.TOOLS, APItems.OVERLAY_MODULE.get())
+            .define('A', CASING)
+            .define('M', ModRegistry.Items.MONITOR_ADVANCED.get())
+            .pattern("MAM")
+            .unlockedBy(HAS_ITEM, has(APItems.SMART_GLASSES.get()))
             .save(output);
 
         shaped(RecipeCategory.REDSTONE, APItems.AE_DISK_CELL_1M.get())

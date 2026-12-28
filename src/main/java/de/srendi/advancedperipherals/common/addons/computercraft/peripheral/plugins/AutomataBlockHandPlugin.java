@@ -1,5 +1,6 @@
 package de.srendi.advancedperipherals.common.addons.computercraft.peripheral.plugins;
 
+import de.srendi.advancedperipherals.common.util.LuaConverter;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import dan200.computercraft.api.lua.IArguments;
 import dan200.computercraft.api.lua.LuaException;
@@ -92,7 +93,7 @@ public class AutomataBlockHandPlugin extends AutomataCorePlugin {
             if (result.consumesAction() && automataCore.canActiveOverpower() && automataCore.afterOverpowerAction()) {
                 selectedTool.setDamageValue(previousDamageValue);
             }
-            return MethodResult.of(result.consumesAction(), result.toString());
+            return MethodResult.of(result.consumesAction(), LuaConverter.interactionResultToLua(result));
         });
     }
 
@@ -123,7 +124,7 @@ public class AutomataBlockHandPlugin extends AutomataCorePlugin {
             if (result.consumesAction() && automataCore.canActiveOverpower() && automataCore.afterOverpowerAction()) {
                 selectedTool.setDamageValue(previousDamageValue);
             }
-            return MethodResult.of(result.consumesAction(), result.toString());
+            return MethodResult.of(result.consumesAction(), LuaConverter.interactionResultToLua(result));
         });
     }
 

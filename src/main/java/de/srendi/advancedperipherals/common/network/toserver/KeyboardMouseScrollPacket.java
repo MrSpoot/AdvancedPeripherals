@@ -37,7 +37,7 @@ public class KeyboardMouseScrollPacket implements IAPPacket {
         if (smartGlasses.isEmpty()) {
             return;
         }
-        SmartGlassesComputer computer = SmartGlassesItem.getServerComputer(player.server, smartGlasses);
+        SmartGlassesComputer computer = SmartGlassesItem.getServerComputer(player.level().getServer(), smartGlasses);
         if (computer == null) {
             return;
         }

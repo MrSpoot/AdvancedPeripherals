@@ -5,7 +5,7 @@ import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesComputer;
 import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesSideAccess;
 import de.srendi.advancedperipherals.common.smartglasses.modules.IModule;
 import de.srendi.advancedperipherals.common.smartglasses.modules.IModuleFunctions;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class NightVisionModule implements IModule {
-    public static final ResourceLocation ID = AdvancedPeripherals.getRL("night_vision");
+    public static final Identifier ID = AdvancedPeripherals.getRL("night_vision");
     private static final int NIGHT_VISION_TICKS = 20 * 13 - 1; // minus 1 tick then the client timing won't flash
 
     private volatile boolean nightVisionEnabled = true;
@@ -24,7 +24,7 @@ public class NightVisionModule implements IModule {
 
     @Override
     @NotNull
-    public ResourceLocation getId() {
+    public Identifier getId() {
         return ID;
     }
 
