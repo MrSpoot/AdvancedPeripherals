@@ -5,7 +5,7 @@
   "pages": [
     {
       "type": "text",
-      "text": "The ME Bridge is able to interact with Applied Energistics 2. You can retrieve items, craft items, get all items as a list and more. The Me Bridge uses one channel.$(p)For the full documentation please see the $(9)$(l:https://docs.advanced-peripherals.de/peripherals/me_bridge/)official wiki page$(/l)$()!"
+      "text": "The ME Bridge is able to interact with Applied Energistics 2. You can retrieve items, craft items, get all items as a list and more. The Me Bridge uses one channel.$(p)For the full documentation please see the $(9)$(l:https://docs.advanced-peripherals.de/0.8/peripherals/base_storage_bridge/)official wiki page$(/l)$()!"
     },
     {
       "type": "crafting",
@@ -25,6 +25,13 @@
         ]
       },
       "text": "Connect your ME Bridge to a computer to make use of it!"
+    },
+    {
+      "type": "text",
+      "title": "Addons",
+      "flag": "|mod:extendedae,mod:advanced_ae",
+      "text": "The bridge also knows some addons:$(li)$(thing)ExtendedAE$(): extended drives, infinity and void cells and the special storage buses$(li)$(thing)AdvancedAE$(): crafting on the Quantum Computer. Pass its name as the crafting CPU to use it"
     }
-  ]
+  ],
+  "flag": "mod:ae2"
 }

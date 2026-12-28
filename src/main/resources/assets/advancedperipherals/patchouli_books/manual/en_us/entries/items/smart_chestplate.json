@@ -1,0 +1,16 @@
+{
+  "name": "Smart Chestplate",
+  "icon": "advancedperipherals:smart_chestplate",
+  "category": "advancedperipherals:items",
+  "pages": [
+    {
+      "type": "spotlight",
+      "item": "advancedperipherals:smart_chestplate",
+      "text": "The Smart Chestplate has five hands, each with an item slot. Programs on your $(9)$(l:items/smart_glasses)Smart Glasses$(/l)$() control them: they can move, dig, use items, attack and pick up or drop items."
+    },
+    {
+      "type": "text",
+      "text": "The chestplate is still in development and has no crafting recipe yet, so it is only available in creative mode.$(p)For the full documentation please see the $(9)$(l:https://docs.advanced-peripherals.de/0.8/items/smart_chestplate/)official wiki page$(/l)$()!"
+    }
+  ]
+}

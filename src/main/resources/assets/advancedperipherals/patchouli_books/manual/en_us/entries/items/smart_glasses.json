@@ -1,0 +1,31 @@
+{
+  "name": "Smart Glasses",
+  "icon": "advancedperipherals:smart_glasses",
+  "category": "advancedperipherals:items",
+  "pages": [
+    {
+      "type": "text",
+      "text": "Smart Glasses are a computer that you wear on your head. They have five slots for peripherals and six slots for $(9)$(l:items/smart_glasses_modules)modules$(/l)$().$(p)Sneak and right click with the glasses in hand to open them.$(p)For the full documentation please see the $(9)$(l:https://docs.advanced-peripherals.de/0.8/items/smart_glasses/)official wiki page$(/l)$()!"
+    },
+    {
+      "type": "crafting",
+      "recipe": "advancedperipherals:smart_glasses",
+      "recipe2": "advancedperipherals:smart_glasses_interface"
+    },
+    {
+      "type": "text",
+      "text": "The $(item)Smart Glasses Interface$() opens the glasses while you wear them.$(p)The slots accept the same peripherals as pocket computers. The program on the glasses reads information about its wearer with the $(thing)smartglasses$() API."
+    },
+    {
+      "type": "smithing",
+      "recipe": "advancedperipherals:armor/smart_glasses_netherite",
+      "text": "The netherite version protects as well as a netherite helmet."
+    },
+    {
+      "type": "text",
+      "title": "Curios",
+      "flag": "mod:curios",
+      "text": "With Curios installed the glasses also fit into the head slot, so you can wear them together with a helmet."
+    }
+  ]
+}

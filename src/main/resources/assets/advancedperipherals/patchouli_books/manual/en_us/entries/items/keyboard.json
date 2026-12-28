@@ -1,0 +1,19 @@
+{
+  "name": "Keyboard",
+  "icon": "advancedperipherals:keyboard",
+  "category": "advancedperipherals:items",
+  "pages": [
+    {
+      "type": "text",
+      "text": "Sneak and right click a computer with the Keyboard to bind it, then right click to type on that computer from a distance."
+    },
+    {
+      "type": "crafting",
+      "recipe": "advancedperipherals:keyboard"
+    },
+    {
+      "type": "text",
+      "text": "As a module in the $(9)$(l:items/smart_glasses)Smart Glasses$(/l)$() it opens with the hotkey of the glasses and sends your keys, and if a program wants it also the mouse, to them.$(p)For the full documentation please see the $(9)$(l:https://docs.advanced-peripherals.de/0.8/modules/keyboard/)official wiki page$(/l)$()!"
+    }
+  ]
+}

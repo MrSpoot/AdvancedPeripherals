@@ -11,6 +11,9 @@
 
 <br>
 
+**This is an unofficial port to Minecraft 26.1.2. It is not made or supported by the original authors, <br>
+please report problems with it [here](https://github.com/An0mz/AdvancedPeripherals/issues).**
+
 *A mod that adds many useful extensions to **[ComputerCraft]** <br>
 and aims to add features that were available in `1.12.2` <br>
 mods like **[PeripheralsPlusOne]**.*

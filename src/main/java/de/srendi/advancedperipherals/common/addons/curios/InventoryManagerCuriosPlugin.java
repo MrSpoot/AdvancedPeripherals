@@ -13,10 +13,13 @@ import de.srendi.advancedperipherals.common.util.inventory.ItemUtil;
 import de.srendi.advancedperipherals.common.util.inventory.PlayerStorageItemWrapper;
 import de.srendi.advancedperipherals.lib.peripherals.IPeripheralPlugin;
 import net.minecraft.core.NonNullList;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 import org.jetbrains.annotations.NotNull;
 import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
@@ -106,22 +109,18 @@ public class InventoryManagerCuriosPlugin implements IPeripheralPlugin {
     @LuaFunction(mainThread = true)
     public final PlayerStorageItemWrapper wrapCuriosStorageItem(IComputerAccess computer, String curiosId, int slot) throws LuaException {
         int islot = slot - 1;
-        return PlayerStorageItemWrapper.create(computer, this.peripheral, this.peripheral.getOwnerPlayerOrError(), (player) -> {
-            final ICuriosItemHandler curiosInv = CuriosApi.getCuriosInventory(player).orElse(null);
-            if (curiosInv == null) {
-                return ItemStack.EMPTY;
-            }
-            final ICurioStacksHandler handler = curiosInv.getStacksHandler(curiosId).orElse(null);
-            if (handler == null) {
-                return ItemStack.EMPTY;
-            }
-            if (islot < 0 || islot > handler.getSlots()) {
-                return ItemStack.EMPTY;
-            }
-            return handler.getStacks().getStackInSlot(islot);
-        }, (player, stack) -> {
-            final ICurioStacksHandler handler = CuriosApi.getCuriosInventory(player).get().getStacksHandler(curiosId).get();
-            handler.getStacks().setStackInSlot(islot, stack);
-        });
+        ServerPlayer owner = this.peripheral.getOwnerPlayerOrError();
+        if (islot < 0 || islot >= this.getCuriosHandler(curiosId).getSlots()) {
+            return null;
+        }
+        ItemAccess access = new SlotContext(curiosId, owner, islot, false, true).getItemAccess();
+        if (access == null) {
+            return null;
+        }
+        return PlayerStorageItemWrapper.create(computer, this.peripheral, owner, player -> CuriosApi.getCuriosInventory(player)
+            .flatMap(inventory -> inventory.getStacksHandler(curiosId))
+            .filter(handler -> islot < handler.getSlots())
+            .map(handler -> handler.getStacks().getStackInSlot(islot))
+            .orElse(ItemStack.EMPTY), access);
     }
 }

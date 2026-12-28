@@ -1,5 +1,6 @@
 package de.srendi.advancedperipherals.gametest;
 
+import de.srendi.advancedperipherals.gametest.glasses.CuriosTests;
 import de.srendi.advancedperipherals.gametest.glasses.OverlayTests;
 import de.srendi.advancedperipherals.gametest.glasses.SmartChestplateTests;
 import de.srendi.advancedperipherals.gametest.glasses.SmartGlassesTests;
@@ -46,6 +47,8 @@ public final class APGameTests {
         SmartGlassesTests.register();
         SmartChestplateTests.register();
         OverlayTests.register();
+        if (mods.isLoaded("curios"))
+            CuriosTests.register();
         IntegrationTests.register();
         TurtleUpgradeTests.register();
         PocketUpgradeTests.register();

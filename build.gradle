@@ -96,9 +96,6 @@ sourceSets.main.java {
     // DimStorage
     exclude 'de/srendi/advancedperipherals/common/addons/dimstorage/**'
 
-    // Curios
-    exclude 'de/srendi/advancedperipherals/common/addons/curios/**'
-
 }
 
 neoForge {
@@ -354,6 +351,10 @@ dependencies {
     addonRuntime "maven.modrinth:geckolib:${geckolib_version}"
     addonRuntime "maven.modrinth:athena-ctm:${athena_version}"
 
+    // Curios
+    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+    addonRuntime "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+
     // Minecolonies
     /*compileOnly "com.ldtteam:blockui:${blockui_version}"
     compileOnly "com.ldtteam:domum-ornamentum:${domumornamentum_version}"
@@ -452,6 +453,7 @@ tasks.withType(ProcessResources).configureEach {
                              //mekanism_version          : mekanism_version,
                              //ae2things_version         : ae2things_version,
                              powah_version             : powah_version,
+                             curios_version            : curios_version,
                              oritech_version           : oritech_version,
                              extendedae_version        : extendedae_mod_version,
                              advancedae_version        : advancedae_version,]

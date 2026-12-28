@@ -18,6 +18,8 @@ import dan200.computercraft.shared.util.DataComponentUtil;
 import dan200.computercraft.shared.util.IDAssigner;
 import dan200.computercraft.shared.util.NonNegativeId;
 import dan200.computercraft.shared.util.StorageCapacity;
+import de.srendi.advancedperipherals.common.addons.APAddon;
+import de.srendi.advancedperipherals.common.addons.curios.CuriosRegistries;
 import de.srendi.advancedperipherals.common.component.ItemStackStorage;
 import de.srendi.advancedperipherals.common.items.base.BaseItem;
 import de.srendi.advancedperipherals.common.setup.APDataComponents;
@@ -80,6 +82,11 @@ public class SmartGlassesItem extends BaseItem {
     @Override
     public boolean isEnabled() {
         return true;
+    }
+
+    @Override
+    public boolean canEquip(ItemStack stack, EquipmentSlot slot, LivingEntity entity) {
+        return super.canEquip(stack, slot, entity) && getEquippedCurios(entity).isEmpty();
     }
 
     private boolean postInventoryTick(ItemStack stack, ServerLevel level, Entity entity, SmartGlassesComputer computer) {
@@ -205,11 +212,11 @@ public class SmartGlassesItem extends BaseItem {
     @Override
     @NotNull
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        ItemStack glasses = player.getItemInHand(hand);
         if (!player.isSecondaryUseActive()) {
-            return super.use(level, player, hand);
+            return glasses.canEquip(EquipmentSlot.HEAD, player) ? super.use(level, player, hand) : InteractionResult.PASS;
         }
 
-        ItemStack glasses = player.getItemInHand(hand);
         if (!(level instanceof ServerLevel serverLevel)) {
             return InteractionResult.SUCCESS;
         }
@@ -283,11 +290,18 @@ public class SmartGlassesItem extends BaseItem {
 
     public static ItemStack getEquipped(final LivingEntity entity) {
         final ItemStack glasses = entity.getItemBySlot(EquipmentSlot.HEAD);
-        return glasses.getItem() instanceof SmartGlassesItem ? glasses : ItemStack.EMPTY;
+        return glasses.getItem() instanceof SmartGlassesItem ? glasses : getEquippedCurios(entity);
+    }
+
+    private static ItemStack getEquippedCurios(final LivingEntity entity) {
+        return APAddon.CURIOS.isLoaded()
+            ? CuriosRegistries.findEquipped(entity, stack -> stack.getItem() instanceof SmartGlassesItem)
+            : ItemStack.EMPTY;
     }
 
     public static boolean containsGlassesStack(final Player player, final Predicate<ItemStack> tester) {
-        return player.getInventory().contains(tester);
+        return player.getInventory().contains(tester)
+            || APAddon.CURIOS.isLoaded() && !CuriosRegistries.findEquipped(player, tester).isEmpty();
     }
 
     public static <T> T getModuleData(final ItemStack stack, final Identifier moduleID, final DataComponentType<? extends T> component, final T defaultValue) {

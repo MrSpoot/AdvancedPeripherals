@@ -1,0 +1,28 @@
+{
+  "name": "Smart Glasses Modules",
+  "icon": "advancedperipherals:overlay_module",
+  "category": "advancedperipherals:items",
+  "pages": [
+    {
+      "type": "text",
+      "text": "Modules add abilities to the $(9)$(l:items/smart_glasses)Smart Glasses$(/l)$(). Install them in the second tab of the glasses. Programs reach them through the $(thing)back$() peripheral with $(thing)getModule$().$(p)For the full documentation please see the $(9)$(l:https://docs.advanced-peripherals.de/0.8/modules/)official wiki$(/l)$()!"
+    },
+    {
+      "type": "crafting",
+      "recipe": "advancedperipherals:overlay_module",
+      "recipe2": "advancedperipherals:hotkey_module"
+    },
+    {
+      "type": "text",
+      "text": "The $(item)Overlay Module$() draws text, shapes, items, blocks and images on your screen or in the world.$(p)The $(item)Hotkey Module$() sends an event with the time you held the key when you press $(k:keybind.advancedperipherals.glasses_hotkey)."
+    },
+    {
+      "type": "crafting",
+      "recipe": "advancedperipherals:nightvision_module"
+    },
+    {
+      "type": "text",
+      "text": "The $(item)Night Vision Module$() lets you see in the dark while the glasses are turned on.$(p)The $(9)$(l:items/keyboard)Keyboard$(/l)$() can be installed as a module as well."
+    }
+  ]
+}

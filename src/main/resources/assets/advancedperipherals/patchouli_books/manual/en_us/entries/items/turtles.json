@@ -1,0 +1,15 @@
+{
+  "name": "Turtle Upgrades",
+  "icon": "computercraft:turtle_advanced",
+  "category": "advancedperipherals:items",
+  "pages": [
+    {
+      "type": "text",
+      "text": "Most peripherals can be put on a turtle by combining the two. These upgrades only exist for turtles:$(li)$(thing)Compass$(): tells which direction the turtle faces$(li)$(thing)Saddle$(): the turtle picks up a creature or player and carries it around. Programs get the movement keys of a riding player$(li)$(9)$(l:items/chunk_controller)Chunk Controller$(/l)$(): keeps the chunk loaded"
+    },
+    {
+      "type": "text",
+      "text": "For the full documentation please see the $(9)$(l:https://docs.advanced-peripherals.de/0.8/turtles/)official wiki$(/l)$()!"
+    }
+  ]
+}

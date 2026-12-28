@@ -28,6 +28,7 @@ PUBLIC_REP_KEY=<Reposilite Access Token>
 ### Before release
 
 - Manually review `CHANGELOG.md` to check it for mistakes or some problems
+- Set `curseforge_project_id` (and `modrinth_project_id`) in `gradle.properties`, uploads need it
 - Make sure, that `mod_version` and `release_type` in `gradle.properties` matches to what you want to receive
 
 ### Release process
@@ -35,7 +36,7 @@ PUBLIC_REP_KEY=<Reposilite Access Token>
 - Execute `./gradlew patchChangelog` or manually update `CHANGELOG.md` and commit result to repository
 - ~~Run `git tag <minecraft_version>-<version>` to create git tag and push it to repository via `git push --tags`~~
 - Upload project to github via `./gradlew githubRelease`
-- Upload project to curseforge via `./gradlew curseforge`
+- Upload project to curseforge via `./gradlew publishCurseForge`, the page text is in [CURSEFORGE.md](CURSEFORGE.md)
 - Upload project to modrinth via `./gradlew publishModrinth`
 - Upload project to maven via `./gradlew publishAllPublicationsToPublicRepository`
 - Update `mod_version` to next patch or minor version, what you want

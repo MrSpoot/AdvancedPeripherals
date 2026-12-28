@@ -1,5 +1,7 @@
 package de.srendi.advancedperipherals.common.items;
 
+import de.srendi.advancedperipherals.common.addons.APAddon;
+import de.srendi.advancedperipherals.common.addons.curios.CuriosRegistries;
 import de.srendi.advancedperipherals.common.component.ItemStackStorage;
 import de.srendi.advancedperipherals.common.configuration.APConfig;
 import de.srendi.advancedperipherals.common.entity.SmartChestHand;
@@ -68,7 +70,12 @@ public class SmartChestplateItem extends BaseItem {
             return ItemStack.EMPTY;
         }
         final ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
-        return chest.getItem() instanceof SmartChestplateItem ? chest : ItemStack.EMPTY;
+        if (chest.getItem() instanceof SmartChestplateItem) {
+            return chest;
+        }
+        return APAddon.CURIOS.isLoaded()
+            ? CuriosRegistries.findEquipped(entity, stack -> stack.getItem() instanceof SmartChestplateItem)
+            : ItemStack.EMPTY;
     }
 
     public static final class DataStorage {

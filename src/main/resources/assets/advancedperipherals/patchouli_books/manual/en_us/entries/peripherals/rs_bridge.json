@@ -5,7 +5,7 @@
   "pages": [
     {
       "type": "text",
-      "text": "The RS Bridge is able to interact with Refined Storage. You can retrieve items, craft items, get all items as a list and more.$(p)For the full documentation please see the $(9)$(l:https://docs.advanced-peripherals.de/peripherals/rs_bridge/)official wiki page$(/l)$()!"
+      "text": "The RS Bridge is able to interact with Refined Storage. You can retrieve items, craft items, get all items as a list and more.$(p)For the full documentation please see the $(9)$(l:https://docs.advanced-peripherals.de/0.8/peripherals/base_storage_bridge/)official wiki page$(/l)$()!"
     },
     {
       "type": "crafting",
@@ -26,5 +26,6 @@
       },
       "text": "Connect your RS Bridge to a computer to make use of it!"
     }
-  ]
+  ],
+  "flag": "mod:refinedstorage"
 }

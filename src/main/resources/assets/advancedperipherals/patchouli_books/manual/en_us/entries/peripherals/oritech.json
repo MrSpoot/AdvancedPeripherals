@@ -1,0 +1,16 @@
+{
+  "name": "Oritech",
+  "icon": "oritech:nuclear_reactor_controller",
+  "category": "advancedperipherals:peripherals",
+  "flag": "mod:oritech",
+  "pages": [
+    {
+      "type": "text",
+      "text": "Computers can read and control these machines of Oritech directly, no extra block is needed:$(li)$(thing)Reactor controller$(): heat, rods, energy and the warning threshold$(li)$(thing)Processing machines and generators$(): progress, recipe, energy usage and upgrades"
+    },
+    {
+      "type": "text",
+      "text": "$(li)$(thing)Drone port$(): status, incoming deliveries and the target, which can be changed$(li)$(thing)Particle accelerator$(): speed, item and position of the particle$(br2)Machines and drone ports can also be turned off and on with $(thing)setEnabled$()."
+    }
+  ]
+}

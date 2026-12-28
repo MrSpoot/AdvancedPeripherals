@@ -2,6 +2,8 @@ package de.srendi.advancedperipherals.common.setup;
 
 import dan200.computercraft.api.media.MediaCapability;
 import dan200.computercraft.shared.media.MountMedia;
+import de.srendi.advancedperipherals.common.addons.curios.CuriosRegistries;
+import de.srendi.advancedperipherals.common.addons.APAddon;
 import de.srendi.advancedperipherals.common.items.SmartChestplateItem;
 import de.srendi.advancedperipherals.common.items.SmartGlassesItem;
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.OverlayObjectType;
@@ -108,5 +110,8 @@ public class APRegistration {
         event.registerItem(MediaCapability.get(), (stack, ignored) -> MountMedia.COMPUTER, smartGlasses);
         event.registerItem(Capabilities.Item.ITEM, (stack, access) -> SmartGlassesItem.createItemHandlerCap(access), smartGlasses);
         event.registerItem(Capabilities.Item.ITEM, (stack, access) -> SmartChestplateItem.createItemHandlerCap(access), APItems.SMART_CHESTPLATE.get());
+        if (APAddon.CURIOS.isLoaded()) {
+            CuriosRegistries.registerCapabilities(event);
+        }
     }
 }

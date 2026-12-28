@@ -74,12 +74,21 @@ public class SmartGlassesCurio implements ICurio {
         if (context.cosmetic()) {
             return;
         }
-        if (newStack.getItem() == this.item && SmartGlassesItem.getComputerID(this.stack) == SmartGlassesItem.getComputerID(newStack)) {
+        final LivingEntity owner = context.entity();
+        if (owner.level() instanceof ServerLevel serverLevel) {
+            this.item.onUnequip(this.stack, serverLevel, owner);
+        }
+    }
+
+    // Curios calls this instead of onUnequip when the new stack is the same item
+    @Override
+    public void onStateChange(SlotContext context, ItemStack oldStack) {
+        if (context.cosmetic() || SmartGlassesItem.getComputerID(this.stack) == SmartGlassesItem.getComputerID(oldStack)) {
             return;
         }
         final LivingEntity owner = context.entity();
         if (owner.level() instanceof ServerLevel serverLevel) {
-            this.item.onUnequip(this.stack, serverLevel, owner);
+            this.item.onUnequip(oldStack, serverLevel, owner);
         }
     }
 
@@ -92,7 +101,10 @@ public class SmartGlassesCurio implements ICurio {
         if (owner.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof SmartGlassesItem) {
             return;
         }
-        this.item.onEquippedTick(this.stack, owner.level(), owner);
+        // The client ticks worn glasses by itself, see ClientEventSubscriber
+        if (owner.level() instanceof ServerLevel serverLevel) {
+            this.item.onEquippedTick(this.stack, serverLevel, owner);
+        }
     }
 
     private static ItemStack getSmartGlasses(SlotContext context) {

@@ -1,0 +1,15 @@
+{
+  "name": "Smart Rail",
+  "icon": "advancedperipherals:smart_rail",
+  "category": "advancedperipherals:peripherals",
+  "pages": [
+    {
+      "type": "text",
+      "text": "The Smart Rail is a rail that is controlled by a computer. It can stop minecarts, let them pass or accelerate them in either direction, and activate them like an activator rail.$(p)Computers can also read the minecarts on it and get an event when one arrives or leaves.$(p)For the full documentation please see the $(9)$(l:https://docs.advanced-peripherals.de/0.8/peripherals/smart_rail/)official wiki page$(/l)$()!"
+    },
+    {
+      "type": "crafting",
+      "recipe": "advancedperipherals:smart_rail"
+    }
+  ]
+}

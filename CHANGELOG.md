@@ -17,13 +17,15 @@ First release of the unofficial port, based on Advanced Peripherals 0.8.3a.
 - Oritech machine integration: processing machines and fuel generators are `oritech_machine` peripherals with `isWorking`, `isEnabled`/`setEnabled` (turn a machine off without a redstone addon), `isFormed`, `getProgress`, `getRecipe` (inputs, outputs, fluids and time with the current upgrades), `getEnergyUsage` and `getUpgrades`
 - Oritech drone port integration: drone ports are `oritech_drone_port` peripherals with `isFormed`, `getTarget`/`setTarget` (choose the destination without a target designator), `getStatus`, `isSending`, `getIncoming` (the delivery on its way), `getFlightEnergy` and `isEnabled`/`setEnabled`
 - Oritech particle accelerator integration: the accelerator is an `oritech_particle_accelerator` peripheral with `isRunning`, `getParticle` (speed, item, position and next gate of the particle in the ring) and `getLastExitedParticle`
+- Guide book pages for the Smart Glasses and their modules, Keyboard, Smart Chestplate, Distance and Fluid Detector, Smart Rail, turtle upgrades and the Oritech integration
+- Players have the Curios head slot, so Smart Glasses can be worn together with a helmet without another mod adding the slot
 
 ### Changed
 - Ported to Minecraft 26.1.2 and NeoForge 26.1.2.130
 - Villager trades are now data-driven (`villager_trade` / `trade_set`) and still follow the config
 
 ### Removed
-- Temporarily disabled the Minecolonies, Mekanism, Create, DimStorage and Curios integrations, including the Colony Integrator and the Gas Detector
+- Temporarily disabled the Minecolonies, Mekanism, Create and DimStorage integrations, including the Colony Integrator and the Gas Detector
 
 ### Fixed
 - A mod integration failing to load because the mod is installed in an unsupported version crashing the game; only that integration is now skipped
@@ -36,6 +38,7 @@ First release of the unofficial port, based on Advanced Peripherals 0.8.3a.
 - Smart Glasses replacing an installed module when an item was inserted into its slot
 - Smart Glasses overlay `getGuiSize` returning 0 when the module was installed while wearing the glasses
 - Smart Chestplate `smartHandSuckItem` only picking up a single item with an empty hand
+- Guide book links to the wiki, and pages of bridges showing up without their storage mod
 
 ## [1.21.1-0.8.3a] - 2026-12-27
 - Update compatibility to CC: Tweaked 1.122.0.

@@ -1,0 +1,30 @@
+{
+  "name": "Distance Detector",
+  "icon": "advancedperipherals:distance_detector",
+  "category": "advancedperipherals:peripherals",
+  "pages": [
+    {
+      "type": "text",
+      "text": "The Distance Detector measures the distance to the first block or entity in front of it. The laser that shows where it looks can be turned off, and transparent blocks can be ignored.$(p)For the full documentation please see the $(9)$(l:https://docs.advanced-peripherals.de/0.8/peripherals/distance_detector/)official wiki page$(/l)$()!"
+    },
+    {
+      "type": "crafting",
+      "recipe": "advancedperipherals:distance_detector"
+    },
+    {
+      "type": "multiblock",
+      "multiblock": {
+        "mapping": {
+          "0": "computercraft:computer_advanced",
+          "P": "advancedperipherals:distance_detector"
+        },
+        "pattern": [
+          [
+            "0P"
+          ]
+        ]
+      },
+      "text": "Connect your Distance Detector to a computer to make use of it!"
+    }
+  ]
+}
