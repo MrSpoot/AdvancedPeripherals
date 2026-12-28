@@ -30,6 +30,10 @@ import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesSideAccess;
 import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesSlot;
 import de.srendi.advancedperipherals.common.smartglasses.modules.IModule;
 import de.srendi.advancedperipherals.common.smartglasses.modules.IModuleItem;
+import de.srendi.advancedperipherals.AdvancedPeripherals;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.equipment.EquipmentAsset;
+import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
@@ -60,13 +64,15 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class SmartGlassesItem extends BaseItem {
+    public static final ResourceKey<EquipmentAsset> EQUIPMENT_ASSET = ResourceKey.create(EquipmentAssets.ROOT_ID, AdvancedPeripherals.getRL("smart_glasses"));
+
     // Not Properties#humanoidArmor, the glasses must not have a durability. They would break together with their computer
     public SmartGlassesItem(ArmorMaterial material, Properties properties) {
         super(properties
             .stacksTo(1)
             .attributes(material.createAttributes(ArmorType.HELMET))
             .enchantable(material.enchantmentValue())
-            .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD).setEquipSound(material.equipSound()).setAsset(material.assetId()).build()));
+            .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD).setEquipSound(material.equipSound()).setAsset(EQUIPMENT_ASSET).build()));
     }
 
     @Nullable

@@ -23,6 +23,7 @@ First release of the unofficial port, based on Advanced Peripherals 0.8.3a.
 ### Changed
 - Ported to Minecraft 26.1.2 and NeoForge 26.1.2.130
 - Villager trades are now data-driven (`villager_trade` / `trade_set`) and still follow the config
+- Worn Smart Glasses look like glasses instead of a helmet, and are also visible in the Curios slot
 
 ### Removed
 - Temporarily disabled the Minecolonies, Mekanism, Create and DimStorage integrations, including the Colony Integrator and the Gas Detector

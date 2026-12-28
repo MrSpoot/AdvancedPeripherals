@@ -1,5 +1,6 @@
 package de.srendi.advancedperipherals.client;
 
+import de.srendi.advancedperipherals.client.smartglasses.SmartGlassesCurioRenderer;
 import de.srendi.advancedperipherals.client.screens.KeyboardScreen;
 import de.srendi.advancedperipherals.client.screens.SmartGlassesScreen;
 import de.srendi.advancedperipherals.client.smartglasses.OverlayModuleOverlay;
@@ -31,6 +32,9 @@ public class ClientRegistry {
     public static void onClientSetup(FMLClientSetupEvent event) {
         if (APAddon.AE2.isLoaded()) {
             AERendererRegister.register();
+        }
+        if (APAddon.CURIOS.isLoaded()) {
+            SmartGlassesCurioRenderer.register();
         }
     }
 
