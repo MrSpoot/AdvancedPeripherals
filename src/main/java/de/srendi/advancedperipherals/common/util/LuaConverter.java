@@ -151,7 +151,7 @@ public class LuaConverter {
             data.put("uuid", entity.getStringUUID());
             EntityType<?> type = entity.getType();
             data.put("displayName", type.getDescription().getString());
-            data.put("name", type.builtInRegistryHolder().key().location().toString());
+            data.put("name", type.builtInRegistryHolder().key().identifier().toString());
             if (entity.hasCustomName()) {
                 data.put("customName", entity.getCustomName().getString());
             }
@@ -164,8 +164,8 @@ public class LuaConverter {
                 data.put("dy", delta.y);
                 data.put("dz", delta.z);
                 // TODO: df, du, dr?
-                data.put("dimension", entity.level().dimension().location().toString());
-                data.put("tags", entity.getTags());
+                data.put("dimension", entity.level().dimension().identifier().toString());
+                data.put("tags", entity.entityTags());
                 data.put("category", type.getCategory().getName());
                 data.put("canBurn", entity.fireImmune());
                 data.put("canFreeze", entity.canFreeze());
@@ -206,7 +206,7 @@ public class LuaConverter {
             data.put("score", entity.getScore());
             data.put("luck", entity.getLuck());
             Inventory inv = entity.getInventory();
-            data.put("handSlot", inv.selected + 1);
+            data.put("handSlot", inv.getSelectedSlot() + 1);
             if (ctx.detailed()) {
                 Map<Integer, Object> invMap = new HashMap<>();
                 for (int slot = 0; slot < inv.getContainerSize(); slot++) {
@@ -217,9 +217,10 @@ public class LuaConverter {
                 }
                 data.put("inventory", invMap);
 
-                data.put("respawnPosition", LuaConverter.posToLua(entity.getRespawnPosition()));
-                data.put("respawnDimension", entity.getRespawnDimension().location().toString());
-                data.put("respawnAngle", entity.getRespawnAngle());
+                ServerPlayer.RespawnConfig respawn = entity.getRespawnConfig();
+                data.put("respawnPosition", respawn == null ? null : LuaConverter.posToLua(respawn.respawnData().pos()));
+                data.put("respawnDimension", ServerPlayer.RespawnConfig.getDimensionOrDefault(respawn).identifier().toString());
+                data.put("respawnAngle", respawn == null ? 0f : respawn.respawnData().yaw());
             }
         });
     }
@@ -245,9 +246,7 @@ public class LuaConverter {
     public static Map<String, Object> blockStateValuesToLua(BlockState state) {
         return Map.ofEntries(
             state.getValues()
-                .entrySet()
-                .stream()
-                .map((entry) -> Map.entry(entry.getKey().getName(), stateToLua(entry.getKey(), entry.getValue())))
+                .map((entry) -> Map.entry(entry.property().getName(), stateToLua(entry.property(), entry.value())))
                 .toArray(Map.Entry[]::new)
         );
     }
@@ -458,7 +457,7 @@ public class LuaConverter {
 
     private static String registryToSlashString(final ResourceKey<? extends Registry<?>> key) {
         synchronized (REGISTRY2SLASH_STRING_CACHE) {
-            return REGISTRY2SLASH_STRING_CACHE.computeIfAbsent(key, (k) -> k.location().toString() + "/");
+            return REGISTRY2SLASH_STRING_CACHE.computeIfAbsent(key, (k) -> k.identifier().toString() + "/");
         }
     }
 

@@ -5,8 +5,8 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects.ThreeDimensionalObject;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 
 import java.util.function.Function;
 
@@ -99,7 +99,7 @@ public class APRenderTypes {
             .setOutputState(RenderStateShard.TRANSLUCENT_TARGET)
     );
 
-    public static Function<ThreeDimensionalObject, RenderType> createQuadsTex3DMap(ResourceLocation texture) {
+    public static Function<ThreeDimensionalObject, RenderType> createQuadsTex3DMap(Identifier texture) {
         return create3DRenderTypeGetter(
             "ap_overlay_3d_quads_tex",
             DefaultVertexFormat.POSITION_TEX_COLOR,

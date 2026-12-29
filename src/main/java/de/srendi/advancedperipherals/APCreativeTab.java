@@ -39,7 +39,7 @@ public class APCreativeTab {
 
     // Friendly stolen from CC:Tweaked ModRegistry.class
     private static boolean isOurUpgrade(Holder.Reference<? extends UpgradeBase> upgrade) {
-        String namespace = upgrade.key().location().getNamespace();
+        String namespace = upgrade.key().identifier().getNamespace();
         return namespace.equals(AdvancedPeripherals.MOD_ID);
     }
 

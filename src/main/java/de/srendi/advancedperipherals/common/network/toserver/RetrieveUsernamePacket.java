@@ -1,6 +1,5 @@
 package de.srendi.advancedperipherals.common.network.toserver;
 
-import com.mojang.authlib.GameProfile;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.common.network.IAPPacket;
 import de.srendi.advancedperipherals.common.network.toclient.UsernameToCachePacket;
@@ -12,6 +11,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
+import net.minecraft.server.players.NameAndId;
 
 public class RetrieveUsernamePacket implements IAPPacket {
 
@@ -32,11 +32,11 @@ public class RetrieveUsernamePacket implements IAPPacket {
         if (!(context.player() instanceof ServerPlayer player)) {
             return;
         }
-        GameProfile gameProfile = player.serverLevel().getServer().getProfileCache().get(uuid).orElse(null);
+        NameAndId gameProfile = player.level().getServer().services().nameToIdCache().get(uuid).orElse(null);
         if (gameProfile == null) {
             return;
         }
-        PacketDistributor.sendToPlayer(player, new UsernameToCachePacket(gameProfile.getId(), gameProfile.getName()));
+        PacketDistributor.sendToPlayer(player, new UsernameToCachePacket(gameProfile.id(), gameProfile.name()));
     }
 
     @Override

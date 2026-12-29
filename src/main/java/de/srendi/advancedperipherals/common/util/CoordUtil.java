@@ -4,7 +4,6 @@ import dan200.computercraft.core.computer.ComputerSide;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.FrontAndTop;
-import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -104,7 +103,7 @@ public class CoordUtil {
         // Use manhattan distance, not euclidean distance to keep same behavior than other `isInRange` functions
         if (maxRange != -1 && x + y + z > maxRange)
             return false;
-        return world.getNearbyPlayers(TargetingConditions.forNonCombat(), null, AABB.encapsulatingFullBlocks(firstPos, secondPos)).contains(player);
+        return world.getEntitiesOfClass(Player.class, AABB.encapsulatingFullBlocks(firstPos, secondPos)).contains(player);
     }
 
     @Nullable

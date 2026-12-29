@@ -84,7 +84,7 @@ public class PocketPeripheralOwner extends BasePeripheralOwner {
     @Override
     @NotNull
     public Direction getFacing() {
-        return Direction.getNearest(this.getDirection());
+        return Direction.getApproximateNearest(this.getDirection());
     }
 
     @Override
@@ -94,7 +94,7 @@ public class PocketPeripheralOwner extends BasePeripheralOwner {
         if (owner == null) {
             return FrontAndTop.NORTH_UP;
         }
-        return FrontAndTop.fromFrontAndTop(getFacing(), Direction.getNearest(owner.getUpVector(1.0f)));
+        return FrontAndTop.fromFrontAndTop(getFacing(), Direction.getApproximateNearest(owner.getUpVector(1.0f)));
     }
 
     @Override

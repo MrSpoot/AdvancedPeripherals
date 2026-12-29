@@ -5,12 +5,12 @@ import de.srendi.advancedperipherals.client.APRenderTypes;
 import de.srendi.advancedperipherals.client.RenderUtil;
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects.LineObject;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.joml.Matrix4f;
 
 public class LineRenderer extends Simple2DObjectRenderer<LineObject> {
     @Override
-    public void render(LineObject line, GuiGraphics gui, DeltaTracker partialTick, boolean is3D) {
+    public void render(LineObject line, GuiGraphicsExtractor gui, DeltaTracker partialTick, boolean is3D) {
         VertexConsumer bufferBuilder = gui.bufferSource().getBuffer(APRenderTypes.QUADS_2D);
 
         float width = line.width;

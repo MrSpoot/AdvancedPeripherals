@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects.RenderableObject;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -13,10 +13,10 @@ import org.joml.Quaternionf;
 import java.util.List;
 
 public abstract class Simple2DObjectRenderer<O extends RenderableObject> implements IObjectRenderer<O> {
-    protected abstract void render(O object, GuiGraphics gui, DeltaTracker partialTick, boolean is3D);
+    protected abstract void render(O object, GuiGraphicsExtractor gui, DeltaTracker partialTick, boolean is3D);
 
     @Override
-    public void render2D(List<O> batch, GuiGraphics gui, DeltaTracker partialTickTracker) {
+    public void render2D(List<O> batch, GuiGraphicsExtractor gui, DeltaTracker partialTickTracker) {
         float partialTick = partialTickTracker.getGameTimeDeltaPartialTick(true);
         PoseStack.Pose last = gui.pose().last();
         gui.pose().pushPose();
@@ -34,7 +34,7 @@ public abstract class Simple2DObjectRenderer<O extends RenderableObject> impleme
     public void render3D(List<O> batch, RenderLevelStageEvent event, PoseStack poseStack, Vec3 eyePos, Quaternionf eyeRotation) {
         Minecraft minecraft = Minecraft.getInstance();
         MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
-        GuiGraphics gui = new GuiGraphics(minecraft, bufferSource);
+        GuiGraphicsExtractor gui = new GuiGraphicsExtractor(minecraft, bufferSource);
         DeltaTracker partialTick = event.getPartialTick();
 
         for (O obj : batch) {

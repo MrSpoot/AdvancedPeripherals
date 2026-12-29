@@ -1,5 +1,6 @@
 package de.srendi.advancedperipherals.common.blocks.blockentities;
 
+import net.minecraft.world.level.storage.ValueInput;
 import de.srendi.advancedperipherals.common.addons.computercraft.peripheral.DistanceDetectorPeripheral;
 import de.srendi.advancedperipherals.common.blocks.base.PeripheralBlockEntity;
 import de.srendi.advancedperipherals.common.configuration.APConfig;
@@ -64,12 +65,12 @@ public class DistanceDetectorEntity extends PeripheralBlockEntity<DistanceDetect
     }
 
     @Override
-    public void loadAdditional(@NotNull CompoundTag compound, @NotNull HolderLookup.Provider provider) {
-        this.setMaxRange(compound.getFloat("maxRange"));
-        this.currentDistance = compound.getFloat("currentDistance");
+    public void loadAdditional(@NotNull ValueInput compound) {
+        this.setMaxRange(compound.getFloatOr("maxRange", 0));
+        this.currentDistance = compound.getFloatOr("currentDistance", 0);
         this.lerpSteps = 2;
-        this.showLaser = compound.getBoolean("showLaser");
-        super.loadAdditional(compound, provider);
+        this.showLaser = compound.getBooleanOr("showLaser", false);
+        super.loadAdditional(compound);
     }
 
     @Override

@@ -6,16 +6,16 @@ import de.srendi.advancedperipherals.client.screens.base.BaseScreen;
 import de.srendi.advancedperipherals.common.blocks.blockentities.InventoryManagerEntity;
 import de.srendi.advancedperipherals.common.container.InventoryManagerContainer;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
 public class InventoryManagerScreen extends BaseScreen<InventoryManagerContainer> {
-    private static final ResourceLocation BACKGROUND = AdvancedPeripherals.getRL("textures/gui/inventory_manager_gui.png");
+    private static final Identifier BACKGROUND = AdvancedPeripherals.getRL("textures/gui/inventory_manager_gui.png");
 
     public InventoryManagerScreen(InventoryManagerContainer screenContainer, Inventory inv, Component titleIn) {
         super(screenContainer, inv, titleIn);
@@ -32,12 +32,12 @@ public class InventoryManagerScreen extends BaseScreen<InventoryManagerContainer
     }
 
     @Override
-    public ResourceLocation getBackgroundTexture() {
+    public Identifier getBackgroundTexture() {
         return BACKGROUND;
     }
 
     @Override
-    public void render(@NotNull GuiGraphics gui, int x, int y, float partialTicks) {
+    public void render(@NotNull GuiGraphicsExtractor gui, int x, int y, float partialTicks) {
         super.render(gui, x, y, partialTicks);
         InventoryManagerEntity blockEntity = (InventoryManagerEntity) this.menu.getBlockEntity();
         Font font = gui.minecraft.font;

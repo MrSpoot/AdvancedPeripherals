@@ -3,7 +3,6 @@ package de.srendi.advancedperipherals.common.smartglasses;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.api.pocket.IPocketUpgrade;
 import dan200.computercraft.api.upgrades.UpgradeData;
-import dan200.computercraft.api.upgrades.UpgradeHandle;
 import dan200.computercraft.core.computer.ComputerSide;
 import dan200.computercraft.impl.PocketUpgrades;
 import dan200.computercraft.shared.computer.core.ServerComputer;
@@ -182,7 +181,7 @@ public class SmartGlassesComputer extends ServerComputer {
     }
 
     public <T> T getModuleData(final DataComponentType<? extends T> component, final T defaultValue) {
-        Optional<T> value = (Optional<T>) this.moduleDatas.get(component);
+        Optional<T> value = (Optional<T>) this.moduleDatas.getPatch(component);
         if (value == null) {
             return defaultValue;
         }
@@ -397,7 +396,7 @@ public class SmartGlassesComputer extends ServerComputer {
         }
     }
 
-    private final class UpgradeHandler<U extends IPocketUpgrade> implements UpgradeHandle<U> {
+    private final class UpgradeHandler<U extends IPocketUpgrade> {
         private UpgradeData<U> upgrade;
         private final Holder.Reference<U> upgradeType;
         private final ComputerSide side;
@@ -408,37 +407,26 @@ public class SmartGlassesComputer extends ServerComputer {
             this.side = side;
         }
 
-        @Override
         public U getUpgrade() {
             return this.upgradeType.value();
         }
 
-        @Override
         public synchronized ItemStack getItem() {
-            return this.upgrade.getUpgradeItem();
+            return this.upgrade.getUpgradeItem().create();
         }
 
-        @Override
-        public synchronized void setItem(ItemStack stack) {
-            this.upgrade = UpgradeData.of(this.upgradeType, stack, this.upgrade.data());
-            SmartGlassesComputer.this.upgradesUpdated = true;
-        }
-
-        @Override
         public synchronized DataComponentPatch getData() {
             return this.upgrade.data();
         }
 
-        @Override
         public synchronized void setData(DataComponentPatch data) {
             if (this.upgrade.data().equals(data)) {
                 return;
             }
-            this.upgrade = UpgradeData.of(this.upgradeType, this.upgrade.getUpgradeItem(), data);
+            this.upgrade = UpgradeData.of(this.upgradeType, data);
             SmartGlassesComputer.this.upgradesUpdated = true;
         }
 
-        @Override
         public void remove() {
             int slot = SmartGlassesSlot.sideToIndex(this.side);
             synchronized (SmartGlassesComputer.this.upgrades) {

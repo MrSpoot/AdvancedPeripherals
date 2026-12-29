@@ -110,7 +110,7 @@ public class TurtlePeripheralOwner extends BasePeripheralOwner {
         if (owningPlayer == null) {
             return null;
         }
-        return this.getLevel().getServer().getPlayerList().getPlayer(owningPlayer.getId());
+        return this.getLevel().getServer().getPlayerList().getPlayer(owningPlayer.id());
     }
 
     @Override

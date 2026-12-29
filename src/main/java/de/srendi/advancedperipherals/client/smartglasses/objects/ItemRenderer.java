@@ -2,13 +2,13 @@ package de.srendi.advancedperipherals.client.smartglasses.objects;
 
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects.ItemObject;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 public class ItemRenderer extends Simple2DObjectRenderer<ItemObject> {
     @Override
-    protected void render(ItemObject object, GuiGraphics gui, DeltaTracker partialTick, boolean is3D) {
+    protected void render(ItemObject object, GuiGraphicsExtractor gui, DeltaTracker partialTick, boolean is3D) {
         if (object.item == null) {
             return;
         }

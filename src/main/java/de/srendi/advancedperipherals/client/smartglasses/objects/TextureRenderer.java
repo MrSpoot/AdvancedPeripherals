@@ -5,15 +5,15 @@ import de.srendi.advancedperipherals.client.RenderUtil;
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects.TextureObject;
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects.ThreeDimensionalObject;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import org.joml.Matrix4f;
 
 import java.util.function.Function;
 
 public class TextureRenderer extends Simple2DObjectRenderer<TextureObject> {
     @Override
-    protected void render(TextureObject obj, GuiGraphics gui, DeltaTracker partialTick, boolean is3D) {
+    protected void render(TextureObject obj, GuiGraphicsExtractor gui, DeltaTracker partialTick, boolean is3D) {
         Function<ThreeDimensionalObject, RenderType> renderTypesMap = obj.updateAndGetRenderTypes();
         if (renderTypesMap == null) {
             return;

@@ -1,5 +1,7 @@
 package de.srendi.advancedperipherals.common.blocks.blockentities;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import de.srendi.advancedperipherals.common.addons.computercraft.peripheral.InventoryManagerPeripheral;
 import de.srendi.advancedperipherals.common.blocks.base.IInventoryMenuBlock;
 import de.srendi.advancedperipherals.common.blocks.base.PeripheralBlockEntity;
@@ -8,8 +10,6 @@ import de.srendi.advancedperipherals.common.items.MemoryCardItem;
 import de.srendi.advancedperipherals.common.setup.APBlockEntityTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -23,6 +23,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
 
 import static de.srendi.advancedperipherals.common.setup.APDataComponents.OWNER;
 
@@ -81,16 +82,16 @@ public class InventoryManagerEntity extends PeripheralBlockEntity<InventoryManag
     }
 
     @Override
-    protected void loadAdditional(@NotNull CompoundTag data, @NotNull HolderLookup.Provider provider) {
-        this.owner = data.contains("ownerId") ? data.getUUID("ownerId") : null;
-        super.loadAdditional(data, provider);
+    protected void loadAdditional(@NotNull ValueInput data) {
+        this.owner = data.read("ownerId", UUIDUtil.CODEC).orElse(null);
+        super.loadAdditional(data);
     }
 
     @Override
-    protected void saveShared(@NotNull CompoundTag data, @NotNull HolderLookup.Provider provider) {
-        super.saveShared(data, provider);
+    protected void saveShared(@NotNull ValueOutput data) {
+        super.saveShared(data);
         if (this.owner != null) {
-            data.putUUID("ownerId", this.owner);
+            data.store("ownerId", UUIDUtil.CODEC, this.owner);
         } else {
             // This magic field is required for loadAdditional to run by an update packet,
             // since loadAdditional won't execute when the update tag is empty.

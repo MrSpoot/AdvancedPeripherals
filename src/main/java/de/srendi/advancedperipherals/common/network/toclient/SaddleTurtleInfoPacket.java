@@ -31,7 +31,7 @@ public class SaddleTurtleInfoPacket implements IAPPacket {
 
     @Override
     public void handle(IPayloadContext context) {
-        if (!FMLEnvironment.dist.isClient()) {
+        if (!FMLEnvironment.getDist().isClient()) {
             return;
         }
         SADDLE_TURTLE_OVERLAY.setFuelLevel(this.fuelLevel);

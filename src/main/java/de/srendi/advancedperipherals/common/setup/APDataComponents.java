@@ -135,7 +135,7 @@ public class APDataComponents {
     }
 
     private static DeferredHolder<DataComponentType<?>, DataComponentType<Component>> registerComponent(String name) {
-        return simple(name, builder -> builder.persistent(ComponentSerialization.FLAT_CODEC)
+        return simple(name, builder -> builder.persistent(ComponentSerialization.CODEC)
                 .networkSynchronized(ComponentSerialization.STREAM_CODEC)
                 .cacheEncoding());
     }

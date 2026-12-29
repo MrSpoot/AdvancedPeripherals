@@ -1,5 +1,7 @@
 package de.srendi.advancedperipherals.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import dan200.computercraft.api.turtle.ITurtleAccess;
 import dan200.computercraft.shared.computer.core.ServerComputer;
 import dan200.computercraft.shared.network.container.ComputerContainerData;
@@ -14,9 +16,8 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.HasCustomInventoryScreen;
@@ -79,10 +80,10 @@ public class TurtleSeatEntity extends Entity implements HasCustomInventoryScreen
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag storage) {}
+    public void readAdditionalSaveData(ValueInput storage) {}
 
     @Override
-    public void addAdditionalSaveData(CompoundTag storage) {}
+    public void addAdditionalSaveData(ValueOutput storage) {}
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {}
@@ -121,15 +122,15 @@ public class TurtleSeatEntity extends Entity implements HasCustomInventoryScreen
 
     @Override
     public void baseTick() {
-        if (this.level().isClientSide && (this.turtle == null || this.turtle.isRemoved())) {
+        if (this.level().isClientSide() && (this.turtle == null || this.turtle.isRemoved())) {
             if (this.level().getBlockEntity(this.blockPosition()) instanceof TurtleBlockEntity be) {
                 this.turtle = be.getAccess();
             }
         }
         if (this.turtle != null && !this.turtle.isRemoved() && this.turtle instanceof TurtleBrain brain) {
-            this.moveTo(brain.getVisualPosition(1.0f));
+            this.snapTo(brain.getVisualPosition(1.0f));
         }
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             return;
         }
         this.life--;
@@ -167,7 +168,7 @@ public class TurtleSeatEntity extends Entity implements HasCustomInventoryScreen
 
     @Override
     public void openCustomInventoryScreen(Player player) {
-        if (!this.level().isClientSide && this.hasPassenger(player)) {
+        if (!this.level().isClientSide() && this.hasPassenger(player)) {
             if (this.inputs.down()) {
                 player.stopRiding();
                 this.discard();
@@ -197,7 +198,7 @@ public class TurtleSeatEntity extends Entity implements HasCustomInventoryScreen
         }
 
         @Override
-        public ResourceLocation getTextureLocation(TurtleSeatEntity entity) {
+        public Identifier getTextureLocation(TurtleSeatEntity entity) {
             return null;
         }
     }

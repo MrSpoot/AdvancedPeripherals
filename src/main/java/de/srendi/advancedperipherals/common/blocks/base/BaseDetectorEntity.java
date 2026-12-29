@@ -1,11 +1,11 @@
 package de.srendi.advancedperipherals.common.blocks.base;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import de.srendi.advancedperipherals.common.util.proxy.IStorageProxy;
 import de.srendi.advancedperipherals.lib.peripherals.BasePeripheral;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -123,15 +123,15 @@ public abstract class BaseDetectorEntity<T, S extends IStorageProxy, P extends B
     }
 
     @Override
-    public void saveAdditional(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
-        super.saveAdditional(tag, provider);
+    public void saveAdditional(@NotNull ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putLong(RATE_LIMIT_TAG, this.getTransferRateLimit());
     }
 
     @Override
-    public void loadAdditional(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
-        this.proxy.setTransferRate(tag.getLong(RATE_LIMIT_TAG));
-        super.loadAdditional(tag, provider);
+    public void loadAdditional(@NotNull ValueInput tag) {
+        this.proxy.setTransferRate(tag.getLongOr(RATE_LIMIT_TAG, 0));
+        super.loadAdditional(tag);
     }
 
     @Override
@@ -151,8 +151,8 @@ public abstract class BaseDetectorEntity<T, S extends IStorageProxy, P extends B
     public static class Type<T extends BaseDetectorEntity<C, ?, ?>, C> extends PeripheralBlockEntity.Type<T> {
         private final BlockCapability<C, Direction> capability;
 
-        protected Type(BlockEntitySupplier<? extends T> factory, Set<Block> validBlocks, com.mojang.datafixers.types.Type<?> dataType, BlockCapability<C, Direction> capability) {
-            super(factory, validBlocks, dataType);
+        protected Type(BlockEntitySupplier<? extends T> factory, Set<Block> validBlocks, BlockCapability<C, Direction> capability) {
+            super(factory, validBlocks);
             this.capability = capability;
         }
 

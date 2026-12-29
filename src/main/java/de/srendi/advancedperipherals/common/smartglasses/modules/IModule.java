@@ -1,14 +1,14 @@
 package de.srendi.advancedperipherals.common.smartglasses.modules;
 
 import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesSideAccess;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public interface IModule {
 
     @NotNull
-    ResourceLocation getId();
+    Identifier getId();
 
     /**
      * Used to access this module via {@code smartglasses.modules.<alias>}.

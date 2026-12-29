@@ -11,7 +11,7 @@ import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesComputer;
 import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesSideAccess;
 import de.srendi.advancedperipherals.lib.peripherals.BasePeripheral;
 import de.srendi.advancedperipherals.lib.peripherals.BoundMethod;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,14 +24,14 @@ public class ModulePeripheral extends BasePeripheral<ModulePeripheralOwner> {
     public static final String PERIPHERAL_TYPE = "smart_glasses";
     private static final int BUILTIN_METHODS = 2;
 
-    private volatile SortedMap<ResourceLocation, CompiledModule> moduleMap = new TreeMap<>();
+    private volatile SortedMap<Identifier, CompiledModule> moduleMap = new TreeMap<>();
 
     public ModulePeripheral(SmartGlassesComputer computer) {
         super(PERIPHERAL_TYPE, new ModulePeripheralOwner(computer));
     }
 
     public void updateModules(Collection<@NotNull IModule> modules) {
-        SortedMap<ResourceLocation, CompiledModule> moduleMap = new TreeMap<>();
+        SortedMap<Identifier, CompiledModule> moduleMap = new TreeMap<>();
         SmartGlassesSideAccess smartGlassesModuleAccess = getPeripheralOwner().getComputer().getSmartGlassesModuleAccess();
         for (IModule module : modules) {
             IModuleFunctions functions = module.getFunctions(smartGlassesModuleAccess);
@@ -47,12 +47,12 @@ public class ModulePeripheral extends BasePeripheral<ModulePeripheralOwner> {
 
     @LuaFunction
     public final String[] getModules() {
-        return this.moduleMap.keySet().stream().map(ResourceLocation::toString).toArray(String[]::new);
+        return this.moduleMap.keySet().stream().map(Identifier::toString).toArray(String[]::new);
     }
 
     @LuaFunction
     public final boolean hasModule(String moduleId) {
-        ResourceLocation id = ResourceLocation.tryParse(moduleId);
+        Identifier id = Identifier.tryParse(moduleId);
         if (id == null) {
             return false;
         }
@@ -61,7 +61,7 @@ public class ModulePeripheral extends BasePeripheral<ModulePeripheralOwner> {
 
     @LuaFunction
     public final BindedModule getModule(IComputerAccess computerAccess, String moduleId) {
-        ResourceLocation id = ResourceLocation.tryParse(moduleId);
+        Identifier id = Identifier.tryParse(moduleId);
         if (id == null) {
             return null;
         }
@@ -73,12 +73,12 @@ public class ModulePeripheral extends BasePeripheral<ModulePeripheralOwner> {
     }
 
     private static final class CompiledModule {
-        private final ResourceLocation id;
+        private final Identifier id;
         private final @Nullable String alias;
         private final List<BoundMethod> methods;
         private final String[] methodNames;
 
-        private CompiledModule(ResourceLocation id, @Nullable String alias, @Nullable IModuleFunctions functions) {
+        private CompiledModule(Identifier id, @Nullable String alias, @Nullable IModuleFunctions functions) {
             this.id = id;
             this.alias = alias;
             this.methods = functions == null ? List.of() : functions.getMethods();
@@ -90,7 +90,7 @@ public class ModulePeripheral extends BasePeripheral<ModulePeripheralOwner> {
             }
         }
 
-        public ResourceLocation getId() {
+        public Identifier getId() {
             return this.id;
         }
 

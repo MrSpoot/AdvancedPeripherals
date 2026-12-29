@@ -51,7 +51,7 @@ public class PlayerDetectorBlock extends APBlockEntityBlock<PlayerDetectorEntity
                     CCEvents.PLAYER_CLICK,
                     computer.getAttachmentName(),
                     player.getUUID().toString(),
-                    player.getGameProfile().getName()
+                    player.getGameProfile().name()
                 )
             );
         }

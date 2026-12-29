@@ -1,6 +1,7 @@
 package de.srendi.advancedperipherals.common.util;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.neoforged.neoforge.client.settings.KeyModifier;
@@ -27,12 +28,12 @@ public class KeybindUtil {
         if (keyCode == InputConstants.UNKNOWN.getValue()) {
             return false;
         }
-        long windowHandle = Minecraft.getInstance().getWindow().getWindow();
+        Window window = Minecraft.getInstance().getWindow();
         if (key.getType() == InputConstants.Type.KEYSYM) {
-            return InputConstants.isKeyDown(windowHandle, keyCode);
+            return InputConstants.isKeyDown(window, keyCode);
         }
         if (key.getType() == InputConstants.Type.MOUSE) {
-            return GLFW.glfwGetMouseButton(windowHandle, keyCode) == 1;
+            return GLFW.glfwGetMouseButton(window.handle(), keyCode) == 1;
         }
         return false;
     }

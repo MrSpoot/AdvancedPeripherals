@@ -5,7 +5,7 @@ import de.srendi.advancedperipherals.client.APRenderTypes;
 import de.srendi.advancedperipherals.client.RenderUtil;
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects.BoxObject;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
@@ -13,7 +13,7 @@ public class BoxRenderer extends Simple2DObjectRenderer<BoxObject> {
     private static final RenderUtil.BoxLightMap FULL_BRIGHT = RenderUtil.BoxLightMap.createFullBright();
 
     @Override
-    protected void render(BoxObject box, GuiGraphics gui, DeltaTracker partialTickTraker, boolean is3D) {
+    protected void render(BoxObject box, GuiGraphicsExtractor gui, DeltaTracker partialTickTraker, boolean is3D) {
         VertexConsumer bufferBuilder = gui.bufferSource().getBuffer(APRenderTypes.QUADS_3D_MAP.apply(box));
         float partialTick = partialTickTraker.getGameTimeDeltaPartialTick(true);
 

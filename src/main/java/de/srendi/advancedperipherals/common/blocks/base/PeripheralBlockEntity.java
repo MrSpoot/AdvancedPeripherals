@@ -1,5 +1,7 @@
 package de.srendi.advancedperipherals.common.blocks.base;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.api.peripheral.PeripheralCapability;
 import de.srendi.advancedperipherals.lib.peripherals.BasePeripheral;
@@ -25,18 +27,21 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 
 public abstract class PeripheralBlockEntity<T extends BasePeripheral<?>> extends BaseContainerBlockEntity implements WorldlyContainer, IPeripheralBlockEntity, VarNameable {
     private static final String PERIPHERAL_SETTINGS_KEY = "peripheralSettings";
     protected CompoundTag peripheralSettings = new CompoundTag();
     protected NonNullList<ItemStack> items;
-    private IItemHandler itemHandler = null;
+    private ResourceHandler<ItemResource> itemHandler = null;
     private IPeripheral peripheral = null;
 
     protected PeripheralBlockEntity(BlockEntityType<?> blockEntityType, BlockPos pos, BlockState state) {
@@ -55,9 +60,9 @@ public abstract class PeripheralBlockEntity<T extends BasePeripheral<?>> extends
     }
 
     @NotNull
-    public IItemHandler createItemHandlerCap(@Nullable Direction side) {
+    public ResourceHandler<ItemResource> createItemHandlerCap(@Nullable Direction side) {
         if (this.itemHandler == null) {
-            this.itemHandler = new SidedInvWrapper(this, null);
+            this.itemHandler = new WorldlyContainerWrapper(this, null);
         }
         return this.itemHandler;
     }
@@ -104,30 +109,30 @@ public abstract class PeripheralBlockEntity<T extends BasePeripheral<?>> extends
     }
 
     @Override
-    protected void loadAdditional(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
-        ContainerHelper.loadAllItems(tag, items, provider);
-        peripheralSettings = tag.getCompound(PERIPHERAL_SETTINGS_KEY);
-        super.loadAdditional(tag, provider);
+    protected void loadAdditional(@NotNull ValueInput tag) {
+        ContainerHelper.loadAllItems(tag, items);
+        peripheralSettings = tag.read(PERIPHERAL_SETTINGS_KEY, CompoundTag.CODEC).orElseGet(CompoundTag::new);
+        super.loadAdditional(tag);
     }
 
     @Override
-    protected void saveAdditional(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
-        super.saveAdditional(tag, provider);
-        this.saveShared(tag, provider);
-        ContainerHelper.saveAllItems(tag, items, provider);
+    protected void saveAdditional(@NotNull ValueOutput tag) {
+        super.saveAdditional(tag);
+        this.saveShared(tag);
+        ContainerHelper.saveAllItems(tag, items);
         if (!peripheralSettings.isEmpty()) {
-            tag.put(PERIPHERAL_SETTINGS_KEY, peripheralSettings);
+            tag.store(PERIPHERAL_SETTINGS_KEY, CompoundTag.CODEC, peripheralSettings);
         }
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        CompoundTag data = super.getUpdateTag(provider);
-        this.saveShared(data, provider);
-        return data;
+        TagValueOutput data = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, provider);
+        this.saveShared(data);
+        return super.getUpdateTag(provider).merge(data.buildResult());
     }
 
-    protected void saveShared(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {}
+    protected void saveShared(@NotNull ValueOutput tag) {}
 
     @Override
     protected Component getDefaultName() {
@@ -248,7 +253,7 @@ public abstract class PeripheralBlockEntity<T extends BasePeripheral<?>> extends
     }
 
     public void sendUpdate() {
-        if (this.getLevel().isClientSide) {
+        if (this.getLevel().isClientSide()) {
             return;
         }
         this.setChanged();
@@ -256,8 +261,8 @@ public abstract class PeripheralBlockEntity<T extends BasePeripheral<?>> extends
     }
 
     public static class Type<T extends PeripheralBlockEntity<?>> extends BlockEntityType<T> implements BlockCapabilityProvider {
-        public Type(BlockEntitySupplier<? extends T> factory, Set<Block> validBlocks, com.mojang.datafixers.types.Type<?> dataType) {
-            super(factory, validBlocks, dataType);
+        public Type(BlockEntitySupplier<? extends T> factory, Set<Block> validBlocks) {
+            super(factory, validBlocks);
         }
 
         @Override
@@ -268,7 +273,7 @@ public abstract class PeripheralBlockEntity<T extends BasePeripheral<?>> extends
                 (be, side) -> be.createPeripheralCap(side)
             );
             event.registerBlockEntity(
-                Capabilities.ItemHandler.BLOCK,
+                Capabilities.Item.BLOCK,
                 this,
                 (be, side) -> be.createItemHandlerCap(side)
             );

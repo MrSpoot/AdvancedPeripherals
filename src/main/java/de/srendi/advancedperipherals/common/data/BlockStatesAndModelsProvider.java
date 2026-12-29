@@ -7,7 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.FrontAndTop;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
@@ -78,7 +78,7 @@ public class BlockStatesAndModelsProvider extends BlockStateProvider {
 
     // Helper method to generate a block model with specified sides and textures
     private BlockModelBuilder generateModel(Block block, boolean hasNormalSide, String... sides) {
-        ResourceLocation particleTexture = blockTexture(block);
+        Identifier particleTexture = blockTexture(block);
         BlockModelBuilder builder;
         if (hasNormalSide) {
             builder = generateModel(block);
@@ -128,12 +128,12 @@ public class BlockStatesAndModelsProvider extends BlockStateProvider {
     }
 
     // Helper methods for generating resource locations and block names
-    private ResourceLocation blockTexture(Block block, String offset) {
-        ResourceLocation name = key(block);
-        return ResourceLocation.fromNamespaceAndPath(name.getNamespace(), ModelProvider.BLOCK_FOLDER + "/" + name.getPath() + "_" + offset);
+    private Identifier blockTexture(Block block, String offset) {
+        Identifier name = key(block);
+        return Identifier.fromNamespaceAndPath(name.getNamespace(), ModelProvider.BLOCK_FOLDER + "/" + name.getPath() + "_" + offset);
     }
 
-    private ResourceLocation key(Block block) {
+    private Identifier key(Block block) {
         return BuiltInRegistries.BLOCK.getKey(block);
     }
 

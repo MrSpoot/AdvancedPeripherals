@@ -5,7 +5,7 @@ import de.srendi.advancedperipherals.common.addons.APAddon;
 import de.srendi.advancedperipherals.common.addons.ae2.disk.AEDiskKeys;
 import de.srendi.advancedperipherals.common.util.TranslationUtil;
 import de.srendi.advancedperipherals.lib.annotation.DefaultTranslation;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class APTranslations {
     @DefaultTranslation(AdvancedPeripherals.NAME)
@@ -57,15 +57,15 @@ public final class APTranslations {
         return "tooltip." + AdvancedPeripherals.MOD_ID + "." + key;
     }
 
-    private static String tooltipItem(ResourceLocation key, String suffix) {
+    private static String tooltipItem(Identifier key, String suffix) {
         return tooltip("item.", key, suffix);
     }
 
-    private static String tooltip(String prefix, ResourceLocation key, String suffix) {
+    private static String tooltip(String prefix, Identifier key, String suffix) {
         return TranslationUtil.tooltip(prefix + key.getNamespace() + "." + key.getPath()) + "." + suffix;
     }
 
-    private static String text(ResourceLocation key, String suffix) {
+    private static String text(Identifier key, String suffix) {
         return "text." + key.getNamespace() + "." + key.getPath() + "." + suffix;
     }
 

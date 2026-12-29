@@ -2,11 +2,11 @@ package de.srendi.advancedperipherals.client.screens.base;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import de.srendi.advancedperipherals.common.container.base.BaseItemContainer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
 
@@ -20,14 +20,14 @@ public abstract class BaseItemScreen<T extends BaseItemContainer> extends Abstra
     }
 
     @Override
-    public void render(@NotNull GuiGraphics guiGraphics, int x, int y, float partialTicks) {
+    public void render(@NotNull GuiGraphicsExtractor guiGraphics, int x, int y, float partialTicks) {
         renderBackground(guiGraphics, x, y, partialTicks);
         super.render(guiGraphics, x, y, partialTicks);
         renderTooltip(guiGraphics, x, y);
     }
 
     @Override
-    protected void renderBg(@NotNull GuiGraphics guiGraphics, float partialTicks, int x, int y) {
+    protected void renderBg(@NotNull GuiGraphicsExtractor guiGraphics, float partialTicks, int x, int y) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, getTexture());
@@ -42,5 +42,5 @@ public abstract class BaseItemScreen<T extends BaseItemContainer> extends Abstra
 
     public abstract int getSizeY();
 
-    public abstract ResourceLocation getTexture();
+    public abstract Identifier getTexture();
 }

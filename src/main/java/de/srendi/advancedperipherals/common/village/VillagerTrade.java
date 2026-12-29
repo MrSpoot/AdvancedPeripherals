@@ -9,10 +9,10 @@ import de.srendi.advancedperipherals.AdvancedPeripherals;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponentPredicate;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.world.entity.npc.villager.VillagerTrades;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
@@ -119,10 +119,10 @@ public class VillagerTrade implements VillagerTrades.ItemListing {
          * @param id the id of the upgrade
          * @return the current instance of the builder
          */
-        public TradeBuilder withPocketUpgrade(boolean advanced, ResourceLocation id) {
+        public TradeBuilder withPocketUpgrade(boolean advanced, Identifier id) {
             RegistryAccess access = wandererEvent != null ? wandererEvent.getRegistryAccess() : villagerEvent.getRegistryAccess();
 
-            Holder.Reference<IPocketUpgrade> pocketUpgrade = access.registryOrThrow(IPocketUpgrade.REGISTRY)
+            Holder.Reference<IPocketUpgrade> pocketUpgrade = access.lookupOrThrow(IPocketUpgrade.REGISTRY)
                     .getHolder(id)
                     .orElse(null);
             if (pocketUpgrade == null) {
@@ -142,10 +142,10 @@ public class VillagerTrade implements VillagerTrades.ItemListing {
          * @param id the id of the upgrade
          * @return the current instance of the builder
          */
-        public TradeBuilder withTurtleUpgrade(boolean advanced, ResourceLocation id) {
+        public TradeBuilder withTurtleUpgrade(boolean advanced, Identifier id) {
             RegistryAccess access = wandererEvent != null ? wandererEvent.getRegistryAccess() : villagerEvent.getRegistryAccess();
 
-            Holder.Reference<ITurtleUpgrade> turtleUpgrade = access.registryOrThrow(ITurtleUpgrade.REGISTRY)
+            Holder.Reference<ITurtleUpgrade> turtleUpgrade = access.lookupOrThrow(ITurtleUpgrade.REGISTRY)
                     .getHolder(id)
                     .orElse(null);
 

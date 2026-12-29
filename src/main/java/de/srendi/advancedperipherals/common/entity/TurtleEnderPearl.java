@@ -1,5 +1,7 @@
 package de.srendi.advancedperipherals.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import dan200.computercraft.api.turtle.ITurtleAccess;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.common.setup.APEntities;
@@ -9,15 +11,14 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -65,10 +66,10 @@ public class TurtleEnderPearl extends ThrowableProjectile {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag storage) {}
+    public void readAdditionalSaveData(ValueInput storage) {}
 
     @Override
-    public void addAdditionalSaveData(CompoundTag storage) {}
+    public void addAdditionalSaveData(ValueOutput storage) {}
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
@@ -77,7 +78,7 @@ public class TurtleEnderPearl extends ThrowableProjectile {
 
     @Override
     public void tick() {
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             super.tick();
             return;
         }
@@ -100,7 +101,7 @@ public class TurtleEnderPearl extends ThrowableProjectile {
         if (this.life == 0) {
             this.life = -1;
             this.setDeltaMovement(Vec3.ZERO);
-            this.moveTo(Vec3.atCenterOf(this.blockPosition()));
+            this.snapTo(Vec3.atCenterOf(this.blockPosition()));
             AdvancedPeripherals.debug("Turtle Ender Pearl stabled: {}", this.toString());
             if (this.callback != null) {
                 this.callback.accept(this);
@@ -123,7 +124,7 @@ public class TurtleEnderPearl extends ThrowableProjectile {
         }
 
         @Override
-        public ResourceLocation getTextureLocation(TurtleEnderPearl entity) {
+        public Identifier getTextureLocation(TurtleEnderPearl entity) {
             return null;
         }
     }
@@ -157,7 +158,7 @@ public class TurtleEnderPearl extends ThrowableProjectile {
 
     @Override
     @Nullable
-    public Entity changeDimension(@NotNull DimensionTransition transition) {
+    public Entity changeDimension(@NotNull TeleportTransition transition) {
         if (this.changedDim) {
             return null;
         }
@@ -184,7 +185,7 @@ public class TurtleEnderPearl extends ThrowableProjectile {
                     List<TurtleEnderPearl> pearlList = newLevel.getEntities(APEntities.TURTLE_ENDER_PEARL.get(), new AABB(pos), entity -> true);
                     if (pearlList.isEmpty()) {
                         AdvancedPeripherals.debug("Turtle Ender Pearl moved to {}", pos);
-                        newPearl.moveTo(Vec3.atCenterOf(pos));
+                        newPearl.snapTo(Vec3.atCenterOf(pos));
                         break;
                     }
                 }

@@ -6,7 +6,6 @@ import de.srendi.advancedperipherals.common.util.LRUCache;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -15,6 +14,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
  * Used for client side messages where we don't have a username, only a UUID
@@ -47,7 +47,7 @@ public class ClientUUIDCache {
             if (timeout != null && timeout >= now) {
                 return timeout;
             }
-            PacketDistributor.sendToServer(new RetrieveUsernamePacket(uuid2));
+            ClientPacketDistributor.sendToServer(new RetrieveUsernamePacket(uuid2));
             return now + 10 * 1000;
         });
         return null;

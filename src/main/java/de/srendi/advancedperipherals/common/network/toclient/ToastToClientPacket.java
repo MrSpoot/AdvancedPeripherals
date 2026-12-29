@@ -36,7 +36,7 @@ public class ToastToClientPacket implements IAPPacket {
     @Override
     public void handle(@NotNull IPayloadContext context) {
         // Should in the theory not happen, but safe is safe.
-        if (!FMLEnvironment.dist.isClient()) {
+        if (!FMLEnvironment.getDist().isClient()) {
             AdvancedPeripherals.debug("Tried to display toasts on the server, aborting.");
             return;
         }

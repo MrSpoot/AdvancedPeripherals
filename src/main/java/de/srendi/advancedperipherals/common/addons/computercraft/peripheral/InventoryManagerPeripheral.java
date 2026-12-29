@@ -34,6 +34,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import net.minecraft.world.entity.EquipmentSlot;
 
 public class InventoryManagerPeripheral extends BasePeripheral<IPeripheralOwner> {
     public static final String PLAYER_INV_MAGIC_NAME = "@";
@@ -113,7 +114,7 @@ public class InventoryManagerPeripheral extends BasePeripheral<IPeripheralOwner>
         if (player == null) {
             return MethodResult.of();
         }
-        return MethodResult.of(player.getUUID().toString(), player.getGameProfile().getName());
+        return MethodResult.of(player.getUUID().toString(), player.getGameProfile().name());
     }
 
     @LuaFunction(mainThread = true)
@@ -162,14 +163,15 @@ public class InventoryManagerPeripheral extends BasePeripheral<IPeripheralOwner>
     @LuaFunction(mainThread = true)
     public final boolean isWearing(int index) throws LuaException {
         index--;
-        List<ItemStack> armor = this.getOwnerPlayerOrError().getInventory().armor;
-        return 0 <= index && index < armor.size() && !armor.get(index).isEmpty();
+        // Keep the feet, legs, chest, head order
+        EquipmentSlot[] armor = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
+        return 0 <= index && index < armor.length && !this.getOwnerPlayerOrError().getItemBySlot(armor[index]).isEmpty();
     }
 
     @LuaFunction(mainThread = true)
     public final int getEmptySlots() throws LuaException {
         int count = 0;
-        for (ItemStack stack : this.getOwnerPlayerOrError().getInventory().items) {
+        for (ItemStack stack : this.getOwnerPlayerOrError().getInventory().getNonEquipmentItems()) {
             if (stack.isEmpty()) {
                 count++;
             }
@@ -184,13 +186,13 @@ public class InventoryManagerPeripheral extends BasePeripheral<IPeripheralOwner>
 
     @LuaFunction(mainThread = true)
     public final int getHandSlot() throws LuaException {
-        return this.getOwnerPlayerOrError().getInventory().selected + 1;
+        return this.getOwnerPlayerOrError().getInventory().getSelectedSlot() + 1;
     }
 
     @LuaFunction(mainThread = true)
     public final Map<String, Object> getItemInHand() throws LuaException {
         Player player = this.getOwnerPlayerOrError();
-        return LuaConverter.itemStackToLuaWithSlot(player.getMainHandItem(), player.getInventory().selected);
+        return LuaConverter.itemStackToLuaWithSlot(player.getMainHandItem(), player.getInventory().getSelectedSlot());
     }
 
     @LuaFunction(mainThread = true)

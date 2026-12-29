@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.OverlayObject;
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects.RenderableObject;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
@@ -13,7 +13,7 @@ import org.joml.Quaternionf;
 import java.util.List;
 
 public interface IObjectRenderer<O extends OverlayObject> {
-    void render2D(List<O> batch, GuiGraphics gui, DeltaTracker partialTick);
+    void render2D(List<O> batch, GuiGraphicsExtractor gui, DeltaTracker partialTick);
 
     void render3D(List<O> batch, RenderLevelStageEvent event, PoseStack poseStack, Vec3 eyePos, Quaternionf eyeRotation);
 

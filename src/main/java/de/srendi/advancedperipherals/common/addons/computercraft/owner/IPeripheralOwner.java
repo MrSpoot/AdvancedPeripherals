@@ -75,7 +75,7 @@ public interface IPeripheralOwner {
 
     @NotNull
     default Vec3 getDirection() {
-        Vec3 dir = Vec3.atLowerCornerOf(getFacing().getNormal());
+        Vec3 dir = getFacing().getUnitVec3();
         return dir;
         // if (!APAddon.VALKYRIENSKIES.isLoaded()) {
         //     return dir;

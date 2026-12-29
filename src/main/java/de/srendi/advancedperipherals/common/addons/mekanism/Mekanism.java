@@ -18,7 +18,7 @@ public class Mekanism {
     }
 
     public static Object getRadiation(Level world, BlockPos pos) {
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             Map<String, Object> map = new HashMap<>();
             String[] radiation = UnitDisplayUtils.getDisplayShort(IRadiationManager.INSTANCE.getRadiationLevel(world, pos), UnitDisplayUtils.RadiationUnit.SV, 4).getString().split(" ");
             map.put("radiation", radiation[0]);
@@ -29,7 +29,7 @@ public class Mekanism {
     }
 
     public static double getRadiationRaw(Level world, BlockPos pos) {
-        if (!world.isClientSide) {
+        if (!world.isClientSide()) {
             return IRadiationManager.INSTANCE.getRadiationLevel(world, pos);
         }
         return 0;

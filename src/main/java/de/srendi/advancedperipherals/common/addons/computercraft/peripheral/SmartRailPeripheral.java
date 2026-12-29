@@ -11,7 +11,7 @@ import de.srendi.advancedperipherals.common.blocks.blockentities.SmartRailBlockE
 import de.srendi.advancedperipherals.common.setup.CCEvents;
 import de.srendi.advancedperipherals.common.util.LuaConverter;
 import de.srendi.advancedperipherals.lib.peripherals.BasePeripheral;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 
 import java.util.ArrayList;
 import java.util.Collection;

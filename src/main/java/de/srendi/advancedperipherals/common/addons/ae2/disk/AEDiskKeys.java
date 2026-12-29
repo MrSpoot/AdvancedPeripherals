@@ -7,11 +7,11 @@ import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.common.setup.APTranslations;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 
 public class AEDiskKeys extends AEKeyType {
-    public static final ResourceLocation ID = AdvancedPeripherals.getRL("disk_cell");
+    public static final Identifier ID = AdvancedPeripherals.getRL("disk_cell");
     public static final AEDiskKeys INSTANCE = new AEDiskKeys();
 
     private AEDiskKeys() {

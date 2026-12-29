@@ -41,8 +41,8 @@ public class GasDetectorEntity extends BaseDetectorEntity<IChemicalHandler, GasS
     }
 
     public static class Type<T extends GasDetectorEntity> extends BaseDetectorEntity.Type<T, IChemicalHandler> {
-        public Type(BlockEntitySupplier<? extends T> factory, Set<Block> validBlocks, com.mojang.datafixers.types.Type<?> dataType) {
-            super(factory, validBlocks, dataType, Capabilities.CHEMICAL.block());
+        public Type(BlockEntitySupplier<? extends T> factory, Set<Block> validBlocks) {
+            super(factory, validBlocks, Capabilities.CHEMICAL.block());
         }
     }
 }

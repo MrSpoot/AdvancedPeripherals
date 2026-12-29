@@ -5,11 +5,11 @@ import de.srendi.advancedperipherals.client.APRenderTypes;
 import de.srendi.advancedperipherals.client.RenderUtil;
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects.TorusObject;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class TorusRenderer extends Simple2DObjectRenderer<TorusObject> {
     @Override
-    protected void render(TorusObject torus, GuiGraphics gui, DeltaTracker partialTick, boolean is3D) {
+    protected void render(TorusObject torus, GuiGraphicsExtractor gui, DeltaTracker partialTick, boolean is3D) {
         VertexConsumer bufferBuilder = gui.bufferSource().getBuffer(APRenderTypes.QUADS_3D_MAP.apply(torus));
 
         float r = RenderUtil.getRed(torus.color), g = RenderUtil.getGreen(torus.color), b = RenderUtil.getBlue(torus.color), a = torus.opacity;

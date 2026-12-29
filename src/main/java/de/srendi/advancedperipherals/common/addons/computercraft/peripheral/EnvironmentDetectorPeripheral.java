@@ -22,7 +22,7 @@ import de.srendi.advancedperipherals.lib.peripherals.IPeripheralPlugin;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -48,6 +48,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import net.minecraft.world.attribute.BedRule;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 
 import static de.srendi.advancedperipherals.common.addons.computercraft.operations.SphereOperation.SCAN_ENTITIES;
 
@@ -99,7 +101,7 @@ public class EnvironmentDetectorPeripheral extends BasePeripheral<IPeripheralOwn
     @LuaFunction(mainThread = true)
     public final String getBiome() {
         Optional<ResourceKey<Biome>> biome = getLevel().getBiome(this.getPhysicsBlockPos()).unwrapKey();
-        return biome.map(biomeResourceKey -> biomeResourceKey.location().toString()).orElse("unknown");
+        return biome.map(biomeResourceKey -> biomeResourceKey.identifier().toString()).orElse("unknown");
     }
 
     @LuaFunction(mainThread = true)
@@ -116,7 +118,7 @@ public class EnvironmentDetectorPeripheral extends BasePeripheral<IPeripheralOwn
     public final int getDayLightLevel() {
         Level level = getLevel();
         int i = level.getBrightness(LightLayer.SKY, this.getPhysicsBlockPos().offset(0, 1, 0)) - level.getSkyDarken();
-        float f = level.getSunAngle(1.0F);
+        float f = level.environmentAttributes().getDimensionValue(EnvironmentAttributes.SUN_ANGLE) * Mth.DEG_TO_RAD;
         if (i > 0) {
             float f1 = f < (float) Math.PI ? 0.0F : ((float) Math.PI * 2F);
             f = f + (f1 - f) * 0.2F;
@@ -128,23 +130,23 @@ public class EnvironmentDetectorPeripheral extends BasePeripheral<IPeripheralOwn
 
     @LuaFunction(mainThread = true)
     public final long getTime() {
-        return getLevel().getDayTime();
+        return getLevel().getDefaultClockTime();
     }
 
     @LuaFunction(mainThread = true)
     public final boolean isSlimeChunk() {
-        ChunkPos chunkPos = new ChunkPos(this.getPhysicsBlockPos());
-        return WorldgenRandom.seedSlimeChunk(chunkPos.x, chunkPos.z, ((WorldGenLevel) getLevel()).getSeed(), 987234911L).nextInt(10) == 0;
+        ChunkPos chunkPos = ChunkPos.containing(this.getPhysicsBlockPos());
+        return WorldgenRandom.seedSlimeChunk(chunkPos.x(), chunkPos.z(), ((WorldGenLevel) getLevel()).getSeed(), 987234911L).nextInt(10) == 0;
     }
 
     @LuaFunction(mainThread = true)
     public final String getDimension() {
-        return getLevel().dimension().location().toString();
+        return getLevel().dimension().identifier().toString();
     }
 
     @LuaFunction(mainThread = true)
     public final List<String> listDimensions() {
-        return getLevel().getServer().levelKeys().stream().map(ResourceKey::location).map(ResourceLocation::toString).toList();
+        return getLevel().getServer().levelKeys().stream().map(ResourceKey::identifier).map(Identifier::toString).toList();
     }
 
     @LuaFunction(mainThread = true)
@@ -155,7 +157,7 @@ public class EnvironmentDetectorPeripheral extends BasePeripheral<IPeripheralOwn
 
     private Pair<Integer, String> getCurrentMoonPhase() {
         if (getLevel().dimension() == Level.OVERWORLD) {
-            return switch (getLevel().getMoonPhase()) {
+            return switch (getLevel().environmentAttributes().getDimensionValue(EnvironmentAttributes.MOON_PHASE).index()) {
                 case 0 -> Pair.of(0, "Full moon");
                 case 1 -> Pair.of(1, "Waning gibbous");
                 case 2 -> Pair.of(2, "Third quarter");
@@ -196,18 +198,18 @@ public class EnvironmentDetectorPeripheral extends BasePeripheral<IPeripheralOwn
         Predicate<Entity> entityTester = (entity) -> entity.isAlive() && entity instanceof LivingEntity;
         if (filter != null) {
             if (filter.length() > 0 && filter.charAt(0) == '#') {
-                ResourceLocation id = ResourceLocation.tryParse(filter.substring(1));
+                Identifier id = Identifier.tryParse(filter.substring(1));
                 if (id == null) {
                     throw new LuaException("argument #1 is an invalid tag ID");
                 }
                 TagKey<EntityType<?>> tag = TagKey.create(Registries.ENTITY_TYPE, id);
-                entityTester = (entity) -> entity.isAlive() && entity.getType().is(tag);
+                entityTester = (entity) -> entity.isAlive() && entity.is(tag);
             } else {
-                ResourceLocation id = ResourceLocation.tryParse(filter);
+                Identifier id = Identifier.tryParse(filter);
                 if (id == null) {
                     throw new LuaException("argument #1 is an invalid block ID");
                 }
-                EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.get(id);
+                EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.getValue(id);
                 entityTester = entityType == null ? null : (entity) -> entity.isAlive() && entity.getType() == entityType;
             }
         }
@@ -236,7 +238,7 @@ public class EnvironmentDetectorPeripheral extends BasePeripheral<IPeripheralOwn
 
     @LuaFunction(mainThread = true)
     public final MethodResult canSleepHere() {
-        return MethodResult.of(!getLevel().isDay());
+        return MethodResult.of(!getLevel().isBrightOutside());
     }
 
     @LuaFunction(mainThread = true)
@@ -246,7 +248,7 @@ public class EnvironmentDetectorPeripheral extends BasePeripheral<IPeripheralOwn
             return MethodResult.of(false, "player_not_online");
         }
 
-        if (!player.level().dimensionType().bedWorks()) {
+        if (player.level().environmentAttributes().getValue(EnvironmentAttributes.BED_RULE, player.position()).canSleep() == BedRule.Rule.NEVER) {
             return MethodResult.of(false, "not_allowed_in_dimension");
         }
 
@@ -254,7 +256,7 @@ public class EnvironmentDetectorPeripheral extends BasePeripheral<IPeripheralOwn
         NeoForge.EVENT_BUS.post(evt);
 
         if (evt.mayContinueSleeping()) {
-            return MethodResult.of(!player.level().isDay());
+            return MethodResult.of(!player.level().isBrightOutside());
         } else {
             return MethodResult.of(true);
         }

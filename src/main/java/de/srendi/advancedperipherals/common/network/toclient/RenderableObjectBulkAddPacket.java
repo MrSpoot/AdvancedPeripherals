@@ -29,7 +29,7 @@ public class RenderableObjectBulkAddPacket implements IAPPacket {
     }
 
     public RenderableObjectBulkAddPacket(RegistryFriendlyByteBuf buffer) {
-        Registry<OverlayObjectType<?>> registry = buffer.registryAccess().registryOrThrow(APRegistries.OVERLAY_OBJECTS);
+        Registry<OverlayObjectType<?>> registry = buffer.registryAccess().lookupOrThrow(APRegistries.OVERLAY_OBJECTS);
         this.player = buffer.readUUID();
         int size = buffer.readVarInt();
         List<OverlayObject> objects = new ArrayList<>();
@@ -50,7 +50,7 @@ public class RenderableObjectBulkAddPacket implements IAPPacket {
 
     @Override
     public void write(RegistryFriendlyByteBuf buffer) {
-        Registry<OverlayObjectType<?>> registry = buffer.registryAccess().registryOrThrow(APRegistries.OVERLAY_OBJECTS);
+        Registry<OverlayObjectType<?>> registry = buffer.registryAccess().lookupOrThrow(APRegistries.OVERLAY_OBJECTS);
         buffer.writeUUID(this.player);
         buffer.writeVarInt(this.objects.size());
         for (OverlayObject object : this.objects) {

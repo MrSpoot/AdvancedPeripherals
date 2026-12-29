@@ -11,7 +11,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import java.util.List;
@@ -24,7 +24,7 @@ public final class AEDiskKey extends AEKey {
     );
 
     private final NonNegativeId id;
-    private final ResourceLocation rlId;
+    private final Identifier rlId;
 
     private AEDiskKey(NonNegativeId id) {
         this.id = id;
@@ -78,7 +78,7 @@ public final class AEDiskKey extends AEKey {
     }
 
     @Override
-    public ResourceLocation getId() {
+    public Identifier getId() {
         return this.rlId;
     }
 

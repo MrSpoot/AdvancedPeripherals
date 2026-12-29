@@ -21,7 +21,7 @@ import de.srendi.advancedperipherals.lib.peripherals.BasePeripheral;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -89,18 +89,18 @@ public class GeoScannerPeripheral extends BasePeripheral<IPeripheralOwner> {
         String filter = optFilter.orElse(null);
         if (filter != null) {
             if (filter.length() > 0 && filter.charAt(0) == '#') {
-                ResourceLocation id = ResourceLocation.tryParse(filter.substring(1));
+                Identifier id = Identifier.tryParse(filter.substring(1));
                 if (id == null) {
                     throw new LuaException("argument #1 is an invalid tag ID");
                 }
                 TagKey<Block> tag = TagKey.create(Registries.BLOCK, id);
                 blockTester = (b) -> b.is(tag);
             } else {
-                ResourceLocation id = ResourceLocation.tryParse(filter);
+                Identifier id = Identifier.tryParse(filter);
                 if (id == null) {
                     throw new LuaException("argument #1 is an invalid block ID");
                 }
-                Block block = BuiltInRegistries.BLOCK.get(id);
+                Block block = BuiltInRegistries.BLOCK.getValue(id);
                 blockTester = block == null ? null : (b) -> b.is(block);
             }
         }
@@ -111,7 +111,7 @@ public class GeoScannerPeripheral extends BasePeripheral<IPeripheralOwner> {
             }
             Level level = getLevel();
             LevelChunk chunk = level.getChunkAt(getPhysicsBlockPos());
-            Object2IntOpenHashMap<ResourceLocation> data = new Object2IntOpenHashMap<>();
+            Object2IntOpenHashMap<Identifier> data = new Object2IntOpenHashMap<>();
             for (LevelChunkSection section : chunk.getSections()) {
                 if (section.hasOnlyAir()) {
                     continue;
@@ -120,7 +120,7 @@ public class GeoScannerPeripheral extends BasePeripheral<IPeripheralOwner> {
                     if (!blockTesterFinal.test(block)) {
                         return;
                     }
-                    ResourceLocation name = BuiltInRegistries.BLOCK.getKey(block.getBlock());
+                    Identifier name = BuiltInRegistries.BLOCK.getKey(block.getBlock());
                     if (name != null) {
                         data.addTo(name, count);
                     }

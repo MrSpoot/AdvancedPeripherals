@@ -1,9 +1,10 @@
 package de.srendi.advancedperipherals.common.util.proxy;
 
 import de.srendi.advancedperipherals.common.blocks.blockentities.EnergyDetectorEntity;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
-public class EnergyStorageProxy extends AbstractStorageProxy implements IEnergyStorage {
+public class EnergyStorageProxy extends AbstractStorageProxy implements EnergyHandler {
 
     private final EnergyDetectorEntity energyDetectorTE;
     private boolean lastTransfered = false;
@@ -17,32 +18,32 @@ public class EnergyStorageProxy extends AbstractStorageProxy implements IEnergyS
     }
 
     @Override
-    public boolean canReceive() {
-        return true;
-    }
-
-    @Override
-    public int receiveEnergy(int maxReceive, boolean simulate) {
+    public int insert(int maxReceive, TransactionContext transaction) {
         if (this.receiving) {
             return 0;
         }
         this.receiving = true;
         try {
-            IEnergyStorage storage = energyDetectorTE.getOutputStorage();
+            EnergyHandler storage = energyDetectorTE.getOutputStorage();
             if (storage == null) {
                 return 0;
             }
-            int transferred = storage.receiveEnergy((int) Math.min(maxReceive, this.getTransferRate()), simulate);
-            if (!simulate) {
-                this.wasReady = true;
-                if (transferred > 0) {
-                    this.lastTransfered = true;
-                    this.onTransfered(transferred);
-                }
+            int transferred = storage.insert((int) Math.min(maxReceive, this.getTransferRate()), transaction);
+            this.wasReady = true;
+            if (transferred > 0) {
+                this.queueTransfered(transferred, transaction);
             }
             return transferred;
         } finally {
             this.receiving = false;
+        }
+    }
+
+    @Override
+    protected void onTransfered(long amount) {
+        super.onTransfered(amount);
+        if (amount > 0) {
+            this.lastTransfered = true;
         }
     }
 
@@ -64,24 +65,19 @@ public class EnergyStorageProxy extends AbstractStorageProxy implements IEnergyS
     }
 
     @Override
-    public int getEnergyStored() {
-        IEnergyStorage storage = energyDetectorTE.getOutputStorage();
-        return storage != null ? storage.getEnergyStored() : 0;
+    public long getAmountAsLong() {
+        EnergyHandler storage = energyDetectorTE.getOutputStorage();
+        return storage != null ? storage.getAmountAsLong() : 0;
     }
 
     @Override
-    public int getMaxEnergyStored() {
-        IEnergyStorage storage = energyDetectorTE.getOutputStorage();
-        return storage != null ? storage.getMaxEnergyStored() : 0;
+    public long getCapacityAsLong() {
+        EnergyHandler storage = energyDetectorTE.getOutputStorage();
+        return storage != null ? storage.getCapacityAsLong() : 0;
     }
 
     @Override
-    public boolean canExtract() {
-        return false;
-    }
-
-    @Override
-    public int extractEnergy(int maxExtract, boolean simulate) {
+    public int extract(int maxExtract, TransactionContext transaction) {
         return 0;
     }
 }

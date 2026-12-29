@@ -9,17 +9,17 @@ import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.client.widgets.SmartGlassesSettingsSwitch;
 import de.srendi.advancedperipherals.common.container.SmartGlassesContainer;
 import de.srendi.advancedperipherals.common.smartglasses.SlotType;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
 
 public class SmartGlassesScreen extends AbstractComputerScreen<SmartGlassesContainer> {
 
-    private static final ResourceLocation BACKGROUND = AdvancedPeripherals.getRL("textures/gui/smart_glasses_gui.png");
-    public static final ResourceLocation SIDEBAR = AdvancedPeripherals.getRL("textures/gui/corners_glasses.png");
+    private static final Identifier BACKGROUND = AdvancedPeripherals.getRL("textures/gui/smart_glasses_gui.png");
+    public static final Identifier SIDEBAR = AdvancedPeripherals.getRL("textures/gui/corners_glasses.png");
 
     private static final int TEX_WIDTH = 254;
     private static final int TEX_HEIGHT = 217;
@@ -51,7 +51,7 @@ public class SmartGlassesScreen extends AbstractComputerScreen<SmartGlassesConta
     }
 
     @Override
-    protected void renderBg(@NotNull GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
+    protected void renderBg(@NotNull GuiGraphicsExtractor graphics, float partialTicks, int mouseX, int mouseY) {
         graphics.blit(BACKGROUND, leftPos + AbstractComputerMenu.SIDEBAR_WIDTH, topPos, 0, 0, TEX_WIDTH, TEX_HEIGHT);
 
         if (currentType == SlotType.PERIPHERALS) {
@@ -63,7 +63,7 @@ public class SmartGlassesScreen extends AbstractComputerScreen<SmartGlassesConta
     }
 
     @Override
-    protected void renderTooltip(@NotNull GuiGraphics gui, int x, int y) {
+    protected void renderTooltip(@NotNull GuiGraphicsExtractor gui, int x, int y) {
         super.renderTooltip(gui, x, y);
         renderables.forEach(renderable -> {
             if (renderable instanceof SmartGlassesSettingsSwitch smartGlassesSettingsSwitch) {
@@ -73,7 +73,7 @@ public class SmartGlassesScreen extends AbstractComputerScreen<SmartGlassesConta
     }
 
     @Override
-    protected void renderLabels(@NotNull GuiGraphics graphics, int x, int y) {
+    protected void renderLabels(@NotNull GuiGraphicsExtractor graphics, int x, int y) {
         FormattedCharSequence invName = currentType.getName().getVisualOrderText();
         graphics.drawString(this.font, invName, 212 + AbstractComputerMenu.SIDEBAR_WIDTH - this.font.width(invName) / 2, 133, 0x404040, false);
     }

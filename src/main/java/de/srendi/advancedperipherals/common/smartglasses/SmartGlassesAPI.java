@@ -23,7 +23,7 @@ import de.srendi.advancedperipherals.common.util.inventory.ItemUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
@@ -33,7 +33,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -288,14 +288,14 @@ public final class SmartGlassesAPI implements ILuaAPI {
         Predicate<Entity> tester = (e) -> true;
         if (filter != null) {
             if (filter.length() > 0 && filter.charAt(0) == '#') {
-                ResourceLocation id = ResourceLocation.tryParse(filter.substring(1));
+                Identifier id = Identifier.tryParse(filter.substring(1));
                 if (id == null) {
                     throw new LuaException("argument #1 is an invalid tag ID");
                 }
                 TagKey<EntityType<?>> tag = TagKey.create(Registries.ENTITY_TYPE, id);
                 tester = (e) -> e.getType().is(tag);
             } else {
-                ResourceLocation id = ResourceLocation.tryParse(filter);
+                Identifier id = Identifier.tryParse(filter);
                 if (id == null) {
                     throw new LuaException("argument #1 is an invalid entity type");
                 }
@@ -475,7 +475,7 @@ public final class SmartGlassesAPI implements ILuaAPI {
             APFakePlayer.wrapActionWithShiftKey(
                 sneak,
                 (player) -> {
-                    ServerLevel level = player.serverLevel();
+                    ServerLevel level = player.level();
                     ItemStack tool = player.getMainHandItem();
                     if (tool.isEmpty()) {
                         return MethodResult.of(null, "TOOL_REQUIRED");

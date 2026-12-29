@@ -3,7 +3,6 @@ package de.srendi.advancedperipherals.common.configuration;
 import de.srendi.advancedperipherals.common.addons.computercraft.operations.SimpleFreeOperation;
 import de.srendi.advancedperipherals.common.addons.computercraft.operations.SingleOperation;
 import de.srendi.advancedperipherals.common.addons.computercraft.operations.SphereOperation;
-import net.minecraft.FieldsAreNonnullByDefault;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -20,7 +19,6 @@ import java.util.regex.Pattern;
  *
  * This way configs are ordered same as what shown in our creative tab
  */
-@FieldsAreNonnullByDefault
 public class PeripheralsConfig implements IAPConfig {
     //// CONFIGS BEGIN ////
 

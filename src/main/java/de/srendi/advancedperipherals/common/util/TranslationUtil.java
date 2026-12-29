@@ -1,13 +1,13 @@
 package de.srendi.advancedperipherals.common.util;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class TranslationUtil {
-    public static String turtle(ResourceLocation id) {
+    public static String turtle(Identifier id) {
         return "turtle." + id.getNamespace() + "." + id.getPath();
     }
 
-    public static String pocket(ResourceLocation id) {
+    public static String pocket(Identifier id) {
         return "pocket." + id.getNamespace() + "." + id.getPath();
     }
 

@@ -9,13 +9,13 @@ import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesComputer;
 import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesSideAccess;
 import de.srendi.advancedperipherals.common.smartglasses.modules.IModule;
 import de.srendi.advancedperipherals.common.smartglasses.modules.IModuleFunctions;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 
 public class KeyboardModule implements IModule {
-    public static final ResourceLocation ID = AdvancedPeripherals.getRL("keyboard");
+    public static final Identifier ID = AdvancedPeripherals.getRL("keyboard");
 
     private final KeyboardItem keyboardItem;
     private volatile boolean capturingKeys = false;
@@ -28,7 +28,7 @@ public class KeyboardModule implements IModule {
 
     @Override
     @NotNull
-    public ResourceLocation getId() {
+    public Identifier getId() {
         return ID;
     }
 

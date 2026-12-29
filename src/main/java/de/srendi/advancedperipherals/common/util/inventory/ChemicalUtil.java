@@ -1,8 +1,7 @@
 package de.srendi.advancedperipherals.common.util.inventory;
 
 import dan200.computercraft.api.peripheral.IPeripheral;
-import dan200.computercraft.api.peripheral.block.BlockPeripheralTarget;
-import dan200.computercraft.api.peripheral.block.PeripheralTargets;
+import dan200.computercraft.shared.peripheral.generic.GenericPeripheral;
 import de.srendi.advancedperipherals.common.addons.computercraft.owner.BlockEntityPeripheralOwner;
 import mekanism.api.Action;
 import mekanism.api.MekanismAPI;
@@ -12,7 +11,7 @@ import mekanism.api.chemical.IChemicalHandler;
 import mekanism.common.capabilities.Capabilities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.NotNull;
@@ -97,9 +96,9 @@ public class ChemicalUtil {
         if (target instanceof IChemicalHandler handler) {
             return handler;
         }
-        BlockPeripheralTarget blockTarget = PeripheralTargets.getBlockTarget(peripheral);
-        if (blockTarget != null) {
-            return blockTarget.getLevel().getCapability(Capabilities.CHEMICAL.block(), blockTarget.getPos(), blockTarget.getSide());
+        if (target instanceof BlockEntity be) {
+            Direction side = peripheral instanceof GenericPeripheral sided ? sided.side() : null;
+            return be.getLevel().getCapability(Capabilities.CHEMICAL.block(), be.getBlockPos(), side);
         }
         return null;
     }
@@ -132,11 +131,11 @@ public class ChemicalUtil {
         return new ChemicalStack(MekanismAPI.CHEMICAL_REGISTRY.wrapAsHolder(chemical), amount);
     }
 
-    public static ResourceLocation getRegistryKey(Chemical chemical) {
+    public static Identifier getRegistryKey(Chemical chemical) {
         return MekanismAPI.CHEMICAL_REGISTRY.getKey(chemical);
     }
 
-    public static ResourceLocation getRegistryKey(ChemicalStack chemicalStack) {
+    public static Identifier getRegistryKey(ChemicalStack chemicalStack) {
         return MekanismAPI.CHEMICAL_REGISTRY.getKey(chemicalStack.getChemical());
     }
 

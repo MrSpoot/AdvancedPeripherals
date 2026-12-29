@@ -8,7 +8,7 @@ import de.srendi.advancedperipherals.common.addons.refinedstorage.RSApi;
 import de.srendi.advancedperipherals.common.configuration.APConfig;
 import de.srendi.advancedperipherals.common.setup.APRegistration;
 import de.srendi.advancedperipherals.common.util.ChunkManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.common.Mod;
@@ -63,8 +63,8 @@ public class AdvancedPeripherals {
         LOGGER.error("[ERROR] " + message, throwable);
     }
 
-    public static ResourceLocation getRL(String resource) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, resource);
+    public static Identifier getRL(String resource) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, resource);
     }
 
     public void onLoadComplete(FMLLoadCompleteEvent event) {

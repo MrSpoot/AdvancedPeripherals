@@ -6,10 +6,10 @@ import de.srendi.advancedperipherals.common.items.SmartGlassesItem;
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.OverlayObject;
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects.RenderableObject;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -19,11 +19,11 @@ import java.util.NavigableMap;
 import java.util.TreeMap;
 
 public class OverlayModuleOverlay implements LayeredDraw.Layer {
-    public static final ResourceLocation ID = AdvancedPeripherals.getRL("overlay_module_overlay");
+    public static final Identifier ID = AdvancedPeripherals.getRL("overlay_module_overlay");
 
     @SuppressWarnings("rawtypes")
     @Override
-    public void render(GuiGraphics gui, DeltaTracker deltaTracker) {
+    public void render(GuiGraphicsExtractor gui, DeltaTracker deltaTracker) {
         LocalPlayer player = gui.minecraft.player;
         if (player == null) {
             return;

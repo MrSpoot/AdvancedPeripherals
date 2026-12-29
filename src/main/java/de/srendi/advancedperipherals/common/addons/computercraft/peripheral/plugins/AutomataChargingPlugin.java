@@ -8,6 +8,7 @@ import de.srendi.advancedperipherals.common.addons.computercraft.owner.FuelAbili
 import de.srendi.advancedperipherals.common.addons.computercraft.owner.PeripheralOwnerAbility;
 import de.srendi.advancedperipherals.common.addons.computercraft.owner.TurtlePeripheralOwner;
 import de.srendi.advancedperipherals.common.configuration.APConfig;
+import de.srendi.advancedperipherals.common.util.inventory.CapabilityUtil;
 import de.srendi.advancedperipherals.lib.peripherals.AutomataCorePeripheral;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -15,6 +16,7 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 
 public class AutomataChargingPlugin extends AutomataCorePlugin {
 
@@ -34,7 +36,7 @@ public class AutomataChargingPlugin extends AutomataCorePlugin {
         ItemStack stack = owner.getToolInMainHand();
         int fuel = arguments.optInt(0, -1);
 
-        IEnergyStorage energyStorage = stack.getCapability(Capabilities.EnergyStorage.ITEM);
+        IEnergyStorage energyStorage = CapabilityUtil.wrapEnergy(ItemAccess.forStack(stack).getCapability(Capabilities.Energy.ITEM));
         if (energyStorage == null) {
             return MethodResult.of(false);
         }

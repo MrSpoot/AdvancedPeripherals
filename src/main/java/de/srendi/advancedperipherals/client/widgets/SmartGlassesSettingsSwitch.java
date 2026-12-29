@@ -5,16 +5,16 @@ import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.client.screens.SmartGlassesScreen;
 import de.srendi.advancedperipherals.common.smartglasses.SlotType;
 import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesSlot;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.Slot;
 import org.jetbrains.annotations.NotNull;
 
 public class SmartGlassesSettingsSwitch extends AbstractWidget {
 
-    private static final ResourceLocation BACKGROUND = AdvancedPeripherals.getRL("textures/gui/smart_glasses_gui.png");
+    private static final Identifier BACKGROUND = AdvancedPeripherals.getRL("textures/gui/smart_glasses_gui.png");
 
     private final SmartGlassesScreen screen;
     private final SlotType type;
@@ -28,7 +28,7 @@ public class SmartGlassesSettingsSwitch extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void renderWidget(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         if (isEnabled) {
             graphics.blit(BACKGROUND, this.getX() - 3, this.getY(), 45, 217, 24, 22);
         } else {
@@ -55,7 +55,7 @@ public class SmartGlassesSettingsSwitch extends AbstractWidget {
         this.isEnabled = true;
     }
 
-    public void renderTooltip(GuiGraphics gui, int x, int y) {
+    public void renderTooltip(GuiGraphicsExtractor gui, int x, int y) {
         if (screen != null && isMouseOver(x, y)) {
             gui.renderTooltip(gui.minecraft.font, type.getName(), x, y);
         }

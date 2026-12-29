@@ -23,7 +23,7 @@ public class ChunkyPeripheral extends BasePeripheral<TurtlePeripheralOwner> {
     }
 
     public ChunkPos getChunkPos() {
-        return new ChunkPos(getPos());
+        return ChunkPos.containing(getPos());
     }
 
     @Override

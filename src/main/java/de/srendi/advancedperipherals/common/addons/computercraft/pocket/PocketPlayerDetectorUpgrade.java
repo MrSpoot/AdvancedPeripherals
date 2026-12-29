@@ -6,12 +6,12 @@ import dan200.computercraft.api.upgrades.UpgradeType;
 import de.srendi.advancedperipherals.common.addons.computercraft.peripheral.PlayerDetectorPeripheral;
 import de.srendi.advancedperipherals.common.setup.CCRegistration;
 import de.srendi.advancedperipherals.lib.pocket.BasePocketUpgrade;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import org.jetbrains.annotations.NotNull;
 
 public class PocketPlayerDetectorUpgrade extends BasePocketUpgrade<PlayerDetectorPeripheral> {
 
-    public PocketPlayerDetectorUpgrade(ItemStack stack) {
+    public PocketPlayerDetectorUpgrade(ItemStackTemplate stack) {
         super(CCRegistration.ID.Pocket.PLAYER, stack);
     }
 

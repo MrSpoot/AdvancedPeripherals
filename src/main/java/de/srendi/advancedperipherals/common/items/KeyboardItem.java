@@ -15,12 +15,11 @@ import de.srendi.advancedperipherals.common.smartglasses.modules.keyboard.Keyboa
 import de.srendi.advancedperipherals.common.util.EnumColor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -31,13 +30,13 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public class KeyboardItem extends BaseItem implements IModuleItem<KeyboardModule> {
     private Map<LivingEntity, Boolean> clientKeyboardHotkeyPressed = new WeakHashMap<>(); // client-only
@@ -52,7 +51,7 @@ public class KeyboardItem extends BaseItem implements IModuleItem<KeyboardModule
     }
 
     @Override
-    public ResourceLocation moduleId() {
+    public Identifier moduleId() {
         return KeyboardModule.ID;
     }
 
@@ -71,7 +70,7 @@ public class KeyboardItem extends BaseItem implements IModuleItem<KeyboardModule
         }
         Level level = context.getLevel();
 
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
 
@@ -86,16 +85,16 @@ public class KeyboardItem extends BaseItem implements IModuleItem<KeyboardModule
 
     @Override
     @NotNull
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!stack.has(APDataComponents.BINDING_COMPUTER.get())) {
             if (level.isClientSide()) {
                 player.displayClientMessage(EnumColor.buildTextComponent(Component.translatable(APTranslations.KEYBOARD_NOT_BOUND)), true);
             }
-            return InteractionResultHolder.pass(stack);
+            return InteractionResult.PASS;
         }
         if (!(level instanceof ServerLevel serverLevel)) {
-            return InteractionResultHolder.success(stack);
+            return InteractionResult.SUCCESS;
         }
         ServerComputer computer = null;
         int computerId = stack.get(APDataComponents.BINDING_COMPUTER.get());
@@ -107,18 +106,18 @@ public class KeyboardItem extends BaseItem implements IModuleItem<KeyboardModule
         }
         if (computer == null) {
             player.displayClientMessage(EnumColor.buildTextComponent(Component.translatable(APTranslations.KEYBOARD_COMPUTER_NOT_FOUND)), true);
-            return InteractionResultHolder.fail(stack);
+            return InteractionResult.FAIL;
         }
         if (!computer.checkUsable(player)) {
             player.displayClientMessage(EnumColor.buildTextComponent(Component.translatable(APTranslations.KEYBOARD_COMPUTER_UNUSABLE)), true);
-            return InteractionResultHolder.fail(stack);
+            return InteractionResult.FAIL;
         }
         if (!computer.isOn()) {
             computer.turnOn();
         }
         ((ServerPlayer) player).openMenu(this.createContainerWithComputer(computer));
         // Run the super use which handles the IInventoryItem stuff to actually open the container
-        return InteractionResultHolder.consume(stack);
+        return InteractionResult.CONSUME;
     }
 
     @Override
@@ -134,7 +133,7 @@ public class KeyboardItem extends BaseItem implements IModuleItem<KeyboardModule
         if (!pressed) {
             return;
         }
-        PacketDistributor.sendToServer(GlassesHotkeyPacket.KEYBOARD_OPEN_PACKET);
+        ClientPacketDistributor.sendToServer(GlassesHotkeyPacket.KEYBOARD_OPEN_PACKET);
     }
 
     @Override

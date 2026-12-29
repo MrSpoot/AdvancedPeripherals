@@ -7,7 +7,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.TagsProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
@@ -49,7 +49,7 @@ public class BlockTagsProvider extends TagsProvider<Block> {
     }
 
     @Override
-    protected Path getPath(ResourceLocation block) {
+    protected Path getPath(Identifier block) {
         return this.packOutput.getOutputFolder().resolve("data/" + block.getNamespace() + "/tags/block/" + block.getPath() + ".json");
     }
 

@@ -23,7 +23,7 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
@@ -59,7 +59,7 @@ public class TextureObject extends ThreeDimensionalObject implements AutoCloseab
     private int changedMaxX;
     private int changedMaxY;
 
-    private ResourceLocation textureId;
+    private Identifier textureId;
     @SuppressWarnings("rawtypes")
     private Function renderTypesMap;
     private Object /*DynamicTexture*/ texture = null;

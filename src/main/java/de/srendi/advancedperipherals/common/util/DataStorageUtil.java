@@ -44,7 +44,7 @@ public class DataStorageUtil {
          * Used for gear rotation animation
          */
         public static int get(@NotNull ITurtleAccess access, @NotNull TurtleSide side) {
-            Optional<? extends Integer> rotationCharge = access.getUpgradeData(side).get(ROTATION_CHARGE_SETTING.get());
+            Optional<? extends Integer> rotationCharge = access.getUpgradeData(side).getPatch(ROTATION_CHARGE_SETTING.get());
             return rotationCharge != null && rotationCharge.isPresent() ? rotationCharge.get() : 0;
         }
 

@@ -17,7 +17,7 @@ import de.srendi.advancedperipherals.common.util.RegistryUtil;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -52,7 +52,7 @@ public class ItemFilter extends GenericFilter<ItemStack> {
         if (item.containsKey("name")) {
             String name = item.getString("name");
             if (name.startsWith("#")) {
-                itemFilter.tag = TagKey.create(Registries.ITEM, ResourceLocation.parse(name.substring(1)));
+                itemFilter.tag = TagKey.create(Registries.ITEM, Identifier.parse(name.substring(1)));
             } else if ((itemFilter.item = RegistryUtil.getRegistryEntry(name, BuiltInRegistries.ITEM)) == null) {
                 return Pair.of(null, "ITEM_NOT_FOUND");
             }

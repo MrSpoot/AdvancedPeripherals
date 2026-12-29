@@ -1,5 +1,7 @@
 package de.srendi.advancedperipherals.common.blocks.blockentities;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.api.peripheral.PeripheralCapability;
 import de.srendi.advancedperipherals.common.addons.computercraft.peripheral.SmartRailPeripheral;
@@ -11,13 +13,11 @@ import de.srendi.advancedperipherals.lib.peripherals.DisabledPeripheral;
 import de.srendi.advancedperipherals.lib.peripherals.IPeripheralBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -33,6 +33,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Set;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.network.chat.ComponentSerialization;
 
 public class SmartRailBlockEntity extends BlockEntity implements IPeripheralBlockEntity, VarNameable {
     private static final String PERIPHERAL_SETTINGS_KEY = "peripheralSettings";
@@ -140,31 +142,27 @@ public class SmartRailBlockEntity extends BlockEntity implements IPeripheralBloc
     }
 
     @Override
-    protected void loadAdditional(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
-        super.loadAdditional(tag, provider);
-        this.peripheralSettings = tag.getCompound(PERIPHERAL_SETTINGS_KEY);
-        this.activating = tag.getBoolean(ACTIVATING_KEY);
-        this.state = SmartRailBlock.RailPoweredState.values()[tag.getByte(STATE_KEY)];
-        if (tag.contains("CustomName", Tag.TAG_STRING)) {
-            this.name = BlockEntity.parseCustomNameSafe(tag.getString("CustomName"), provider);
-        }
+    protected void loadAdditional(@NotNull ValueInput tag) {
+        super.loadAdditional(tag);
+        this.peripheralSettings = tag.read(PERIPHERAL_SETTINGS_KEY, CompoundTag.CODEC).orElseGet(CompoundTag::new);
+        this.activating = tag.getBooleanOr(ACTIVATING_KEY, false);
+        this.state = SmartRailBlock.RailPoweredState.values()[tag.getByteOr(STATE_KEY, (byte) 0)];
+        this.name = BlockEntity.parseCustomNameSafe(tag, "CustomName");
     }
 
     @Override
-    protected void saveAdditional(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
-        super.saveAdditional(tag, provider);
+    protected void saveAdditional(@NotNull ValueOutput tag) {
+        super.saveAdditional(tag);
         if (!this.peripheralSettings.isEmpty()) {
-            tag.put(PERIPHERAL_SETTINGS_KEY, peripheralSettings);
+            tag.store(PERIPHERAL_SETTINGS_KEY, CompoundTag.CODEC, peripheralSettings);
         }
         tag.putBoolean(ACTIVATING_KEY, this.activating);
         tag.putByte(STATE_KEY, (byte) this.state.ordinal());
-        if (this.name != null) {
-            tag.putString("CustomName", Component.Serializer.toJson(this.name, provider));
-        }
+        tag.storeNullable("CustomName", ComponentSerialization.CODEC, this.name);
     }
 
     @Override
-    protected void applyImplicitComponents(BlockEntity.DataComponentInput components) {
+    protected void applyImplicitComponents(DataComponentGetter components) {
         super.applyImplicitComponents(components);
         this.name = components.get(DataComponents.CUSTOM_NAME);
     }
@@ -176,8 +174,8 @@ public class SmartRailBlockEntity extends BlockEntity implements IPeripheralBloc
     }
 
     @Override
-    public void removeComponentsFromTag(CompoundTag tag) {
-        tag.remove("CustomName");
+    public void removeComponentsFromTag(ValueOutput tag) {
+        tag.discard("CustomName");
     }
 
     @Override
@@ -229,8 +227,8 @@ public class SmartRailBlockEntity extends BlockEntity implements IPeripheralBloc
     }
 
     public static class Type<T extends SmartRailBlockEntity> extends BlockEntityType<T> implements BlockCapabilityProvider {
-        public Type(BlockEntitySupplier<? extends T> factory, Set<Block> validBlocks, com.mojang.datafixers.types.Type<?> dataType) {
-            super(factory, validBlocks, dataType);
+        public Type(BlockEntitySupplier<? extends T> factory, Set<Block> validBlocks) {
+            super(factory, validBlocks);
         }
 
         @Override

@@ -59,13 +59,13 @@ public class Events {
             }
         }
 
-        putPlayerMessage(new PlayerDimensionEvent(CCEvents.PLAYER_JOIN, player.getUUID(), player.getGameProfile().getName(), player.level().dimension().location().toString(), null));
+        putPlayerMessage(new PlayerDimensionEvent(CCEvents.PLAYER_JOIN, player.getUUID(), player.getGameProfile().name(), player.level().dimension().identifier().toString(), null));
     }
 
     @SubscribeEvent
     public static void onWorldLeave(PlayerEvent.PlayerLoggedOutEvent event) {
         Player player = event.getEntity();
-        putPlayerMessage(new PlayerDimensionEvent(CCEvents.PLAYER_LEAVE, player.getUUID(), player.getGameProfile().getName(), player.level().dimension().location().toString(), null));
+        putPlayerMessage(new PlayerDimensionEvent(CCEvents.PLAYER_LEAVE, player.getUUID(), player.getGameProfile().name(), player.level().dimension().identifier().toString(), null));
     }
 
     @SubscribeEvent
@@ -74,7 +74,7 @@ public class Events {
         String fromDim = event.getFrom().location().toString();
         String toDim = event.getTo().location().toString();
 
-        putPlayerMessage(new PlayerDimensionEvent(CCEvents.PLAYER_CHANGED_DIMENSION, player.getUUID(), player.getGameProfile().getName(), fromDim, toDim));
+        putPlayerMessage(new PlayerDimensionEvent(CCEvents.PLAYER_CHANGED_DIMENSION, player.getUUID(), player.getGameProfile().name(), fromDim, toDim));
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -82,7 +82,7 @@ public class Events {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        putPlayerMessage(new PlayerDeathEvent(player.getUUID(), player.getGameProfile().getName(), event.getSource()));
+        putPlayerMessage(new PlayerDeathEvent(player.getUUID(), player.getGameProfile().name(), event.getSource()));
     }
 
     @SubscribeEvent
@@ -103,7 +103,7 @@ public class Events {
         if (sourceEntity != null) {
             uuid = sourceEntity.getUUID();
             username = sourceEntity instanceof Player player
-                ? player.getGameProfile().getName()
+                ? player.getGameProfile().name()
                 : sourceEntity.getName().getString();
         }
         if (message.startsWith("$")) {
@@ -137,7 +137,7 @@ public class Events {
             event.setCanceled(true);
         }
         putChatMessage(
-            new ChatMessageRecord(player.getUUID(), event.getUsername(), message, isHidden, player.serverLevel().dimension(), player.position())
+            new ChatMessageRecord(player.getUUID(), event.getUsername(), message, isHidden, player.level().dimension(), player.position())
         );
     }
 

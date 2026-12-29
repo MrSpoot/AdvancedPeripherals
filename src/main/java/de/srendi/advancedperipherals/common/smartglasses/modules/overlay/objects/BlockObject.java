@@ -12,7 +12,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -71,7 +71,7 @@ public class BlockObject extends BoxObject {
         if (block0 == null) {
             this.block = null;
         } else {
-            ResourceLocation name = ResourceLocation.tryParse(block0);
+            Identifier name = Identifier.tryParse(block0);
             Holder<Block> holder = BuiltInRegistries.BLOCK.getHolder(name).orElse(null);
             if (holder == null) {
                 this.block = null;

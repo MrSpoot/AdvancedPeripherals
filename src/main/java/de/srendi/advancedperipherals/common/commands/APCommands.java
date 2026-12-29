@@ -30,6 +30,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.Comparator;
 import java.util.UUID;
+import net.minecraft.server.permissions.PermissionSet;
 
 
 @EventBusSubscriber
@@ -83,8 +84,8 @@ public class APCommands {
         source.sendSuccess(() -> ComponentUtils.wrapInSquareBrackets(
                 Component.literal(hash == null ? "nil" : hash)
                         .withStyle(style -> style.applyFormat(ChatFormatting.GREEN)
-                                .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, hash == null ? "nil" : hash))
-                                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Copy"))))), true);
+                                .withClickEvent(new ClickEvent.CopyToClipboard(hash == null ? "nil" : hash))
+                                .withHoverEvent(new HoverEvent.ShowText(Component.literal("Copy"))))), true);
         return 1;
     }
 
@@ -125,7 +126,7 @@ public class APCommands {
     }
 
     private static int safeExecute(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        CommandSourceStack source = context.getSource().withPermission(0);
+        CommandSourceStack source = context.getSource().withPermission(PermissionSet.NO_PERMISSIONS);
         String command = StringArgumentType.getString(context, "command");
         try {
             source.getServer().getCommands().performPrefixedCommand(source, command);
@@ -144,7 +145,7 @@ public class APCommands {
         if (sourceEntity != null) {
             uuid = sourceEntity.getUUID();
             username = sourceEntity instanceof Player player
-                ? player.getGameProfile().getName()
+                ? player.getGameProfile().name()
                 : sourceEntity.getName().getString();
         }
         String message = StringArgumentType.getString(context, "message");

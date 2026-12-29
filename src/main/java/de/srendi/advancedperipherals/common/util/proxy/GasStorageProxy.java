@@ -1,18 +1,19 @@
 package de.srendi.advancedperipherals.common.util.proxy;
 
 import de.srendi.advancedperipherals.common.blocks.blockentities.GasDetectorEntity;
+import de.srendi.advancedperipherals.common.util.inventory.ChemicalUtil;
 import mekanism.api.Action;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.chemical.IChemicalHandler;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 public class GasStorageProxy extends AbstractStorageProxy implements IChemicalHandler {
 
     private final GasDetectorEntity gasDetectorEntity;
-    private ResourceLocation lastTransfered = null;
-    private ResourceLocation wasReady = null;
-    private volatile ResourceLocation ready = null;
+    private Identifier lastTransfered = null;
+    private Identifier wasReady = null;
+    private volatile Identifier ready = null;
     private boolean receiving = false;
 
     public GasStorageProxy(GasDetectorEntity gasDetectorEntity, int maxTransferRate) {
@@ -68,7 +69,7 @@ public class GasStorageProxy extends AbstractStorageProxy implements IChemicalHa
             ChemicalStack transferring = stack.copyWithAmount(Math.min(stack.getAmount(), this.getTransferRate()));
             ChemicalStack left = storage.insertChemical(transferring, action);
             if (!action.simulate()) {
-                this.wasReady = stack.getTypeRegistryName(); // TODO: replace deprecated api
+                this.wasReady = ChemicalUtil.getRegistryKey(stack); // TODO: replace deprecated api
                 long transferred = transferring.getAmount() - left.getAmount();
                 if (transferred > 0) {
                     this.onTransfered(transferred);

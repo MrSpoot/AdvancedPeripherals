@@ -7,7 +7,7 @@ import de.srendi.advancedperipherals.common.util.EnumColor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -39,11 +39,11 @@ public class MemoryCardItem extends APItem {
     }
 
     @Override
-    public @NotNull InteractionResultHolder<ItemStack> use(Level level, @NotNull Player player, @NotNull InteractionHand hand) {
+    public @NotNull InteractionResult use(Level level, @NotNull Player player, @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (player.getClass() != ServerPlayer.class) {
-                return InteractionResultHolder.fail(stack);
+                return InteractionResult.FAIL;
             }
             if (stack.has(OWNER)) {
                 player.displayClientMessage(Component.translatable(APTranslations.MEMORY_CARD_CLEAR), true);
@@ -53,6 +53,6 @@ public class MemoryCardItem extends APItem {
                 stack.set(OWNER, player.getUUID());
             }
         }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
+        return InteractionResult.SUCCESS;
     }
 }

@@ -5,12 +5,12 @@ import de.srendi.advancedperipherals.client.APRenderTypes;
 import de.srendi.advancedperipherals.client.RenderUtil;
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects.RectangleObject;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.joml.Matrix4f;
 
 public class RectangleRenderer extends Simple2DObjectRenderer<RectangleObject> {
     @Override
-    protected void render(RectangleObject obj, GuiGraphics gui, DeltaTracker partialTickTraker, boolean is3D) {
+    protected void render(RectangleObject obj, GuiGraphicsExtractor gui, DeltaTracker partialTickTraker, boolean is3D) {
         if (obj.sizeX == 0 || obj.sizeY == 0) {
             return;
         }

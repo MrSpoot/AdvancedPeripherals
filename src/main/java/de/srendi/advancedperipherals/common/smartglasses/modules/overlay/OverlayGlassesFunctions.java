@@ -20,7 +20,7 @@ import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects.TriangleObject;
 import de.srendi.advancedperipherals.common.util.EmptyLuaTable;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
@@ -38,8 +38,8 @@ public class OverlayGlassesFunctions implements IModuleFunctions {
 
     @LuaFunction
     public final Object createObject(String type, Optional<Map<?, ?>> initFields) throws LuaException {
-        Registry<OverlayObjectType<?>> registry = this.access.getLevel().registryAccess().registryOrThrow(APRegistries.OVERLAY_OBJECTS);
-        ResourceLocation id = ResourceLocation.tryParse(type);
+        Registry<OverlayObjectType<?>> registry = this.access.getLevel().registryAccess().lookupOrThrow(APRegistries.OVERLAY_OBJECTS);
+        Identifier id = Identifier.tryParse(type);
         if (id == null) {
             throw new LuaException("Invalid overlay type '" + type + "'");
         }

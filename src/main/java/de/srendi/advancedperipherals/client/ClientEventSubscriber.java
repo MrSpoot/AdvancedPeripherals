@@ -14,7 +14,7 @@ import de.srendi.advancedperipherals.common.smartglasses.modules.keyboard.Keyboa
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.OverlayObject;
 import de.srendi.advancedperipherals.common.util.HitResultUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.Input;
+import net.minecraft.world.entity.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,9 +34,9 @@ import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.UUID;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 @EventBusSubscriber(Dist.CLIENT)
 public class ClientEventSubscriber {
@@ -147,7 +147,7 @@ public class ClientEventSubscriber {
             lastInput.right = input.right;
             lastInput.jumping = input.jumping;
             lastSneak = sneaking;
-            PacketDistributor.sendToServer(new SaddleTurtleControlPacket(input.up, input.down, input.left, input.right, input.jumping, sneaking));
+            ClientPacketDistributor.sendToServer(new SaddleTurtleControlPacket(input.up, input.down, input.left, input.right, input.jumping, sneaking));
         }
     }
 
@@ -195,6 +195,6 @@ public class ClientEventSubscriber {
             hitEntity = hitResultEntity.getEntity().getUUID();
         }
 
-        PacketDistributor.sendToServer(new PlayerInteractionPacket(button + 1, hitBlock, hitBlockFace, hitEntity));
+        ClientPacketDistributor.sendToServer(new PlayerInteractionPacket(button + 1, hitBlock, hitBlockFace, hitEntity));
     }
 }

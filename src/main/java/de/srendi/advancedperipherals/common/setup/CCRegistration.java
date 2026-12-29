@@ -8,7 +8,6 @@ import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.common.addons.computercraft.integrations.IntegrationPeripheralProvider;
 import de.srendi.advancedperipherals.common.addons.computercraft.luaapi.APLuaAPI;
 import de.srendi.advancedperipherals.common.addons.computercraft.pocket.PocketChatBoxUpgrade;
-import de.srendi.advancedperipherals.common.addons.computercraft.pocket.PocketColonyIntegratorUpgrade;
 import de.srendi.advancedperipherals.common.addons.computercraft.pocket.PocketDistanceDetectorUpgrade;
 import de.srendi.advancedperipherals.common.addons.computercraft.pocket.PocketEnvironmentUpgrade;
 import de.srendi.advancedperipherals.common.addons.computercraft.pocket.PocketGeoScannerUpgrade;
@@ -30,7 +29,7 @@ import de.srendi.advancedperipherals.common.addons.computercraft.turtles.metaphy
 import de.srendi.advancedperipherals.common.addons.computercraft.turtles.metaphysics.WeakAutomata;
 import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesAPI;
 import de.srendi.advancedperipherals.lib.annotation.DefaultTranslation;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 public class CCRegistration {
@@ -58,8 +57,6 @@ public class CCRegistration {
     public static final DeferredHolder<UpgradeType<? extends IPocketUpgrade>, UpgradeType<PocketInventoryManagerUpgrade>> INVENTORY_MANAGER_POCKET = APRegistration.POCKET_SERIALIZER.register(ID.Pocket.INVENTORY_MANAGER.getPath(), () -> UpgradeType.simpleWithCustomItem(PocketInventoryManagerUpgrade::new));
     public static final DeferredHolder<UpgradeType<? extends IPocketUpgrade>, UpgradeType<PocketPlayerDetectorUpgrade>> PLAYER_DETECTOR_POCKET = APRegistration.POCKET_SERIALIZER.register(ID.Pocket.PLAYER.getPath(), () -> UpgradeType.simpleWithCustomItem(PocketPlayerDetectorUpgrade::new));
 
-    public static final DeferredHolder<UpgradeType<? extends IPocketUpgrade>, UpgradeType<PocketColonyIntegratorUpgrade>> COLONY_POCKET = APRegistration.POCKET_SERIALIZER.register(ID.Pocket.COLONY.getPath(), () -> UpgradeType.simpleWithCustomItem(PocketColonyIntegratorUpgrade::new));
-
     public static void register() {
     }
 
@@ -75,50 +72,50 @@ public class CCRegistration {
     public static class ID {
         public static class Turtle {
             @DefaultTranslation("Block Reader")
-            public static final ResourceLocation BLOCK_READER = AdvancedPeripherals.getRL("block_reader_turtle");
+            public static final Identifier BLOCK_READER = AdvancedPeripherals.getRL("block_reader_turtle");
             @DefaultTranslation("Chatty")
-            public static final ResourceLocation CHATTY = AdvancedPeripherals.getRL("chatty_turtle");
+            public static final Identifier CHATTY = AdvancedPeripherals.getRL("chatty_turtle");
             @DefaultTranslation("Chunky")
-            public static final ResourceLocation CHUNKY = AdvancedPeripherals.getRL("chunky_turtle");
+            public static final Identifier CHUNKY = AdvancedPeripherals.getRL("chunky_turtle");
             @DefaultTranslation("Compass")
-            public static final ResourceLocation COMPASS = AdvancedPeripherals.getRL("compass_turtle");
+            public static final Identifier COMPASS = AdvancedPeripherals.getRL("compass_turtle");
             @DefaultTranslation("End Automata")
-            public static final ResourceLocation END_AUTOMATA = AdvancedPeripherals.getRL("end_automata");
+            public static final Identifier END_AUTOMATA = AdvancedPeripherals.getRL("end_automata");
             @DefaultTranslation("Environment")
-            public static final ResourceLocation ENVIRONMENT = AdvancedPeripherals.getRL("environment_turtle");
+            public static final Identifier ENVIRONMENT = AdvancedPeripherals.getRL("environment_turtle");
             @DefaultTranslation("Geo")
-            public static final ResourceLocation GEOSCANNER = AdvancedPeripherals.getRL("geoscanner_turtle");
+            public static final Identifier GEOSCANNER = AdvancedPeripherals.getRL("geoscanner_turtle");
             @DefaultTranslation("Husbandry Automata")
-            public static final ResourceLocation HUSBANDRY_AUTOMATA = AdvancedPeripherals.getRL("husbandry_automata");
+            public static final Identifier HUSBANDRY_AUTOMATA = AdvancedPeripherals.getRL("husbandry_automata");
             @DefaultTranslation("Overpowered End Automata")
-            public static final ResourceLocation OP_END_AUTOMATA = AdvancedPeripherals.getRL("overpowered_end_automata");
+            public static final Identifier OP_END_AUTOMATA = AdvancedPeripherals.getRL("overpowered_end_automata");
             @DefaultTranslation("Overpowered Husbandry Automata")
-            public static final ResourceLocation OP_HUSBANDRY_AUTOMATA = AdvancedPeripherals.getRL("overpowered_husbandry_automata");
+            public static final Identifier OP_HUSBANDRY_AUTOMATA = AdvancedPeripherals.getRL("overpowered_husbandry_automata");
             @DefaultTranslation("Overpowered Weak Automata")
-            public static final ResourceLocation OP_WEAK_AUTOMATA = AdvancedPeripherals.getRL("overpowered_weak_automata");
+            public static final Identifier OP_WEAK_AUTOMATA = AdvancedPeripherals.getRL("overpowered_weak_automata");
             @DefaultTranslation("Player Detector")
-            public static final ResourceLocation PLAYER = AdvancedPeripherals.getRL("player_turtle");
+            public static final Identifier PLAYER = AdvancedPeripherals.getRL("player_turtle");
             @DefaultTranslation("Saddle")
-            public static final ResourceLocation SADDLE = AdvancedPeripherals.getRL("saddle_turtle");
+            public static final Identifier SADDLE = AdvancedPeripherals.getRL("saddle_turtle");
             @DefaultTranslation("Weak Automata")
-            public static final ResourceLocation WEAK_AUTOMATA = AdvancedPeripherals.getRL("weak_automata");
+            public static final Identifier WEAK_AUTOMATA = AdvancedPeripherals.getRL("weak_automata");
         }
 
         public static class Pocket {
             @DefaultTranslation("Chatty")
-            public static final ResourceLocation CHATTY = AdvancedPeripherals.getRL("chatty_pocket");
+            public static final Identifier CHATTY = AdvancedPeripherals.getRL("chatty_pocket");
             @DefaultTranslation("Colony")
-            public static final ResourceLocation COLONY = AdvancedPeripherals.getRL("colony_pocket");
+            public static final Identifier COLONY = AdvancedPeripherals.getRL("colony_pocket");
             @DefaultTranslation("Distance Detector")
-            public static final ResourceLocation DISTANCE = AdvancedPeripherals.getRL("distance_pocket");
+            public static final Identifier DISTANCE = AdvancedPeripherals.getRL("distance_pocket");
             @DefaultTranslation("Environment")
-            public static final ResourceLocation ENVIRONMENT = AdvancedPeripherals.getRL("environment_pocket");
+            public static final Identifier ENVIRONMENT = AdvancedPeripherals.getRL("environment_pocket");
             @DefaultTranslation("Geo")
-            public static final ResourceLocation GEOSCANNER = AdvancedPeripherals.getRL("geoscanner_pocket");
+            public static final Identifier GEOSCANNER = AdvancedPeripherals.getRL("geoscanner_pocket");
             @DefaultTranslation("Inventory Manager")
-            public static final ResourceLocation INVENTORY_MANAGER = AdvancedPeripherals.getRL("inventory_manager_pocket");
+            public static final Identifier INVENTORY_MANAGER = AdvancedPeripherals.getRL("inventory_manager_pocket");
             @DefaultTranslation("Player Detector")
-            public static final ResourceLocation PLAYER = AdvancedPeripherals.getRL("player_pocket");
+            public static final Identifier PLAYER = AdvancedPeripherals.getRL("player_pocket");
         }
     }
 }

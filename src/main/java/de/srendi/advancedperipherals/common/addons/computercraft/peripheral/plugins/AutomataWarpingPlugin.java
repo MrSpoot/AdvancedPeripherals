@@ -238,7 +238,7 @@ public class AutomataWarpingPlugin extends AutomataCorePlugin {
                         }
                         BlockPos pos = pearl.blockPosition();
                         Map<String, Object> data = Map.of(
-                            "name", level.dimension().location().toString(),
+                            "name", level.dimension().identifier().toString(),
                             "pos", LuaConverter.posToLua(pos),
                             "facing", pearl.getDirection().getName(),
                             "costs", getCostsToLevel(level.dimension()),

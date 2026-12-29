@@ -13,7 +13,7 @@ import de.srendi.advancedperipherals.lib.annotation.DefaultTranslation;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.data.LanguageProvider;
@@ -54,11 +54,11 @@ public class EnUsLanguageProvider extends LanguageProvider {
     }
 
     private void addTurtles() {
-        forEachField(CCRegistration.ID.Turtle.class, ResourceLocation.class, DefaultTranslation.class, (id, tr) -> addTurtle(id, tr.value()));
+        forEachField(CCRegistration.ID.Turtle.class, Identifier.class, DefaultTranslation.class, (id, tr) -> addTurtle(id, tr.value()));
     }
 
     private void addPockets() {
-        forEachField(CCRegistration.ID.Pocket.class, ResourceLocation.class, DefaultTranslation.class, (id, tr) -> addPocket(id, tr.value()));
+        forEachField(CCRegistration.ID.Pocket.class, Identifier.class, DefaultTranslation.class, (id, tr) -> addPocket(id, tr.value()));
     }
 
     private void addAdvancements() {
@@ -90,14 +90,14 @@ public class EnUsLanguageProvider extends LanguageProvider {
     }
 
     private void addVillager(@NotNull String key, @NotNull String value) {
-        add(ResourceLocation.parse(key).toLanguageKey("entity.minecraft.villager"), value);
+        add(Identifier.parse(key).toLanguageKey("entity.minecraft.villager"), value);
     }
 
-    private void addTurtle(@NotNull ResourceLocation key, @NotNull String value) {
+    private void addTurtle(@NotNull Identifier key, @NotNull String value) {
         add(TranslationUtil.turtle(key), value);
     }
 
-    private void addPocket(@NotNull ResourceLocation key, @NotNull String value) {
+    private void addPocket(@NotNull Identifier key, @NotNull String value) {
         add(TranslationUtil.pocket(key), value);
     }
 
@@ -109,7 +109,7 @@ public class EnUsLanguageProvider extends LanguageProvider {
         addTooltip("block.", BuiltInRegistries.BLOCK.getKey(block), value);
     }
 
-    private void addTooltip(String prefix, ResourceLocation key, String value) {
+    private void addTooltip(String prefix, Identifier key, String value) {
         add(TranslationUtil.tooltip(prefix + key.getNamespace() + "." + key.getPath()), value);
     }
 

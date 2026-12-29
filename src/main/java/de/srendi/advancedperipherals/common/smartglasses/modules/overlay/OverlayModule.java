@@ -10,7 +10,7 @@ import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesComputer;
 import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesSideAccess;
 import de.srendi.advancedperipherals.common.smartglasses.modules.IModule;
 import de.srendi.advancedperipherals.common.smartglasses.modules.IModuleFunctions;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class OverlayModule implements IModule {
-    public static final ResourceLocation ID = AdvancedPeripherals.getRL("overlay");
+    public static final Identifier ID = AdvancedPeripherals.getRL("overlay");
 
     private final ConcurrentHashMap<Integer, OverlayObject> objects = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Integer, OverlayObject> objectsToAdd = new ConcurrentHashMap<>();
@@ -52,7 +52,7 @@ public class OverlayModule implements IModule {
 
     @Override
     @NotNull
-    public ResourceLocation getId() {
+    public Identifier getId() {
         return ID;
     }
 

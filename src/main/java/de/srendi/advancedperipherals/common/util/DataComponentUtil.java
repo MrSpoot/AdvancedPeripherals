@@ -17,6 +17,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.world.item.ItemStackTemplate;
 
 public class DataComponentUtil {
     public static CompoundTag patchToNbt(DataComponentPatch patch) {
@@ -76,7 +77,8 @@ public class DataComponentUtil {
             .getOrThrow(LuaException::new);
     }
 
-    public static DataComponentPatch getStoredDataFromItem(ItemStack stack) {
+    public static DataComponentPatch getStoredDataFromItem(ItemStackTemplate template) {
+        ItemStack stack = template.create();
         DataComponentPatch data = stack.getOrDefault(APDataComponents.STORED_DATA, DataComponentPatch.EMPTY);
         Component name = stack.get(DataComponents.CUSTOM_NAME);
         if (name != null) {
@@ -94,17 +96,17 @@ public class DataComponentUtil {
         return data;
     }
 
-    public static ItemStack patchStoredDataToItem(ItemStack stack, DataComponentPatch data) {
+    public static ItemStackTemplate patchStoredDataToItem(ItemStackTemplate template, DataComponentPatch data) {
         if (data.isEmpty()) {
-            return stack;
+            return template;
         }
-        stack = stack.copy();
-        Optional<? extends Component> name = data.get(DataComponents.CUSTOM_NAME);
+        ItemStack stack = template.create();
+        Optional<? extends Component> name = data.getPatch(DataComponents.CUSTOM_NAME);
         if (name != null && name.isPresent()) {
             data = data.forget((key) -> key == DataComponents.CUSTOM_NAME);
             stack.set(DataComponents.CUSTOM_NAME, name.get());
         }
         stack.set(APDataComponents.STORED_DATA, data);
-        return stack;
+        return ItemStackTemplate.fromNonEmptyStack(stack);
     }
 }

@@ -7,7 +7,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
@@ -23,7 +23,7 @@ import java.util.List;
 public class VillageStructures {
 
     // Adapted from Pneumaticcraft
-    private static void addPieceToPool(Registry<StructureTemplatePool> templatePoolRegistry, Holder<StructureProcessorList> emptyProcessor, ResourceLocation poolRL, String nbtPieceRL, StructureTemplatePool.Projection projection, int weight) {
+    private static void addPieceToPool(Registry<StructureTemplatePool> templatePoolRegistry, Holder<StructureProcessorList> emptyProcessor, Identifier poolRL, String nbtPieceRL, StructureTemplatePool.Projection projection, int weight) {
         // Grab the pool we want to add to
         StructureTemplatePool pool = templatePoolRegistry.get(poolRL);
         if (pool == null)
@@ -53,17 +53,17 @@ public class VillageStructures {
         if (!APConfig.WORLD_CONFIG.enableVillagerStructures.get())
             return;
 
-        Holder<StructureProcessorList> emptyProcessor = event.getServer().registryAccess().registryOrThrow(Registries.PROCESSOR_LIST)
-                .getHolderOrThrow(ResourceKey.create(Registries.PROCESSOR_LIST, ResourceLocation.parse("minecraft:empty")));
+        Holder<StructureProcessorList> emptyProcessor = event.getServer().registryAccess().lookupOrThrow(Registries.PROCESSOR_LIST)
+                .getHolderOrThrow(ResourceKey.create(Registries.PROCESSOR_LIST, Identifier.parse("minecraft:empty")));
 
-        Registry<StructureTemplatePool> templatePoolRegistry = event.getServer().registryAccess().registryOrThrow(Registries.TEMPLATE_POOL);
+        Registry<StructureTemplatePool> templatePoolRegistry = event.getServer().registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
 
         for (String biome : new String[]{"desert", "snowy", "plains", "savanna", "taiga"}) {
             AdvancedPeripherals.debug("Register generating scientist_{} village house", biome);
             addPieceToPool(
                 templatePoolRegistry,
                 emptyProcessor,
-                ResourceLocation.withDefaultNamespace("village/" + biome + "/houses"),
+                Identifier.withDefaultNamespace("village/" + biome + "/houses"),
                 AdvancedPeripherals.getRL("villages/scientist_" + biome).toString(),
                 StructureTemplatePool.Projection.RIGID,
                 APConfig.WORLD_CONFIG.villagerStructureWeight.get()

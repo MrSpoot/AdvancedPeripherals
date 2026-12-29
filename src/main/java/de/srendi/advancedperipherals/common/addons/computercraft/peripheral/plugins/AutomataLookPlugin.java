@@ -13,7 +13,7 @@ import de.srendi.advancedperipherals.common.util.fakeplayer.APFakePlayer;
 import de.srendi.advancedperipherals.lib.peripherals.AutomataCorePeripheral;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -48,7 +48,7 @@ public class AutomataLookPlugin extends AutomataCorePlugin {
         BlockPos blockPos = blockHit.getBlockPos();
         BlockState state = owner.getLevel().getBlockState(blockPos);
         Map<String, Object> data = new HashMap<>();
-        ResourceLocation blockName = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        Identifier blockName = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         if (blockName != null) {
             data.put("name", blockName.toString());
         }

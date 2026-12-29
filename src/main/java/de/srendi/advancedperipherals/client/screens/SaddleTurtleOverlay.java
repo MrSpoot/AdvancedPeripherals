@@ -9,20 +9,20 @@ import de.srendi.advancedperipherals.common.util.TranslationUtil;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 public class SaddleTurtleOverlay implements LayeredDraw.Layer {
-    public static final ResourceLocation ID = AdvancedPeripherals.getRL("saddle_turtle_overlay");
+    public static final Identifier ID = AdvancedPeripherals.getRL("saddle_turtle_overlay");
 
     private static final long ACTIVE_TIMEOUT = 5000;
 
-    private static final ResourceLocation JUMP_BAR_COOLDOWN_SPRITE = ResourceLocation.withDefaultNamespace("hud/jump_bar_cooldown");
-    private static final ResourceLocation JUMP_BAR_PROGRESS_SPRITE = ResourceLocation.withDefaultNamespace("hud/jump_bar_progress");
+    private static final Identifier JUMP_BAR_COOLDOWN_SPRITE = Identifier.withDefaultNamespace("hud/jump_bar_cooldown");
+    private static final Identifier JUMP_BAR_PROGRESS_SPRITE = Identifier.withDefaultNamespace("hud/jump_bar_progress");
 
     private int fuelLevel = 0;
     private int fuelLimit = 0;
@@ -87,7 +87,7 @@ public class SaddleTurtleOverlay implements LayeredDraw.Layer {
         }
     }
 
-    private void renderFuelBar(GuiGraphics gui) {
+    private void renderFuelBar(GuiGraphicsExtractor gui) {
         Font font = gui.minecraft.font;
         // TODO: use a better looking bar here, and/or find someway to change the bar's color
         int fontColor = 0x80ff20;
@@ -113,7 +113,7 @@ public class SaddleTurtleOverlay implements LayeredDraw.Layer {
         gui.drawString(font, text, (float) x, (float) y, fontColor, false);
     }
 
-    private void renderDismountHint(GuiGraphics gui) {
+    private void renderDismountHint(GuiGraphicsExtractor gui) {
         Minecraft minecraft = gui.minecraft;
         Font font = minecraft.font;
         Component name = Component.translatable(
@@ -133,7 +133,7 @@ public class SaddleTurtleOverlay implements LayeredDraw.Layer {
     }
 
     @Override
-    public void render(@NotNull GuiGraphics gui, @NotNull DeltaTracker deltaTracker) {
+    public void render(@NotNull GuiGraphicsExtractor gui, @NotNull DeltaTracker deltaTracker) {
         if (!this.isPlayerMountedOnTurtle()) {
             return;
         }

@@ -14,7 +14,7 @@ import mekanism.api.MekanismAPI;
 import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalStack;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 
 public class ChemicalFilter extends GenericFilter<ChemicalStack> {
@@ -40,8 +40,8 @@ public class ChemicalFilter extends GenericFilter<ChemicalStack> {
         if (item.containsKey("name")) {
             String name = item.getString("name");
             if (name.startsWith("#")) {
-                chemicalFilter.tag = TagKey.create(MekanismAPI.CHEMICAL_REGISTRY_NAME, ResourceLocation.parse(name.substring(1)));
-            } else if ((chemicalFilter.chemical = MekanismAPI.CHEMICAL_REGISTRY.getHolder(ResourceLocation.parse(name)).orElse(null)) == null) {
+                chemicalFilter.tag = TagKey.create(MekanismAPI.CHEMICAL_REGISTRY_NAME, Identifier.parse(name.substring(1)));
+            } else if ((chemicalFilter.chemical = MekanismAPI.CHEMICAL_REGISTRY.getHolder(Identifier.parse(name)).orElse(null)) == null) {
                 return Pair.of(null, "CHEMICAL_NOT_FOUND");
             }
         }

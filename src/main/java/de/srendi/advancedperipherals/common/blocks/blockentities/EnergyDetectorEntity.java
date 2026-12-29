@@ -9,18 +9,18 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.EnergyStorage;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;
+import net.neoforged.neoforge.transfer.energy.EmptyEnergyHandler;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 
-public class EnergyDetectorEntity extends BaseDetectorEntity<IEnergyStorage, EnergyStorageProxy, EnergyDetectorPeripheral> {
+public class EnergyDetectorEntity extends BaseDetectorEntity<EnergyHandler, EnergyStorageProxy, EnergyDetectorPeripheral> {
 
-    private static final EnergyStorage ZERO_STORAGE = new EnergyStorage(0, 0, 0);
+    private static final EnergyHandler ZERO_STORAGE = EmptyEnergyHandler.INSTANCE;
 
     public EnergyDetectorEntity(BlockPos pos, BlockState state) {
-        super(APBlockEntityTypes.ENERGY_DETECTOR.get(), pos, state, Capabilities.EnergyStorage.BLOCK);
+        super(APBlockEntityTypes.ENERGY_DETECTOR.get(), pos, state, Capabilities.Energy.BLOCK);
     }
 
     @Override
@@ -37,13 +37,13 @@ public class EnergyDetectorEntity extends BaseDetectorEntity<IEnergyStorage, Ene
 
     @Override
     @NotNull
-    protected IEnergyStorage getZeroStorage() {
+    protected EnergyHandler getZeroStorage() {
         return ZERO_STORAGE;
     }
 
-    public static class Type<T extends EnergyDetectorEntity> extends BaseDetectorEntity.Type<T, IEnergyStorage> {
-        public Type(BlockEntitySupplier<? extends T> factory, Set<Block> validBlocks, com.mojang.datafixers.types.Type<?> dataType) {
-            super(factory, validBlocks, dataType, Capabilities.EnergyStorage.BLOCK);
+    public static class Type<T extends EnergyDetectorEntity> extends BaseDetectorEntity.Type<T, EnergyHandler> {
+        public Type(BlockEntitySupplier<? extends T> factory, Set<Block> validBlocks) {
+            super(factory, validBlocks, Capabilities.Energy.BLOCK);
         }
     }
 }

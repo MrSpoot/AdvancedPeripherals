@@ -3,7 +3,6 @@ package de.srendi.advancedperipherals.common.setup;
 import de.srendi.advancedperipherals.common.addons.APAddon;
 import de.srendi.advancedperipherals.common.blocks.blockentities.BlockReaderEntity;
 import de.srendi.advancedperipherals.common.blocks.blockentities.ChatBoxEntity;
-import de.srendi.advancedperipherals.common.blocks.blockentities.ColonyIntegratorEntity;
 import de.srendi.advancedperipherals.common.blocks.blockentities.DistanceDetectorEntity;
 import de.srendi.advancedperipherals.common.blocks.blockentities.EnergyDetectorEntity;
 import de.srendi.advancedperipherals.common.blocks.blockentities.EnvironmentDetectorEntity;
@@ -24,7 +23,6 @@ import java.util.Set;
 public class APBlockEntityTypes {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BlockReaderEntity>> BLOCK_READER = APRegistration.BLOCK_ENTITIES.register("block_reader", () -> new BlockReaderEntity.Type<>(BlockReaderEntity::new, Set.of(APBlocks.BLOCK_READER.get()), null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ChatBoxEntity>> CHAT_BOX = APRegistration.BLOCK_ENTITIES.register("chat_box", () -> new ChatBoxEntity.Type<>(ChatBoxEntity::new, Set.of(APBlocks.CHAT_BOX.get()), null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ColonyIntegratorEntity>> COLONY_INTEGRATOR = APAddon.MINECOLONIES.isLoaded() ? APRegistration.BLOCK_ENTITIES.register("colony_integrator", () -> new ColonyIntegratorEntity.Type<>(ColonyIntegratorEntity::new, Set.of(APBlocks.COLONY_INTEGRATOR.get()), null)) : null;
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DistanceDetectorEntity>> DISTANCE_DETECTOR = APRegistration.BLOCK_ENTITIES.register("distance_detector", () -> new DistanceDetectorEntity.Type<>(DistanceDetectorEntity::new, Set.of(APBlocks.DISTANCE_DETECTOR.get()), null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnergyDetectorEntity>> ENERGY_DETECTOR = APRegistration.BLOCK_ENTITIES.register("energy_detector", () -> new EnergyDetectorEntity.Type<>(EnergyDetectorEntity::new, Set.of(APBlocks.ENERGY_DETECTOR.get()), null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnvironmentDetectorEntity>> ENVIRONMENT_DETECTOR = APRegistration.BLOCK_ENTITIES.register("environment_detector", () -> new EnvironmentDetectorEntity.Type<>(EnvironmentDetectorEntity::new, Set.of(APBlocks.ENVIRONMENT_DETECTOR.get()), null));

@@ -16,7 +16,7 @@ import de.srendi.advancedperipherals.common.smartglasses.modules.nightvision.Nig
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.OverlayGlassesItem;
 import de.srendi.advancedperipherals.lib.annotation.DefaultTooltip;
 import de.srendi.advancedperipherals.lib.annotation.DefaultTranslation;
-import net.minecraft.world.item.ArmorMaterials;
+import net.minecraft.world.item.equipment.ArmorMaterials;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredHolder;
 

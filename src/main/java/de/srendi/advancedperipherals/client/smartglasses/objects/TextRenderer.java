@@ -4,11 +4,11 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects.TextObject;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -17,7 +17,7 @@ public class TextRenderer extends Simple2DObjectRenderer<TextObject> {
     private final Map<RenderType.CompositeRenderType, RenderType> noCullTexts = new HashMap<>();
 
     @Override
-    protected void render(TextObject text, GuiGraphics gui, DeltaTracker partialTick, boolean is3D) {
+    protected void render(TextObject text, GuiGraphicsExtractor gui, DeltaTracker partialTick, boolean is3D) {
         if (text.fontSize == 0) {
             return;
         }

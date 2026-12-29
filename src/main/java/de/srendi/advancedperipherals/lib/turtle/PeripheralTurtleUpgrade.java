@@ -10,35 +10,31 @@ import de.srendi.advancedperipherals.common.util.DataComponentUtil;
 import de.srendi.advancedperipherals.common.util.TranslationUtil;
 import de.srendi.advancedperipherals.lib.peripherals.DisabledPeripheral;
 import de.srendi.advancedperipherals.lib.peripherals.IBasePeripheral;
-import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class PeripheralTurtleUpgrade<T extends IBasePeripheral<?>> extends AbstractTurtleUpgrade {
     protected int tick = 0;
 
-    protected PeripheralTurtleUpgrade(ResourceLocation id, ItemStack item) {
+    protected PeripheralTurtleUpgrade(Identifier id, ItemStackTemplate item) {
         super(TurtleUpgradeType.PERIPHERAL, TranslationUtil.turtle(id), item);
     }
-
-    public abstract ModelResourceLocation getLeftModel();
-
-    public abstract ModelResourceLocation getRightModel();
 
     @NotNull
     protected abstract T buildPeripheral(@NotNull ITurtleAccess turtle, @NotNull TurtleSide side);
 
     @Override
-    public ItemStack getUpgradeItem(DataComponentPatch upgradeData) {
+    public ItemStackTemplate getUpgradeItem(DataComponentPatch upgradeData) {
         return DataComponentUtil.patchStoredDataToItem(this.getCraftingItem(), upgradeData);
     }
 
     @Override
-    public DataComponentPatch getUpgradeData(ItemStack stack) {
+    public DataComponentPatch getUpgradeData(ItemStackTemplate stack) {
         return DataComponentUtil.getStoredDataFromItem(stack);
     }
 

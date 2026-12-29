@@ -35,9 +35,9 @@ public class SmartHandFakePlayerProvider {
     public static <T> T doAction(LivingEntity entity, int index, Vec3 position, ItemStack chestStack, APFakePlayer.Action<T> action) throws LuaException {
         IItemHandlerModifiable chestItemHandler = ((SmartChestplateItem) chestStack.getItem()).createItemHandlerCap(chestStack);
         APFakePlayer player = getOrCreateFakePlayer(entity);
-        player.moveTo(position);
+        player.snapTo(position);
         Inventory inventory = player.getInventory();
-        inventory.selected = 0;
+        inventory.setSelectedSlot(0);
         inventory.clearContent();
         ItemStack holding = chestItemHandler.getStackInSlot(index).copy();
         inventory.setItem(0, holding);

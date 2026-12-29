@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 
 public class PlayerStorageItemWrapper {
     private final IComputerAccess computer;
@@ -83,8 +84,9 @@ public class PlayerStorageItemWrapper {
         if (stack.isEmpty()) {
             return null;
         }
-        IItemHandler itemHandler = stack.getCapability(Capabilities.ItemHandler.ITEM);
-        IFluidHandler fluidHandler = stack.getCapability(Capabilities.FluidHandler.ITEM);
+        ItemAccess access = ItemAccess.forStack(stack);
+        IItemHandler itemHandler = CapabilityUtil.wrapItems(access.getCapability(Capabilities.Item.ITEM));
+        IFluidHandler fluidHandler = CapabilityUtil.wrapFluids(access.getCapability(Capabilities.Fluid.ITEM));
         if (itemHandler == null && fluidHandler == null) {
             return null;
         }

@@ -2,7 +2,7 @@ package de.srendi.advancedperipherals.common.util;
 
 import com.google.gson.JsonObject;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.jetbrains.annotations.NotNull;
@@ -17,9 +17,9 @@ import java.util.Collections;
  * So we have an Ingredient value which can be parsed to json without the item being registered.
  */
 public class RawValue implements Ingredient.Value {
-    private final ResourceLocation item;
+    private final Identifier item;
 
-    public RawValue(ResourceLocation pItem) {
+    public RawValue(Identifier pItem) {
         this.item = pItem;
     }
 

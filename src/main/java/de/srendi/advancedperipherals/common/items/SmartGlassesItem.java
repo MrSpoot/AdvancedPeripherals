@@ -35,18 +35,18 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -96,10 +96,10 @@ public class SmartGlassesItem extends BaseArmorItem {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> swapWithEquipmentSlot(Item item, Level level, Player player, InteractionHand hand) {
+    public InteractionResult swapWithEquipmentSlot(Item item, Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!item.canEquip(stack, EquipmentSlot.HEAD, player)) {
-            return InteractionResultHolder.pass(stack);
+            return InteractionResult.PASS;
         }
         return super.swapWithEquipmentSlot(item, level, player, hand);
     }
@@ -226,14 +226,14 @@ public class SmartGlassesItem extends BaseArmorItem {
 
     @Override
     @NotNull
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (!player.isSecondaryUseActive()) {
             return super.use(level, player, hand);
         }
 
         ItemStack glasses = player.getItemInHand(hand);
         if (!(level instanceof ServerLevel serverLevel)) {
-            return InteractionResultHolder.success(glasses);
+            return InteractionResult.SUCCESS;
         }
 
         SmartGlassesComputer computer = getOrCreateComputer(serverLevel, player, glasses);
@@ -246,7 +246,7 @@ public class SmartGlassesItem extends BaseArmorItem {
             new SmartGlassesMenuProvider(computer, glasses, itemHandler),
             new ComputerContainerData(computer, glasses)::toBytes
         );
-        return InteractionResultHolder.consume(glasses);
+        return InteractionResult.CONSUME;
     }
 
     public SmartGlassesComputer getOrCreateComputer(ServerLevel level, Entity entity, ItemStack stack) {
@@ -344,9 +344,9 @@ public class SmartGlassesItem extends BaseArmorItem {
         return curiosInv.findFirstCurio(tester).isPresent();
     }
 
-    public static <T> T getModuleData(final ItemStack stack, final ResourceLocation moduleID, final DataComponentType<? extends T> component, final T defaultValue) {
+    public static <T> T getModuleData(final ItemStack stack, final Identifier moduleID, final DataComponentType<? extends T> component, final T defaultValue) {
         DataComponentPatch moduleDatas = stack.getOrDefault(APDataComponents.MODULE_DATAS.get(), DataComponentPatch.EMPTY);
-        Optional<T> value = (Optional<T>) moduleDatas.get(component);
+        Optional<T> value = (Optional<T>) moduleDatas.getPatch(component);
         if (value == null) {
             return defaultValue;
         }

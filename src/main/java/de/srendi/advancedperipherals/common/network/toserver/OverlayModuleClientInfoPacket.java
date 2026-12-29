@@ -11,10 +11,10 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.UUID;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public class OverlayModuleClientInfoPacket implements IAPPacket {
 
@@ -49,7 +49,7 @@ public class OverlayModuleClientInfoPacket implements IAPPacket {
         if (smartGlasses.isEmpty()) {
             return;
         }
-        SmartGlassesComputer computer = SmartGlassesItem.getServerComputer(player.serverLevel().getServer(), smartGlasses);
+        SmartGlassesComputer computer = SmartGlassesItem.getServerComputer(player.level().getServer(), smartGlasses);
         if (computer == null) {
             return;
         }
@@ -83,6 +83,6 @@ public class OverlayModuleClientInfoPacket implements IAPPacket {
         int sizeX = window.getWidth(), sizeY = window.getHeight();
         double guiScale = window.getGuiScale();
 
-        PacketDistributor.sendToServer(new OverlayModuleClientInfoPacket(minecraft.player.getUUID(), sizeX, sizeY, guiScale));
+        ClientPacketDistributor.sendToServer(new OverlayModuleClientInfoPacket(minecraft.player.getUUID(), sizeX, sizeY, guiScale));
     }
 }

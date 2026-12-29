@@ -19,12 +19,12 @@ import de.srendi.advancedperipherals.common.network.toserver.KeyboardMouseMovePa
 import de.srendi.advancedperipherals.common.network.toserver.KeyboardMouseScrollPacket;
 import de.srendi.advancedperipherals.common.setup.APTranslations;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -62,11 +62,11 @@ public class KeyboardScreen extends Screen implements MenuAccess<KeyboardContain
     }
 
     @Override
-    public void renderBackground(GuiGraphics gui, int x, int y, float partialTicks) {
+    public void renderBackground(GuiGraphicsExtractor gui, int x, int y, float partialTicks) {
     }
 
     @Override
-    public void render(GuiGraphics gui, int x, int y, float partialTicks) {
+    public void render(GuiGraphicsExtractor gui, int x, int y, float partialTicks) {
         super.render(gui, x, y, partialTicks);
 
         int screenWidth = gui.minecraft.getWindow().getGuiScaledWidth();
@@ -131,7 +131,7 @@ public class KeyboardScreen extends Screen implements MenuAccess<KeyboardContain
             synchronized (this.lastPosLock) {
                 double dx = x - this.lastX;
                 double dy = y - this.lastY;
-                PacketDistributor.sendToServer(new KeyboardMouseMovePacket(dx, dy));
+                ClientPacketDistributor.sendToServer(new KeyboardMouseMovePacket(dx, dy));
                 this.lastX = x;
                 this.lastY = y;
             }
@@ -143,7 +143,7 @@ public class KeyboardScreen extends Screen implements MenuAccess<KeyboardContain
         if (this.mouseState != MouseState.CAPTURE) {
             return false;
         }
-        PacketDistributor.sendToServer(new KeyboardMouseClickPacket(button + 1, false));
+        ClientPacketDistributor.sendToServer(new KeyboardMouseClickPacket(button + 1, false));
         return true;
     }
 
@@ -152,7 +152,7 @@ public class KeyboardScreen extends Screen implements MenuAccess<KeyboardContain
         if (this.mouseState != MouseState.CAPTURE) {
             return false;
         }
-        PacketDistributor.sendToServer(new KeyboardMouseClickPacket(button + 1, true));
+        ClientPacketDistributor.sendToServer(new KeyboardMouseClickPacket(button + 1, true));
         return true;
     }
 
@@ -172,7 +172,7 @@ public class KeyboardScreen extends Screen implements MenuAccess<KeyboardContain
                 }
                 this.lastScrollX -= scrolledX;
                 this.lastScrollY -= scrolledY;
-                PacketDistributor.sendToServer(new KeyboardMouseScrollPacket(scrolledX, scrolledY));
+                ClientPacketDistributor.sendToServer(new KeyboardMouseScrollPacket(scrolledX, scrolledY));
             });
         } else {
             this.lastScrollX -= scrolledX;

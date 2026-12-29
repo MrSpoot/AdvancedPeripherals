@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.InventoryMenu;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -167,7 +167,7 @@ public final class RenderUtil {
 
     public static void drawSphere(PoseStack poseStack, VertexConsumer consumer, float radius, float r, float g, float b, float a, int sectors, int stacks) {
         Matrix4f matrix4f = poseStack.last().pose();
-        TextureAtlasSprite texture = Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(ResourceLocation.withDefaultNamespace("block/dirt"));
+        TextureAtlasSprite texture = Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(Identifier.withDefaultNamespace("block/dirt"));
 
         float z, xy;
         float nx1, ny1, nz1, nx2, ny2, nz2, nx3, ny3, nz3, nx4, ny4, nz4, lengthInv = (1.0f / radius); // vertex normal
@@ -241,7 +241,7 @@ public final class RenderUtil {
 
     public static void drawTorus(PoseStack poseStack, VertexConsumer consumer, float majorRadius, float minorRadius, float r, float g, float b, float a, int sides, int rings) {
         Matrix4f matrix4f = poseStack.last().pose();
-        TextureAtlasSprite texture = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(ResourceLocation.withDefaultNamespace("block/crimson_stem"));
+        TextureAtlasSprite texture = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(Identifier.withDefaultNamespace("block/crimson_stem"));
 
         float x, y, z;
         float nx, ny, nz;
@@ -347,12 +347,12 @@ public final class RenderUtil {
         return (hex >> 16 & 0xff) / 255.0f;
     }
 
-    public record TextureLocation(ResourceLocation location, int offsetX, int offsetY, float scale) {
-        public TextureLocation(ResourceLocation location, int offsetX, int offsetY) {
+    public record TextureLocation(Identifier location, int offsetX, int offsetY, float scale) {
+        public TextureLocation(Identifier location, int offsetX, int offsetY) {
             this(location, offsetX, offsetY, 1f);
         }
 
-        public static TextureLocation fromNonStandardSize(ResourceLocation location, int offsetX, int offsetY, int size) {
+        public static TextureLocation fromNonStandardSize(Identifier location, int offsetX, int offsetY, int size) {
             return new TextureLocation(location, offsetX, offsetY, 16f / size);
         }
     }

@@ -18,7 +18,7 @@ import de.srendi.advancedperipherals.common.util.RegistryUtil;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
@@ -50,7 +50,7 @@ public class FluidFilter extends GenericFilter<FluidStack> {
         if (item.containsKey("name")) {
             String name = item.getString("name");
             if (name.startsWith("#")) {
-                fluidFilter.tag = TagKey.create(Registries.FLUID, ResourceLocation.parse(name.substring(1)));
+                fluidFilter.tag = TagKey.create(Registries.FLUID, Identifier.parse(name.substring(1)));
             } else {
                 fluidFilter.fluid = RegistryUtil.getRegistryEntry(name, BuiltInRegistries.FLUID);
                 if (fluidFilter.fluid == null) {

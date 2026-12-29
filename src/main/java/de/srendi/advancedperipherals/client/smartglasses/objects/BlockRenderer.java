@@ -8,7 +8,7 @@ import de.srendi.advancedperipherals.common.smartglasses.modules.overlay.objects
 import de.srendi.advancedperipherals.common.util.fakelevel.FakeLevel;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.color.block.BlockColors;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -33,7 +33,7 @@ public class BlockRenderer extends Simple2DObjectRenderer<BlockObject> {
     private final WeakHashMap<ClientLevel, FakeLevel> fakeLevels = new WeakHashMap<>();
 
     @Override
-    protected void render(BlockObject block, GuiGraphics gui, DeltaTracker partialTickTraker, boolean is3D) {
+    protected void render(BlockObject block, GuiGraphicsExtractor gui, DeltaTracker partialTickTraker, boolean is3D) {
         BlockState state = block.getBlockState();
         if (state == null) {
             return;
