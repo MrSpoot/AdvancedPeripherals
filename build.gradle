@@ -93,9 +93,6 @@ sourceSets.main.java {
     // Create
     exclude 'de/srendi/advancedperipherals/common/addons/create/**'
 
-    // DimStorage
-    exclude 'de/srendi/advancedperipherals/common/addons/dimstorage/**'
-
 }
 
 neoForge {
@@ -350,6 +347,11 @@ dependencies {
     compileOnly "maven.modrinth:geckolib:${geckolib_version}"
     addonRuntime "maven.modrinth:geckolib:${geckolib_version}"
     addonRuntime "maven.modrinth:athena-ctm:${athena_version}"
+
+    // DimStorage
+    compileOnly "maven.modrinth:dimstorage:${dimstorage_version}"
+    addonRuntime "maven.modrinth:dimstorage:${dimstorage_version}"
+    addonRuntime "maven.modrinth:edivadlib:${edivadlib_version}"
 
     // Curios
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"

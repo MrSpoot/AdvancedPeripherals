@@ -5,6 +5,7 @@ import de.srendi.advancedperipherals.gametest.glasses.OverlayTests;
 import de.srendi.advancedperipherals.gametest.glasses.SmartChestplateTests;
 import de.srendi.advancedperipherals.gametest.glasses.SmartGlassesTests;
 import de.srendi.advancedperipherals.gametest.ae2.MEBridgeTests;
+import de.srendi.advancedperipherals.gametest.dimstorage.DimStorageTests;
 import de.srendi.advancedperipherals.gametest.oritech.OritechLogisticsTests;
 import de.srendi.advancedperipherals.gametest.oritech.OritechMachineTests;
 import de.srendi.advancedperipherals.gametest.oritech.OritechReactorTests;
@@ -56,6 +57,8 @@ public final class APGameTests {
             EnergyDetectorTests.register();
             PowahTests.register();
         }
+        if (mods.isLoaded("dimstorage"))
+            DimStorageTests.register();
         if (mods.isLoaded("ae2")) {
             MEBridgeTests.register();
             if (mods.isLoaded("extendedae"))

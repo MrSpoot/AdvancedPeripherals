@@ -33,13 +33,13 @@ Advanced Peripherals adds peripherals, turtles and pocket upgrades to CC: Tweake
 
 ### Not available yet
 
-Minecolonies (Colony Integrator), Mekanism (Gas Detector and chemicals), Create and DimStorage, because these mods have no 26.1.2 version.
+Minecolonies (Colony Integrator), Mekanism (Gas Detector and chemicals) and Create, because these mods have no 26.1.2 version.
 
 ### Requirements
 
 - NeoForge for Minecraft 26.1.2
 - [CC: Tweaked](https://modrinth.com/mod/cc-tweaked) 1.120.0 or newer. **Download it from Modrinth**
-- Optional: Applied Energistics 2, ExtendedAE, AdvancedAE, Refined Storage, Oritech, Powah, Curios, Patchouli (for the guide book)
+- Optional: Applied Energistics 2, ExtendedAE, AdvancedAE, Refined Storage, Oritech, Powah, DimStorage, Curios, Patchouli (for the guide book)
 
 This port replaces the original mod. Do not install both.
 

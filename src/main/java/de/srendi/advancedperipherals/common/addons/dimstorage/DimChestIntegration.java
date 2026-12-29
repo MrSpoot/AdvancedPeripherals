@@ -4,7 +4,7 @@ import com.mojang.authlib.GameProfile;
 import dan200.computercraft.api.lua.LuaFunction;
 import de.srendi.advancedperipherals.lib.peripherals.APGenericPeripheral;
 import edivad.dimstorage.api.Frequency;
-import edivad.dimstorage.blockentities.BlockEntityDimChest;
+import edivad.dimstorage.blockentity.BlockEntityDimChest;
 import org.jetbrains.annotations.NotNull;
 
 public class DimChestIntegration implements APGenericPeripheral {
@@ -20,7 +20,7 @@ public class DimChestIntegration implements APGenericPeripheral {
         if (profile == null) {
             return null;
         }
-        return profile.getId().toString();
+        return profile.id().toString();
     }
 
     @LuaFunction(mainThread = true)
@@ -44,8 +44,7 @@ public class DimChestIntegration implements APGenericPeripheral {
         if (fre.hasOwner()) {
             return false;
         }
-        fre.setChannel(channel);
-        blockEntity.setFrequency(fre);
+        blockEntity.setFrequency(fre.setChannel(channel));
         return true;
     }
 }

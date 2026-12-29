@@ -6,6 +6,12 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- Restored the DimStorage integration, for DimStorage 10.0.2
+
+### Fixed
+- `setChannel` of a dimensional chest returning true without changing the channel
+
 ## [26.1.2-0.1.0] - 2026-12-28
 
 First release of the unofficial port, based on Advanced Peripherals 0.8.3a.
