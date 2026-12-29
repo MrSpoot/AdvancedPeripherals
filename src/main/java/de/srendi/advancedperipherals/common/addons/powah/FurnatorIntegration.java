@@ -3,7 +3,7 @@ package de.srendi.advancedperipherals.common.addons.powah;
 import dan200.computercraft.api.lua.LuaFunction;
 import de.srendi.advancedperipherals.common.util.LuaConverter;
 import de.srendi.advancedperipherals.lib.peripherals.APGenericPeripheral;
-import owmii.powah.block.furnator.FurnatorTile;
+import owmii.powah.block.furnator.FurnatorBlockEntity;
 
 public class FurnatorIntegration implements APGenericPeripheral {
 
@@ -13,28 +13,28 @@ public class FurnatorIntegration implements APGenericPeripheral {
     }
 
     @LuaFunction
-    public final boolean isBurning(FurnatorTile blockEntity) {
+    public final boolean isBurning(FurnatorBlockEntity blockEntity) {
         return blockEntity.isBurning();
     }
 
     @LuaFunction(mainThread = true)
-    public final double getStoredEnergy(FurnatorTile blockEntity) {
+    public final double getStoredEnergy(FurnatorBlockEntity blockEntity) {
         return blockEntity.getEnergy().getEnergyStored();
     }
 
     @LuaFunction(mainThread = true)
-    public final double getMaxEnergy(FurnatorTile blockEntity) {
+    public final double getMaxEnergy(FurnatorBlockEntity blockEntity) {
         return blockEntity.getEnergy().getMaxEnergyStored();
     }
 
     @LuaFunction(mainThread = true)
-    public final double getCarbon(FurnatorTile blockEntity) {
+    public final double getCarbon(FurnatorBlockEntity blockEntity) {
         // Technically getCarbon is thread safe, but perCent is not atomic
         return blockEntity.getCarbon().perCent();
     }
 
     @LuaFunction(mainThread = true)
-    public final Object getFuelSlot(FurnatorTile blockEntity) {
+    public final Object getFuelSlot(FurnatorBlockEntity blockEntity) {
         return LuaConverter.itemStackToLua(blockEntity.getInventory().getStackInSlot(1));
     }
 }

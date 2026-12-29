@@ -6,8 +6,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.Container;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
@@ -61,18 +59,6 @@ public abstract class BaseBlockEntityBlock extends BaseBlock implements EntityBl
             return InteractionResult.SUCCESS;
         }
         return super.useWithoutItem(state, level, pos, player, hit);
-    }
-
-    @Override
-    public void onRemove(BlockState state, @NotNull Level level, @NotNull BlockPos pos, BlockState newState, boolean isMoving) {
-        super.onRemove(state, level, pos, newState, isMoving);
-        if (state.is(newState.getBlock())) {
-            return;
-        }
-        BlockEntity tileEntity = level.getBlockEntity(pos);
-        if (tileEntity instanceof Container container) {
-            Containers.dropContents(level, pos, container);
-        }
     }
 
     @Override

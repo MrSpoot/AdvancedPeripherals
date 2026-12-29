@@ -17,6 +17,10 @@ import java.util.WeakHashMap;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 public class HotkeyModuleItem extends BaseItem implements IModuleItem<HotkeyModule> {
+    public HotkeyModuleItem(Properties properties) {
+        super(properties);
+    }
+
     private Map<LivingEntity, Integer> clientKeyPressDuration = new WeakHashMap<>(); // client-only
 
     @Override

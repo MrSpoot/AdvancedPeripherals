@@ -23,8 +23,8 @@ import org.jetbrains.annotations.Nullable;
 
 public class BlockReaderBlock extends APBlockEntityBlock<BlockReaderEntity> {
 
-    public BlockReaderBlock() {
-        super(APBlockEntityTypes.BLOCK_READER);
+    public BlockReaderBlock(Properties properties) {
+        super(APBlockEntityTypes.BLOCK_READER, properties);
     }
 
     @Override

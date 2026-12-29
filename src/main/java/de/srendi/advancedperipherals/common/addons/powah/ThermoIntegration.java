@@ -3,7 +3,7 @@ package de.srendi.advancedperipherals.common.addons.powah;
 import dan200.computercraft.api.lua.LuaFunction;
 import de.srendi.advancedperipherals.common.util.LuaConverter;
 import de.srendi.advancedperipherals.lib.peripherals.APGenericPeripheral;
-import owmii.powah.block.thermo.ThermoTile;
+import owmii.powah.block.thermo.ThermoBlockEntity;
 
 public class ThermoIntegration implements APGenericPeripheral {
 
@@ -13,17 +13,17 @@ public class ThermoIntegration implements APGenericPeripheral {
     }
 
     @LuaFunction(mainThread = true)
-    public final double getStoredEnergy(ThermoTile blockEntity) {
+    public final double getStoredEnergy(ThermoBlockEntity blockEntity) {
         return blockEntity.getEnergy().getEnergyStored();
     }
 
     @LuaFunction(mainThread = true)
-    public final double getMaxEnergy(ThermoTile blockEntity) {
+    public final double getMaxEnergy(ThermoBlockEntity blockEntity) {
         return blockEntity.getEnergy().getMaxEnergyStored();
     }
 
     @LuaFunction
-    public final Object getCoolantTank(ThermoTile blockEntity) {
+    public final Object getCoolantTank(ThermoBlockEntity blockEntity) {
         return LuaConverter.fluidStackToLua(blockEntity.getTank().getFluid());
     }
 }

@@ -50,12 +50,12 @@ import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.wrapper.EmptyItemHandler;
 import net.neoforged.neoforge.items.wrapper.PlayerInvWrapper;
 import org.jetbrains.annotations.NotNull;
-import org.joml.Vector3f;
 
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import org.joml.Vector3fc;
 
 public final class SmartGlassesAPI implements ILuaAPI {
     private final Supplier<SmartGlassesComputer> equipped;
@@ -192,8 +192,8 @@ public final class SmartGlassesAPI implements ILuaAPI {
 
         SmartChestplateItem.DataStorage chestData = this.getComputer().chestDataStorage;
         SmartChestHand hand = chestData.getOrCreateHand(index, livingEntity, stack);
-        Vector3f pos = hand.getRelativePos();
-        return MethodResult.of(pos.x, pos.y, pos.z, hand.getXRot(), hand.getYRot());
+        Vector3fc pos = hand.getRelativePos();
+        return MethodResult.of(pos.x(), pos.y(), pos.z(), hand.getXRot(), hand.getYRot());
     }
 
     @LuaFunction(mainThread = true)
@@ -293,13 +293,13 @@ public final class SmartGlassesAPI implements ILuaAPI {
                     throw new LuaException("argument #1 is an invalid tag ID");
                 }
                 TagKey<EntityType<?>> tag = TagKey.create(Registries.ENTITY_TYPE, id);
-                tester = (e) -> e.getType().is(tag);
+                tester = (e) -> e.is(tag);
             } else {
                 Identifier id = Identifier.tryParse(filter);
                 if (id == null) {
                     throw new LuaException("argument #1 is an invalid entity type");
                 }
-                EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.get(id);
+                EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.getValue(id);
                 tester = entityType == null ? null : (e) -> e.getType() == entityType;
             }
         }
@@ -499,7 +499,7 @@ public final class SmartGlassesAPI implements ILuaAPI {
                     if (destroySpeed < 0) {
                         return MethodResult.of(null, "UNBREAKABLE_BLOCK");
                     }
-                    if (state.requiresCorrectToolForDrops() && !tool.isCorrectToolForDrops(state) || !tool.getItem().canAttackBlock(state, level, target, targetPlayer)) {
+                    if (state.requiresCorrectToolForDrops() && !tool.isCorrectToolForDrops(state) || !tool.canDestroyBlock(state, level, target, targetPlayer)) {
                         return MethodResult.of(null, "INCORRECT_TOOL");
                     }
 
@@ -552,7 +552,13 @@ public final class SmartGlassesAPI implements ILuaAPI {
                 sneak,
                 (player) -> {
                     InteractionResult result = player.use(APFakePlayer.RayCastContext.BOTH);
-                    return MethodResult.of(result.consumesAction(), result.name());
+                    String name = switch (result) {
+                        case InteractionResult.Success ignored when result == InteractionResult.CONSUME -> "CONSUME";
+                        case InteractionResult.Success ignored -> "SUCCESS";
+                        case InteractionResult.Fail ignored -> "FAIL";
+                        default -> "PASS";
+                    };
+                    return MethodResult.of(result.consumesAction(), name);
                 }
             )
         );

@@ -14,11 +14,6 @@ public class APBlockItem extends BaseBlockItem {
         this.enabledSup = enabledSup;
     }
 
-    public APBlockItem(Block blockIn, Supplier<Boolean> enabledSup) {
-        super(blockIn);
-        this.enabledSup = enabledSup;
-    }
-
     @Override
     public boolean isEnabled() {
         return enabledSup.get();

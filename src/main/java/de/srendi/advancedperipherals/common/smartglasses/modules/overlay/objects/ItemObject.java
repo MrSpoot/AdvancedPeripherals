@@ -37,7 +37,7 @@ public class ItemObject extends RenderableObject {
 
     @LuaFunction
     public final String getItem() {
-        return this.item == null ? null : this.item.unwrapKey().get().location().toString();
+        return this.item == null ? null : this.item.unwrapKey().get().identifier().toString();
     }
 
     @LuaFunction
@@ -47,7 +47,7 @@ public class ItemObject extends RenderableObject {
             this.item = null;
         } else {
             Identifier name = Identifier.tryParse(item0);
-            this.item = BuiltInRegistries.ITEM.getHolder(name).orElse(null);
+            this.item = BuiltInRegistries.ITEM.get(name).orElse(null);
         }
         this.markAndTryUpdate("item");
     }

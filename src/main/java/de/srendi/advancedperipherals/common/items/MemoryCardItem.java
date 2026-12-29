@@ -14,19 +14,20 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 import static de.srendi.advancedperipherals.common.setup.APDataComponents.OWNER;
 
 public class MemoryCardItem extends APItem {
-    public MemoryCardItem() {
-        super(new Properties().stacksTo(1), APConfig.PERIPHERALS_CONFIG.enableInventoryManager);
+    public MemoryCardItem(Properties properties) {
+        super(properties.stacksTo(1), APConfig.PERIPHERALS_CONFIG.enableInventoryManager);
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flagIn) {
-        super.appendHoverText(stack, context, tooltip, flagIn);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
+        super.appendHoverText(stack, context, display, tooltip, flagIn);
         UUID uuid = stack.get(OWNER);
         if (uuid == null) {
             return;
@@ -35,7 +36,7 @@ public class MemoryCardItem extends APItem {
         if (username == null) {
             username = uuid.toString();
         }
-        tooltip.add(EnumColor.buildTextComponent(Component.translatable(APTranslations.TOOLTIP_MEMORY_CARD_BOUND, username)));
+        tooltip.accept(EnumColor.buildTextComponent(Component.translatable(APTranslations.TOOLTIP_MEMORY_CARD_BOUND, username)));
     }
 
     @Override
@@ -46,10 +47,10 @@ public class MemoryCardItem extends APItem {
                 return InteractionResult.FAIL;
             }
             if (stack.has(OWNER)) {
-                player.displayClientMessage(Component.translatable(APTranslations.MEMORY_CARD_CLEAR), true);
+                player.sendOverlayMessage(Component.translatable(APTranslations.MEMORY_CARD_CLEAR));
                 stack.remove(OWNER);
             } else {
-                player.displayClientMessage(Component.translatable(APTranslations.MEMORY_CARD_BOUND), true);
+                player.sendOverlayMessage(Component.translatable(APTranslations.MEMORY_CARD_BOUND));
                 stack.set(OWNER, player.getUUID());
             }
         }

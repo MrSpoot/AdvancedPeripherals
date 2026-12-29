@@ -7,6 +7,10 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 public class OverlayGlassesItem extends BaseItem implements IModuleItem<OverlayModule> {
+    public OverlayGlassesItem(Properties properties) {
+        super(properties);
+    }
+
 
     @Override
     public boolean isEnabled() {

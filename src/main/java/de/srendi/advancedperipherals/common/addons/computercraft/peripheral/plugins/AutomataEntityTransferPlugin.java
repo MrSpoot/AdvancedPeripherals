@@ -26,6 +26,11 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Predicate;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 
 import static de.srendi.advancedperipherals.common.addons.computercraft.operations.SingleOperation.CAPTURE_ANIMAL;
 import static de.srendi.advancedperipherals.common.setup.APDataComponents.ENTITY_TRANSFER;
@@ -75,13 +80,15 @@ public class AutomataEntityTransferPlugin extends AutomataCorePlugin {
     @Nullable
     protected Entity extractEntity() {
         CustomData data = getEntity();
-        EntityType<?> type = EntityType.byString(data.getUnsafe().getString("entity")).orElse(null);
+        CompoundTag tag = data.copyTag();
+        EntityType<?> type = EntityType.byString(tag.getStringOr("entity", "")).orElse(null);
         if (type != null) {
-            Entity entity = type.create(automataCore.getPeripheralOwner().getLevel());
+            Level level = automataCore.getPeripheralOwner().getLevel();
+            Entity entity = type.create(level, EntitySpawnReason.LOAD);
             if (entity == null) {
                 return null;
             }
-            data.loadInto(entity);
+            entity.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
             return entity;
         }
         return null;
@@ -103,9 +110,10 @@ public class AutomataEntityTransferPlugin extends AutomataCorePlugin {
             if (entity instanceof Player || !entity.isAlive())
                 return MethodResult.of(null, "Unsuitable entity");
 
-            CompoundTag nbt = new CompoundTag();
+            TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, entity.registryAccess());
+            entity.saveWithoutId(output);
+            CompoundTag nbt = output.buildResult();
             nbt.putString("entity", EntityType.getKey(entity.getType()).toString());
-            entity.saveWithoutId(nbt);
             entity.remove(Entity.RemovalReason.CHANGED_DIMENSION);
             saveEntity(nbt);
             return MethodResult.of(true);
@@ -127,8 +135,8 @@ public class AutomataEntityTransferPlugin extends AutomataCorePlugin {
         if (extractedEntity == null)
             return MethodResult.of(null, "Problem with entity unpacking");
 
-        BlockPos blockPos = owner.getPos().offset(owner.getFacing().getNormal());
-        extractedEntity.absMoveTo(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, 0, 0);
+        BlockPos blockPos = owner.getPos().offset(owner.getFacing().getUnitVec3i());
+        extractedEntity.absSnapTo(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, 0, 0);
         removeEntity();
         owner.getLevel().addFreshEntity(extractedEntity);
         return MethodResult.of(true);

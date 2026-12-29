@@ -141,7 +141,7 @@ public class AutomataWarpingPlugin extends AutomataCorePlugin {
 
         Level level = owner.getLevel();
         return automataCore.withOperation(WARP, getWarpContext(globalPos.dimension(), newPosition), context -> {
-            ChunkManager.get(server).addForceChunk(newLevel, owner.getChunkLoadUUID(), new ChunkPos(newPosition));
+            ChunkManager.get(server).addForceChunk(newLevel, owner.getChunkLoadUUID(), ChunkPos.containing(newPosition));
             boolean result = owner.move(newLevel, newPosition);
             if (!result) {
                 return MethodResult.of(null, "Cannot teleport to location");
@@ -297,7 +297,7 @@ public class AutomataWarpingPlugin extends AutomataCorePlugin {
     }
 
     private static int getCostsToLevel(ResourceKey<Level> level) {
-        String dimension = level.location().toString();
+        String dimension = level.identifier().toString();
         // TODO: load fuel costs from config / datapack
         return switch (dimension) {
             case "minecraft:overworld" -> 10000;

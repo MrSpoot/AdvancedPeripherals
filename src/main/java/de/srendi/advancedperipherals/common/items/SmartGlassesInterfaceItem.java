@@ -16,8 +16,8 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 public class SmartGlassesInterfaceItem extends BaseItem {
-    public SmartGlassesInterfaceItem() {
-        super(new Properties().stacksTo(1));
+    public SmartGlassesInterfaceItem(Properties properties) {
+        super(properties.stacksTo(1));
     }
 
     @Override
@@ -31,7 +31,7 @@ public class SmartGlassesInterfaceItem extends BaseItem {
         final ItemStack glasses = SmartGlassesItem.getEquipped(player);
 
         if (!(glasses.getItem() instanceof SmartGlassesItem glassesItem)) {
-            player.displayClientMessage(Component.translatable(APTranslations.SMART_GLASSES_NOT_WEARING), true);
+            player.sendOverlayMessage(Component.translatable(APTranslations.SMART_GLASSES_NOT_WEARING));
             return InteractionResult.FAIL;
         }
 

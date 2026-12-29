@@ -43,7 +43,7 @@ public class OverlayGlassesFunctions implements IModuleFunctions {
         if (id == null) {
             throw new LuaException("Invalid overlay type '" + type + "'");
         }
-        OverlayObjectType<?> typ = registry.get(id);
+        OverlayObjectType<?> typ = registry.getValue(id);
         if (typ == null) {
             throw new LuaException("Invalid overlay type '" + type + "'");
         }

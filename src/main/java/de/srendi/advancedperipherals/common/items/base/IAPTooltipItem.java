@@ -9,7 +9,8 @@ import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
-import java.util.List;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 public interface IAPTooltipItem {
     Component TOOLTIP_DISABLED = EnumColor.buildTextComponent(Component.translatable(APTranslations.TOOLTIP_DISABLED));
@@ -18,15 +19,15 @@ public interface IAPTooltipItem {
 
     boolean isEnabled();
 
-    static void appendTooltip(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    static void appendTooltip(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         IAPTooltipItem item = (IAPTooltipItem) stack.getItem();
         if (!KeybindUtil.isKeyPressed(KeyBindings.DESCRIPTION_KEYBINDING)) {
-            tooltip.add(EnumColor.buildTextComponent(Component.translatable(APTranslations.TOOLTIP_SHOW_DESC, KeyBindings.DESCRIPTION_KEYBINDING.getTranslatedKeyMessage())));
+            tooltip.accept(EnumColor.buildTextComponent(Component.translatable(APTranslations.TOOLTIP_SHOW_DESC, KeyBindings.DESCRIPTION_KEYBINDING.getTranslatedKeyMessage())));
         } else {
-            tooltip.add(item.getTooltipComponent());
+            tooltip.accept(item.getTooltipComponent());
         }
         if (!item.isEnabled()) {
-            tooltip.add(TOOLTIP_DISABLED);
+            tooltip.accept(TOOLTIP_DISABLED);
         }
     }
 }

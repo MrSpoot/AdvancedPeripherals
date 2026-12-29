@@ -71,8 +71,8 @@ public class Events {
     @SubscribeEvent
     public static void onPlayerChangeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         Player player = event.getEntity();
-        String fromDim = event.getFrom().location().toString();
-        String toDim = event.getTo().location().toString();
+        String fromDim = event.getFrom().identifier().toString();
+        String toDim = event.getTo().identifier().toString();
 
         putPlayerMessage(new PlayerDimensionEvent(CCEvents.PLAYER_CHANGED_DIMENSION, player.getUUID(), player.getGameProfile().name(), fromDim, toDim));
     }
@@ -193,8 +193,8 @@ public class Events {
     }
 
     private static boolean getAndSetPlayedBefore(Player player) {
-        CompoundTag tag = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
-        if (tag.getBoolean(PLAYED_BEFORE_TAG)) {
+        CompoundTag tag = player.getPersistentData().getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
+        if (tag.getBooleanOr(PLAYED_BEFORE_TAG, false)) {
             return false;
         }
         tag.putBoolean(PLAYED_BEFORE_TAG, true);

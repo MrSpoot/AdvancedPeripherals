@@ -8,18 +8,21 @@ import dan200.computercraft.api.lua.MethodResult;
 import de.srendi.advancedperipherals.common.items.SmartChestplateItem;
 import de.srendi.advancedperipherals.common.util.fakeplayer.APFakePlayer;
 import de.srendi.advancedperipherals.common.util.fakeplayer.SmartHandFakePlayerProvider;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,12 +32,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 public class SmartChestHand extends Entity {
     private static final float MAX_RANGE = 10;
     public static final EntityDataAccessor<ItemStack> DATA_HOLDING_STACK = SynchedEntityData.defineId(SmartChestHand.class, EntityDataSerializers.ITEM_STACK);
     public static final EntityDataAccessor<Boolean> DATA_LEFT_HAND = SynchedEntityData.defineId(SmartChestHand.class, EntityDataSerializers.BOOLEAN);
-    public static final EntityDataAccessor<Vector3f> DATA_REL_POS = SynchedEntityData.defineId(SmartChestHand.class, EntityDataSerializers.VECTOR3);
+    public static final EntityDataAccessor<Vector3fc> DATA_REL_POS = SynchedEntityData.defineId(SmartChestHand.class, EntityDataSerializers.VECTOR3);
 
     private final ItemStack chestStack;
     private final int index;
@@ -66,6 +70,11 @@ public class SmartChestHand extends Entity {
         builder.define(DATA_HOLDING_STACK, ItemStack.EMPTY);
         builder.define(DATA_LEFT_HAND, false);
         builder.define(DATA_REL_POS, new Vector3f());
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        return false;
     }
 
     @Override
@@ -108,16 +117,16 @@ public class SmartChestHand extends Entity {
     public Vec3 getVehicleAttachmentPoint(Entity owner) {
         Vec3 pos = owner.getPassengerRidingPosition(this);
         Vec3 basePos = owner.getEyePosition();
-        Vector3f relPos = this.getRelativePos();
-        return pos.subtract(basePos.add(relPos.x, relPos.y, relPos.z));
+        Vector3fc relPos = this.getRelativePos();
+        return pos.subtract(basePos.add(relPos.x(), relPos.y(), relPos.z()));
     }
 
-    public Vector3f getRelativePos() {
+    public Vector3fc getRelativePos() {
         return this.entityData.get(DATA_REL_POS);
     }
 
     public void setRelativePos(Vector3f pos) {
-        Vector3f oldPos = this.entityData.get(DATA_REL_POS);
+        Vector3fc oldPos = this.entityData.get(DATA_REL_POS);
         if (oldPos.equals(pos)) {
             return;
         }
@@ -221,52 +230,50 @@ public class SmartChestHand extends Entity {
         );
     }
 
-    public static class Renderer extends EntityRenderer<SmartChestHand> {
-        private final ItemRenderer itemRenderer;
+    public static class RenderState extends EntityRenderState {
+        public final ItemStackRenderState item = new ItemStackRenderState();
+        public float viewYRot;
+        public float viewXRot;
+    }
+
+    public static class Renderer extends EntityRenderer<SmartChestHand, RenderState> {
+        private final ItemModelResolver itemModelResolver;
 
         public Renderer(EntityRendererProvider.Context ctx) {
             super(ctx);
-            this.itemRenderer = ctx.getItemRenderer();
+            this.itemModelResolver = ctx.getItemModelResolver();
         }
 
         @Override
-        public Identifier getTextureLocation(SmartChestHand entity) {
-            return null;
+        public RenderState createRenderState() {
+            return new RenderState();
         }
 
         @Override
-        public void render(SmartChestHand entity, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
-            LivingEntity owner = entity.getOwner();
-            if (owner == null) {
-                return;
-            }
+        public void extractRenderState(SmartChestHand entity, RenderState state, float partialTick) {
+            super.extractRenderState(entity, state, partialTick);
+            state.viewYRot = entity.getViewYRot(partialTick);
+            state.viewXRot = entity.getViewXRot(partialTick);
+            ItemStack stack = entity.getOwner() == null ? ItemStack.EMPTY : entity.getHoldingStack();
+            this.itemModelResolver.updateForNonLiving(state.item, stack, entity.getDisplayContext(), entity);
+        }
+
+        @Override
+        public void submit(RenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
             // TODO: draw arm & hand
-
-            ItemStack stack = entity.getHoldingStack();
-            if (stack.isEmpty()) {
+            if (state.item.isEmpty()) {
                 return;
             }
             poseStack.pushPose();
             poseStack.mulPose(
                 new Quaternionf()
                     .rotationYXZ(
-                        Mth.DEG_TO_RAD * (180 - entity.getViewYRot(partialTick)),
-                        Mth.DEG_TO_RAD * entity.getViewXRot(partialTick),
+                        Mth.DEG_TO_RAD * (180 - state.viewYRot),
+                        Mth.DEG_TO_RAD * state.viewXRot,
                         0
                     )
             );
-            this.itemRenderer.renderStatic(
-                null,
-                stack,
-                entity.getDisplayContext(),
-                false,
-                poseStack,
-                bufferSource,
-                entity.level(),
-                packedLight,
-                OverlayTexture.NO_OVERLAY,
-                entity.getId() + entity.getDisplayContext().ordinal()
-            );
+            state.item.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
             poseStack.popPose();
         }
     }

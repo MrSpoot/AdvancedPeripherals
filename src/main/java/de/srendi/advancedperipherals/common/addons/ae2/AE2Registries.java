@@ -28,7 +28,7 @@ public final class AE2Registries {
 
     private static <T extends IPart> DeferredHolder<Item, PartItem<T>> registerPart(String id, Class<T> clazz, Function<IPartItem<T>, T> factory) {
         PartModels.registerModels(PartModelsHelper.createModels(clazz));
-        return APRegistration.ITEMS.register(id, () -> new PartItem<>(new Item.Properties(), clazz, factory));
+        return APRegistration.ITEMS.registerItem(id, properties -> new PartItem<>(properties, clazz, factory));
     }
 
     public static void onRegister(RegisterEvent event) {

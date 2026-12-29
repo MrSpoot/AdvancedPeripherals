@@ -22,10 +22,11 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 import static de.srendi.advancedperipherals.common.setup.APDataComponents.CONSUMED_ENTITY_COMPOUND;
 
@@ -54,20 +55,16 @@ public class WeakAutomataCore extends APItem implements IFeedableAutomataCore {
         super(properties, APConfig.METAPHYSICS_CONFIG.enableWeakAutomataCore);
     }
 
-    public WeakAutomataCore() {
-        super(APConfig.METAPHYSICS_CONFIG.enableWeakAutomataCore);
-    }
-
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag flagIn) {
-        super.appendHoverText(stack, context, tooltip, flagIn);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
+        super.appendHoverText(stack, context, display, tooltip, flagIn);
 
         CustomData consumedData = stack.get(CONSUMED_ENTITY_COMPOUND);
         if (consumedData != null) {
-            consumedData.getUnsafe().getAllKeys().forEach(key -> {
+            consumedData.copyTag().keySet().forEach(key -> {
                 WeakAutomataCoreRecord record = AUTOMATA_CORE_REGISTRY.get(key);
-                CompoundTag recordData = consumedData.getUnsafe().getCompound(key);
-                tooltip.add(EnumColor.buildTextComponent(Component.literal(String.format("Consumed: %d/%d %s", recordData.getInt(CONSUMED_ENTITY_COUNT), record.getRequiredCount(key), recordData.getString(CONSUMED_ENTITY_NAME)))));
+                CompoundTag recordData = consumedData.copyTag().getCompoundOrEmpty(key);
+                tooltip.accept(EnumColor.buildTextComponent(Component.literal(String.format("Consumed: %d/%d %s", recordData.getIntOr(CONSUMED_ENTITY_COUNT, 0), record.getRequiredCount(key), recordData.getStringOr(CONSUMED_ENTITY_NAME, "")))));
             });
         }
     }
@@ -76,7 +73,7 @@ public class WeakAutomataCore extends APItem implements IFeedableAutomataCore {
     @NotNull
     public InteractionResult interactLivingEntity(@NotNull ItemStack stack, @NotNull Player player, @NotNull LivingEntity entity, @NotNull InteractionHand hand) {
         if (!(player instanceof FakePlayer)) {
-            player.displayClientMessage(Component.translatable(APTranslations.AUTOMATA_CORE_FEED_BY_PLAYER), true);
+            player.sendOverlayMessage(Component.translatable(APTranslations.AUTOMATA_CORE_FEED_BY_PLAYER));
             return InteractionResult.FAIL;
         }
         String entityType = EntityType.getKey(entity.getType()).toString();
@@ -89,7 +86,7 @@ public class WeakAutomataCore extends APItem implements IFeedableAutomataCore {
         if (consumedData.isEmpty()) {
             record = AUTOMATA_CORE_REGISTRY.get(entityType);
         } else {
-            Optional<String> anyKey = consumedData.getAllKeys().stream().findAny();
+            Optional<String> anyKey = consumedData.keySet().stream().findAny();
             if (!anyKey.isPresent()) {
                 return InteractionResult.FAIL;
             }
@@ -99,8 +96,8 @@ public class WeakAutomataCore extends APItem implements IFeedableAutomataCore {
             return InteractionResult.FAIL;
         }
         entity.remove(Entity.RemovalReason.KILLED);
-        CompoundTag entityCompound = consumedData.getCompound(entityType);
-        entityCompound.putInt(CONSUMED_ENTITY_COUNT, entityCompound.getInt(CONSUMED_ENTITY_COUNT) + 1);
+        CompoundTag entityCompound = consumedData.getCompoundOrEmpty(entityType);
+        entityCompound.putInt(CONSUMED_ENTITY_COUNT, entityCompound.getIntOr(CONSUMED_ENTITY_COUNT, 0) + 1);
         entityCompound.putString(CONSUMED_ENTITY_NAME, entity.getName().getString());
         consumedData.put(entityType, entityCompound);
         if (record.isFinished(consumedData)) {
@@ -120,12 +117,12 @@ public class WeakAutomataCore extends APItem implements IFeedableAutomataCore {
             if (!ingredients.containsKey(entityType))
                 return false;
             int requiredCount = ingredients.get(entityType);
-            int currentCount = consumedData.getCompound(entityType).getInt(CONSUMED_ENTITY_COUNT);
+            int currentCount = consumedData.getCompoundOrEmpty(entityType).getIntOr(CONSUMED_ENTITY_COUNT, 0);
             return currentCount < requiredCount;
         }
 
         public boolean isFinished(CompoundTag consumedData) {
-            return ingredients.entrySet().stream().map(entry -> entry.getValue() == consumedData.getCompound(entry.getKey()).getInt(CONSUMED_ENTITY_COUNT)).reduce((a, b) -> a && b).orElse(true);
+            return ingredients.entrySet().stream().map(entry -> entry.getValue() == consumedData.getCompoundOrEmpty(entry.getKey()).getIntOr(CONSUMED_ENTITY_COUNT, 0)).reduce((a, b) -> a && b).orElse(true);
         }
     }
 }

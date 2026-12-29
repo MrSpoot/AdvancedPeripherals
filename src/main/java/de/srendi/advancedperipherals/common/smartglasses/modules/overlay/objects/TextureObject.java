@@ -295,14 +295,14 @@ public class TextureObject extends ThreeDimensionalObject implements AutoCloseab
                 this.texture = null;
                 return null;
             }
-            texture = new DynamicTexture(this.width, this.height, false);
+            texture = new DynamicTexture(() -> this.textureId.toString(), this.width, this.height, false);
             this.texture = texture;
             this.imageChanged = true;
             Minecraft.getInstance().getTextureManager().register(this.textureId, (AbstractTexture) (Object) texture);
         }
         if (this.imageChanged) {
             this.imageChanged = false;
-            IntBuffer buffer = MemoryUtil.memIntBuffer(texture.getPixels().pixels, this.width * this.height);
+            IntBuffer buffer = MemoryUtil.memIntBuffer(texture.getPixels().getPointer(), this.width * this.height);
             buffer.put(0, this.image);
             texture.upload();
         }

@@ -25,7 +25,7 @@ public class VillageStructures {
     // Adapted from Pneumaticcraft
     private static void addPieceToPool(Registry<StructureTemplatePool> templatePoolRegistry, Holder<StructureProcessorList> emptyProcessor, Identifier poolRL, String nbtPieceRL, StructureTemplatePool.Projection projection, int weight) {
         // Grab the pool we want to add to
-        StructureTemplatePool pool = templatePoolRegistry.get(poolRL);
+        StructureTemplatePool pool = templatePoolRegistry.getValue(poolRL);
         if (pool == null)
             return;
 
@@ -54,7 +54,7 @@ public class VillageStructures {
             return;
 
         Holder<StructureProcessorList> emptyProcessor = event.getServer().registryAccess().lookupOrThrow(Registries.PROCESSOR_LIST)
-                .getHolderOrThrow(ResourceKey.create(Registries.PROCESSOR_LIST, Identifier.parse("minecraft:empty")));
+                .getOrThrow(ResourceKey.create(Registries.PROCESSOR_LIST, Identifier.parse("minecraft:empty")));
 
         Registry<StructureTemplatePool> templatePoolRegistry = event.getServer().registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
 

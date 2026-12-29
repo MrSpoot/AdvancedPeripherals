@@ -119,7 +119,7 @@ public class FluidFilter extends GenericFilter<FluidStack> {
         }
 
         if (resourceAmount.resource() instanceof FluidResource fluidResource) {
-            return test(VariantUtil.toFluidStack(fluidResource, 1));
+            return test(VariantUtil.toPlatform(fluidResource).toStack(1));
         }
         return false;
     }

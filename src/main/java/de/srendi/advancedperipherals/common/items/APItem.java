@@ -12,11 +12,6 @@ public class APItem extends BaseItem {
         this.enabledSup = enabledSup;
     }
 
-    public APItem(Supplier<Boolean> enabledSup) {
-        super();
-        this.enabledSup = enabledSup;
-    }
-
     @Override
     public boolean isEnabled() {
         return enabledSup.get();

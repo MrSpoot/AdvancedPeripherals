@@ -32,7 +32,6 @@ import de.srendi.advancedperipherals.common.smartglasses.SmartGlassesSlot;
 import de.srendi.advancedperipherals.common.smartglasses.modules.IModule;
 import de.srendi.advancedperipherals.common.smartglasses.modules.IModuleItem;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.resources.Identifier;
@@ -45,10 +44,10 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
@@ -59,8 +58,8 @@ import top.theillusivec4.curios.api.SlotResult;
 import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 
 public class SmartGlassesItem extends BaseArmorItem {
-    public SmartGlassesItem(Holder<ArmorMaterial> material, Properties properties) {
-        super(material, ArmorItem.Type.HELMET, properties);
+    public SmartGlassesItem(ArmorMaterial material, Properties properties) {
+        super(material, ArmorType.HELMET, properties);
     }
 
     public IItemHandler createItemHandlerCap(ItemStack stack) {
@@ -95,15 +94,6 @@ public class SmartGlassesItem extends BaseArmorItem {
         return true;
     }
 
-    @Override
-    public InteractionResult swapWithEquipmentSlot(Item item, Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (!item.canEquip(stack, EquipmentSlot.HEAD, player)) {
-            return InteractionResult.PASS;
-        }
-        return super.swapWithEquipmentSlot(item, level, player, hand);
-    }
-
     private boolean postInventoryTick(ItemStack stack, ServerLevel level, Entity entity, SmartGlassesComputer computer) {
         computer.setPosition(level, entity != null ? entity.blockPosition() : computer.getPosition());
 
@@ -113,7 +103,7 @@ public class SmartGlassesItem extends BaseArmorItem {
         int id = computer.getID();
         if (id != getComputerID(stack)) {
             changed = true;
-            stack.set(ModRegistry.DataComponents.COMPUTER_ID.get(), NonNegativeId.of(id));
+            stack.set(ModRegistry.DataComponents.COMPUTER_ID.get(), new NonNegativeId.Computer(id));
         }
 
         // Sync label
@@ -143,21 +133,18 @@ public class SmartGlassesItem extends BaseArmorItem {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotNum, boolean selected) {
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
         if (!(entity instanceof LivingEntity livingEntity)) {
             return;
         }
-        SmartGlassesComputer computer = null;
-        if (level instanceof ServerLevel serverLevel) {
-            computer = getOrCreateComputer(serverLevel, livingEntity, stack);
-            computer.keepAlive();
+        SmartGlassesComputer computer = getOrCreateComputer(level, livingEntity, stack);
+        computer.keepAlive();
 
-            for (ComputerSide side : SmartGlassesSlot.UPGRADE_SIDES) {
-                SmartGlassesSideAccess access = computer.getSmartGlassesUpgradeAccess(side);
-                UpgradeData<IPocketUpgrade> upgrade = access.getUpgrade();
-                if (upgrade != null) {
-                    upgrade.upgrade().update(access, computer.getPeripheral(side));
-                }
+        for (ComputerSide side : SmartGlassesSlot.UPGRADE_SIDES) {
+            SmartGlassesSideAccess access = computer.getSmartGlassesUpgradeAccess(side);
+            UpgradeData<IPocketUpgrade> upgrade = access.getUpgrade();
+            if (upgrade != null) {
+                upgrade.upgrade().update(access, computer.getPeripheral(side));
             }
         }
         if (livingEntity.getItemBySlot(EquipmentSlot.HEAD) == stack) {
@@ -228,6 +215,9 @@ public class SmartGlassesItem extends BaseArmorItem {
     @NotNull
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (!player.isSecondaryUseActive()) {
+            if (!this.canEquip(player.getItemInHand(hand), EquipmentSlot.HEAD, player)) {
+                return InteractionResult.PASS;
+            }
             return super.use(level, player, hand);
         }
 
@@ -258,7 +248,7 @@ public class SmartGlassesItem extends BaseArmorItem {
 
         int computerID = getComputerID(stack);
         if (computerID < 0) {
-            computerID = NonNegativeId.getOrCreate(level.getServer(), stack, ModRegistry.DataComponents.COMPUTER_ID.get(), IDAssigner.COMPUTER);
+            computerID = NonNegativeId.getOrCreate(level.getServer(), stack, ModRegistry.DataComponents.COMPUTER_ID.get(), NonNegativeId.Computer::new, IDAssigner.COMPUTER);
         }
 
         SmartGlassesComputer newComputer = SmartGlassesComputer.create(
